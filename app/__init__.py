@@ -1,0 +1,35 @@
+from flask import Flask
+from flask_wtf.csrf import CSRFProtect
+
+from .routes.device_bp import device_bp
+from .routes.user_bp import user_bp
+from .routes.position_bp import position_bp
+from .routes.changelog_bp import changelog_bp
+from .routes.summary_bp import summary_bp
+from .routes.system_bp import system_bp
+
+from .utils.extensions import login_manager
+from .init.checkdb import check_db
+
+def create_app():
+        
+    app = Flask(__name__)
+
+    check_db(app)
+    
+    app.register_blueprint(summary_bp, url_prefix='/')
+    app.register_blueprint(system_bp, url_prefix='/system')
+    app.register_blueprint(device_bp, url_prefix='/device')
+    app.register_blueprint(changelog_bp, url_prefix='/changelog')
+    app.register_blueprint(position_bp, url_prefix='/position')
+    app.register_blueprint(user_bp, url_prefix='/user')
+    
+    app.secret_key = '4kJ1nHICNk20fbdjDl1Z21XQBRk8WU1WsfOYUHPjsFQ'
+    # Инициализация CSRF защиты
+    csrf = CSRFProtect(app)
+
+    # Настройка Flask-Login
+    login_manager.init_app(app)
+    login_manager.login_view = 'user.login'    
+    
+    return app

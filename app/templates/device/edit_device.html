@@ -1,0 +1,98 @@
+{% include 'main/header.html' %}
+
+<script>
+
+</script>
+
+{% include 'main/navbar.html' %}
+
+<body>
+<div class="container mt-4">
+    <h2>Изменить информацию об устройстве</h2>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form method="POST" action="{{ url_for('device.edit', id=id) }}">
+                {{ form.csrf_token }}
+                {{ form.hidden_tag() }}
+                
+                <div class="form-group">
+                    {{ form.part_id.label(class="form-control-label") }}
+                    {{ form.part_id(class="form-control") }}
+                    {% if form.part_id.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.part_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.serial_number.label(class="form-control-label") }}
+                    {{ form.serial_number(class="form-control") }}
+                    {% if form.serial_number.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.serial_number.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.inv_number.label(class="form-control-label") }}
+                    {{ form.inv_number(class="form-control") }}
+                    {% if form.inv_number.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.inv_number.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.nom_number.label(class="form-control-label") }}
+                    {{ form.nom_number(class="form-control") }}
+                    {% if form.nom_number.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.nom_number.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.manufactured.label(class="form-control-label") }}
+                    {{ form.manufactured(class="form-control") }}
+                    {% if form.manufactured.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.manufactured.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.last_update.label(class="form-control-label") }}
+                    {{ form.last_update(class="form-control") }}
+                    {% if form.last_update.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.last_update.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <br>
+                <button type="submit" name="submit" value="redirect" class="btn btn-primary">Сохранить изменения</button>
+                <a href="{{ url_for('system.show', id=system_id) }}" class="btn btn-secondary">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+</body>

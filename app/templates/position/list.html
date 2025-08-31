@@ -1,0 +1,186 @@
+{% include 'main/header.html' %}
+{% include 'main/navbar.html' %}
+ 
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+       		<h5>Перечень технологических позиций</h2>
+
+       		<!-- Кнопки -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <button id="toggleFiltersBtn" class="btn btn-outline-primary me-2" title="Фильтры">
+                        <i class="bi bi-funnel"></i>
+                    </button>
+                    <a href="{{ url_for('position.add') }}?system={{selected_system}}" class="btn btn-success" title="Добавить позицию">
+                        <i class="bi bi-file-plus"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Форма фильтрации -->
+            <div id="filtersCard" class="card mb-4" style="display: {% if filters_hidden %}none{% else %}block{% endif %};">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Фильтры</h5>
+                    <button type="button" class="btn-close" aria-label="Закрыть" onclick="toggleFilters()"></button>
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="{{ url_for('position.show') }}" id="filtersForm">
+                        <input type="hidden" name="filters_hidden" id="filtersHiddenInput" value="{{ '1' if filters_hidden else '0' }}">
+                        <div class="row g-3">
+                            <div class="col-md-2" style="width: 140px;">
+                                <label for="department" class="form-label">Цех</label>
+                                <select class="form-select" id="department" name="department">
+                                    <option value="">Все</option>
+                                    {% for dep in departments %}
+                                    <option value="{{ dep.id }}" {% if dep.id == selected_department %}selected{% endif %}>{{ dep.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2" style="width: 440px;">
+                                <label for="system" class="form-label">Система</label>
+                                <select class="form-select" id="system" name="system">
+                                    <option value="">Все</option>
+                                    {% for sys in systems %}
+                                    <option value="{{ sys.id }}" {% if sys.id == selected_system %}selected{% endif %}>{{ sys.title }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2" style="width: 200px;">
+                                <label for="position" class="form-label">Позиция</label>
+                                <input type="text" class="form-control" id="position" name="position" 
+                                    placeholder="Поиск..." value="{{ search_position }}">
+                            </div>
+                            <div class="col-md-2" style="width: 480px;">
+                                <label for="description" class="form-label">Описание</label>
+                                <input type="text" class="form-control" id="description" name="description" 
+                                    placeholder="Поиск..." value="{{ search_description }}">
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary me-2">Применить</button>
+                                <a href="{{ url_for('position.show') }}" class="btn btn-secondary">Сбросить</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="list-group">
+                
+                <table class="table table-striped table-bordered">
+                    <thead class="thead-dark">
+                        <tr >
+                            <th class="text-center">Цех</th>
+                            <th class="text-center">Система</th>
+                            <th class="text-center">Позиция</th>
+                            <th class="text-center">Описание</th>
+                            <th class="text-center">Ед.Изм</th>
+                            <th class="text-center">Мин</th>
+                            <th class="text-center">Макс</th>
+                            <th class="text-center">Сигн.Мин</th>
+                            <th class="text-center">Сигн.Макс</th>
+                            <th class="text-center">Бл.Мин</th>
+                            <th class="text-center">Бл.Мин</th>
+                            <th class="text-center">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entity in list %}
+                        
+                            <tr>
+                                <td class="text-center">{{ entity.department }}</td>
+                                <td>{{ entity.system }}</td>
+                                <td class="text-center">{{ entity.position }}</td>
+                                <td>{{ entity.description }}</td>
+                                <td class="text-center">
+                                    {% if entity.abbreviation is not none %}
+                                        {{ entity.abbreviation }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if entity.min is not none %}
+                                        {{ entity.min }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if entity.max is not none %}
+                                        {{ entity.max }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if entity.amin is not none %}
+                                        {{ entity.amin }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if entity.amax is not none %}
+                                        {{ entity.amax }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if entity.bmin is not none %}
+                                        {{ entity.bmin }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if entity.bmax is not none %}
+                                        {{ entity.bmax }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <a href="{{ url_for('position.edit', id=entity.id) }}?system={{selected_system}}" class="btn btn-sm btn-primary mr-2" title="Редактировать запись">
+                                        <i class="bi bi-pencil-square fs-6" opacity-50></i>
+                                    </a>
+                                    <form action="{{ url_for('position.delete', id=entity.id, system=selected_system) }}" method="POST" style="display: inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                        <button type="button" class="btn btn-sm btn-danger" title="Удалить запись"
+                                                onclick="confirmDelete(this.form, 'Позицию {{ entity.position }}')">
+                                            <i class="bi bi-trash fs-6" opacity-50></i>
+                                        </button>
+                                    </form>
+                                </td>
+
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>                
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+
+<script type="text/javascript"> 
+    function confirmDelete(form, recordInfo) {
+		if (confirm(`Вы уверены, что хотите удалить ${recordInfo}?`)) {
+			form.submit();
+		}
+	}
+
+    // Функция переключения видимости фильтров
+	function toggleFilters() {
+		const filtersCard = document.getElementById('filtersCard');
+		const hiddenInput = document.getElementById('filtersHiddenInput');
+		const isHidden = filtersCard.style.display === 'none';
+		
+		filtersCard.style.display = isHidden ? 'block' : 'none';
+		hiddenInput.value = isHidden ? '0' : '1';
+		
+		// Сохраняем состояние в localStorage
+		localStorage.setItem('filtersHidden', !isHidden);
+	}
+
+	// Восстановление состояния при загрузке страницы
+	document.addEventListener('DOMContentLoaded', function() {
+		const savedState = localStorage.getItem('filtersHidden');
+		if (savedState === 'true') {
+			document.getElementById('filtersCard').style.display = 'none';
+			document.getElementById('filtersHiddenInput').value = '1';
+		}
+		
+		// Обработчик для кнопки переключения
+		document.getElementById('toggleFiltersBtn').addEventListener('click', toggleFilters);
+	});
+        
+</script>

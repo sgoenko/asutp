@@ -1,0 +1,240 @@
+{% include 'main/header.html' %}
+
+<script>
+</script>
+
+<style>
+    .form-row {
+        margin-bottom: 10px;
+    }
+    .form-group-inline {
+        display: inline-block;
+        margin-right: 5px;
+        vertical-align: top;
+        min-width: 80px;
+    }
+    .range-group {
+        padding: 5px;
+        width: 900px;
+    }
+    .range-title {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+</style>
+
+{% include 'main/navbar.html' %}
+
+<body>
+<div class="container mt-4">
+    <h2>Добавить технологическую позицию</h2>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form method="POST" action="{{ url_for('position.add') }}?system={{system}}">
+                {{ form.csrf_token }}
+                {{ form.hidden_tag() }}
+                
+                <div class="form-group">
+                    {{ form.system_id.label(class="form-control-label") }}
+                    {{ form.system_id(class="form-control") }}
+                    {% if form.system_id.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.system_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.name.label(class="form-control-label") }}
+                    {{ form.name(class="form-control") }}
+                    {% if form.name.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.name.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.description.label(class="form-control-label") }}
+                    {{ form.description(class="form-control") }}
+                    {% if form.description.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.description.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.unit_id.label(class="form-control-label") }}
+                    {{ form.unit_id(class="form-control") }}
+                    {% if form.unit_id.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.unit_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <br>
+
+                <!-- Группа для шкалы -->
+                <div class="range-group">
+                    <div class="form-row">
+                        <div class="form-group-inline">
+                            {{ form.min.label(class="form-control-label") }}
+                            {{ form.min(class="form-control") }}
+                            {% if form.min.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.min.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group-inline">
+                            {{ form.max.label(class="form-control-label") }}
+                            {{ form.max(class="form-control") }}
+                            {% if form.max.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.max.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Группа для блокировки -->
+                <div class="range-group">
+                    <div class="form-row">
+                        <div class="form-group-inline">
+                            {{ form.bmin.label(class="form-control-label") }}
+                            {{ form.bmin(class="form-control") }}
+                            {% if form.bmin.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.bmin.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group-inline">
+                            {{ form.bmax1.label(class="form-control-label") }}
+                            {{ form.bmax1(class="form-control") }}
+                            {% if form.bmax1.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.bmax1.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group-inline">
+                            {{ form.bmax2.label(class="form-control-label") }}
+                            {{ form.bmax2(class="form-control") }}
+                            {% if form.bmax2.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.bmax2.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Группа для уставок -->
+                <div class="range-group">
+                    <div class="form-row">
+                        <div class="form-group-inline">
+                            {{ form.smin1.label(class="form-control-label") }}
+                            {{ form.smin1(class="form-control") }}
+                            {% if form.smin1.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.smin1.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group-inline">
+                            {{ form.smin2.label(class="form-control-label") }}
+                            {{ form.smin2(class="form-control") }}
+                            {% if form.smin2.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.smin2.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group-inline">
+                            {{ form.smax1.label(class="form-control-label") }}
+                            {{ form.smax1(class="form-control") }}
+                            {% if form.smax1.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.smax1.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group-inline">
+                            {{ form.smax2.label(class="form-control-label") }}
+                            {{ form.smax2(class="form-control") }}
+                            {% if form.smax2.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.smax2.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Группа для регламента -->
+                <div class="range-group">
+                    <div class="form-row">
+                        <div class="form-group-inline">
+                            {{ form.rmin.label(class="form-control-label") }}
+                            {{ form.rmin(class="form-control") }}
+                            {% if form.rmin.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.rmin.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group-inline">
+                            {{ form.rmax.label(class="form-control-label") }}
+                            {{ form.rmax(class="form-control") }}
+                            {% if form.rmax.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.rmax.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <br>
+                <button type="submit" name="submit" value="redirect" class="btn btn-primary">Добавить позицию</button>
+                <a href="{{ url_for('position.show') }}?system={{system}}" class="btn btn-secondary">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+</body>

@@ -1,0 +1,133 @@
+<nav class="navbar navbar-expand-lg bg-body-tertiary">
+  <div class="container-fluid">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Переключатель навигации">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+            
+    <div class="collapse navbar-collapse" id="navbarNavDropdown">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="/"><i class="bi bi-card-list fs-6" opacity-50></i> Перечень АСУТП</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/changelog/show"><i class="bi bi-bug fs-6" opacity-50></i> Журнал изменений</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/position/show"><i class="bi bi-card-text fs-6" opacity-50></i> Перечень технологических позиций</a>
+        </li>
+        
+        {% if current_user.is_authenticated %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-wrench-adjustable-circle me-1"></i>
+              <span class="me-2">Инструменты</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="http://172.17.134.79:3003/" target="blank"><i class="bi bi-git me-2" style="color: rgb(96, 153, 38);"></i>Gitea</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li></i><a class="dropdown-item" href="http://172.17.134.79:9000/" target="blank"><i class="bi bi-archive me-2" style="color: rgb(19, 190, 249);"></i>Portainer</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li></i><a class="dropdown-item" href="http://172.17.134.79:3030/" target="blank"><i class="bi bi-brush me-2" style="color: rgb(240, 90, 40);"></i>Grafana</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li></i><a class="dropdown-item" href="http://172.17.134.79/" target="blank"><i class="bi bi-info-square me-2" style="color: rgb(163, 87, 152);"></i>KIP wiki</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li></i><a class="dropdown-item" href="http://172.17.134.79:3000/" target="blank"><i class="bi bi-r-square me-2" style="color: rgb(77, 126, 166);"></i>ASUTP Redmine</a></li>
+            </ul>
+          </li>
+        {% endif %}
+
+      </ul>
+      
+      <ul class="nav flex-row flex-wrap ms-md-auto align-items-center">
+        <li class="nav-item dropdown">
+          <button class="btn btn-lg dropdown-toggle d-flex align-items-center" id="bd-theme" type="button" aria-expanded="true" data-bs-toggle="dropdown" data-bs-display="static" aria-label="Toggle theme (auto)">
+            <i class="bi fs-6 me-2" id="theme-icon-active"></i>
+            <span class="d-lg-none ms-2" id="bd-theme-text">Toggle theme</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="bd-theme-text" data-bs-popper="static">
+            <li class="nav-item">
+              <button type="button" class="dropdown-item d-flex align-items-center  fs-6" data-bs-theme-value="light" aria-pressed="false">
+                <i class="bi bi-sun-fill fs-6 me-2" style="color: rgb(255, 238, 2)" opacity-50></i> Светлая
+                <i class="bi ms-auto d-none bi-check fs-6 me-2"></i>
+              </button>
+            </li>
+            <li class="nav-item fs-6">
+              <button type="button" class="dropdown-item d-flex align-items-center fs-6" data-bs-theme-value="dark" aria-pressed="false">
+                <i class="bi bi-moon-stars-fill fs-6 me-2" style="color: rgb(109, 0, 119)" opacity-50></i> Тёмная
+                <i class="bi ms-auto d-none bi-check fs-6 me-2"></i>
+              </button>
+            </li>
+            <li class="nav-item fs-6">
+              <button type="button" class="dropdown-item d-flex align-items-center fs-6" data-bs-theme-value="auto" aria-pressed="false">
+                <i class="bi bi-circle-half fs-6 me-2" opacity-50><use href="#bi-circle-half"></use></i> Авто
+                <i class="bi ms-auto d-none bi-check fs-6 me-2"></i>
+              </button>
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+      <ul class="navbar-nav ms-auto">
+        {% if current_user.is_authenticated %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="me-2">{{ current_user.login }}</span>
+              <i class="bi-person-circle"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{{ url_for('user.profile') }}">Профиль</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{{ url_for('user.logout') }}">Выход</a></li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a href="{{ url_for('user.login') }}" class="nav-link d-flex align-items-center">
+              <i class="bi-key me-1" style="color: rgb(237, 100, 100);"></i>
+              <span>Вход</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{{ url_for('user.register') }}" class="nav-link d-flex align-items-center">
+              <i class="bi-ticket-detailed me-1"></i>
+              <span>Регистрация</span>
+            </a>
+          </li>    
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<style>
+.navbar-nav .nav-link {
+  padding: 0.5rem 1rem;
+  transition: all 0.3s ease;
+}
+
+.navbar-nav .nav-link:hover {
+  background-color: rgba(0,0,0,0.05);
+  border-radius: 4px;
+}
+
+.dropdown-menu {
+  margin-top: 0.5rem;
+  border: none;
+  box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.1);
+}
+
+.navbar-toggler:focus {
+  box-shadow: none;
+}
+
+@media (max-width: 991.98px) {
+  .navbar-nav .nav-item {
+    margin: 0.2rem 0;
+  }
+  
+  .dropdown-menu {
+    border: none;
+    box-shadow: none;
+  }
+}
+</style>

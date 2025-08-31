@@ -1,0 +1,114 @@
+import app.utils.db_connect as db_connect
+    
+def get_departments():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT id, name FROM department ORDER BY name")
+            return cursor.fetchall()            
+        except Exception as e:
+            print(e)
+            return "[]"
+
+def get_subdeps():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                            SELECT
+                                subdep.id,
+                                subdep.name,
+                                department.name as department
+                            FROM
+                                subdep
+                                INNER JOIN department ON subdep.department_id = department.id
+                            ORDER BY department
+                           """)
+            return cursor.fetchall()            
+        except Exception as e:
+            print(e)
+            return "[]"
+
+def get_rooms():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                            SELECT
+                                building.title,
+                                room.id,
+                                room.description,
+                                room.floor,
+                                room.phoneNumber
+                            FROM
+                                room
+                                INNER JOIN building ON room.building_id = building.id
+                            ORDER BY
+                            building.title, description                           
+                        """)
+            return cursor.fetchall()            
+        except Exception as e:
+            print(e)
+            return "[]"
+
+def get_parts():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT id, manufacturer, model, description  FROM part ORDER BY manufacturer, model")
+            return cursor.fetchall()            
+        except Exception as e:
+            print(e)
+            return "[]"
+
+def get_manuals():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT id, uid, title FROM user_manual ORDER BY uid")
+            return cursor.fetchall()            
+        except Exception as e:
+            print(e)
+            return "[]"
+
+def get_developers():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT id, name FROM developer ORDER BY name")
+            return cursor.fetchall()            
+        except Exception as e:
+            print(e)
+            return "[]"
+
+def get_systems(selected_department):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            if selected_department:
+                    cursor.execute("""
+                        SELECT
+                            system.id,
+                            system.title
+                        FROM
+                            system
+                            INNER JOIN subdep ON system.subdep_id = subdep.id
+                        WHERE subdep.department_id = %s
+                        ORDER BY title
+                                """, selected_department)
+            else:
+                cursor.execute("SELECT id, title FROM system ORDER BY title")
+            return cursor.fetchall()            
+        except Exception as e:
+            print(e)
+            return "[]"
+        
+def get_units():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT id, abbreviation, name FROM unit ORDER BY abbreviation")
+            return cursor.fetchall()            
+        except Exception as e:
+            print(e)
+            return "[]"

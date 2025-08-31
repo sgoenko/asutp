@@ -1,0 +1,109 @@
+{% include 'main/header.html' %}
+
+<script>
+
+</script>
+
+{% include 'main/navbar.html' %}
+
+<body>
+<div class="container mt-4">
+    <h2>Изменить запись</h2>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form method="POST" action="{{ url_for('changelog.edit', id=id) }}">
+                {{ form.csrf_token }}
+                {{ form.hidden_tag() }}
+                
+                <div class="form-group">
+                    {{ form.date.label(class="form-control-label") }}
+                    {{ form.date(class="form-control") }}
+                    {% if form.date.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.date.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.time.label(class="form-control-label") }}
+                    {{ form.time(class="form-control") }}
+                    {% if form.time.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.time.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.reason.label(class="form-control-label") }}
+                    {{ form.reason(class="form-control") }}
+                    {% if form.reason.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.reason.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.system_id.label(class="form-control-label") }}
+                    {{ form.system_id(class="form-control") }}
+                    {% if form.system_id.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.system_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.project_type_id.label(class="form-control-label") }}
+                    {{ form.project_type_id(class="form-control") }}
+                    {% if form.project_type_id.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.project_type_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.developer_id.label(class="form-control-label") }}
+                    {{ form.developer_id(class="form-control") }}
+                    {% if form.developer_id.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.developer_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.description.label(class="form-control-label") }}
+                    {{ form.description(class="form-control") }}
+                    {% if form.description.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.description.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <br>
+                <button type="submit" name="submit" value="redirect" class="btn btn-primary">Сохранить изменения</button>
+                <a href="{{ url_for('changelog.show') }}" class="btn btn-secondary">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+</body>

@@ -1,0 +1,9 @@
+.anim-a a {
+    color: inherit;
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.anim-a a:hover {
+    color: #ff0000 !important;
+    text-decoration: none;
+}

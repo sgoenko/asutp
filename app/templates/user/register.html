@@ -1,0 +1,23 @@
+{% include 'main/header.html' %}
+{% include 'main/navbar.html' %}
+
+<body>
+<div class="container mt-4">
+    <div class="d-flex justify-content-center">
+    <form method="post" enctype="multipart/form-data" class="form-control d-flex flex-column gap-3 w-25 justify-content-center">
+        {{ form.csrf_token }}
+        {{ form.login }}
+        {% if form.login.errors %}
+            <div class="invalid-feedback" style="display: block!important;">
+                {% for error in form.login.errors %}
+                <span>{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {{ form.password }}
+        {{ form.confirm_password }}
+        {{ form.submit }}
+    </form>
+</div>
+</div>
+</body> 

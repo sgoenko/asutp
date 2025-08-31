@@ -1,0 +1,6 @@
+__pycache__/
+env/
+
+### VS Code ###
+.vscode/
+debug.log

@@ -1,0 +1,222 @@
+{% include 'main/header.html' %}
+{% include 'main/navbar.html' %}
+
+<meta name="csrf-token" content="{{ csrf_token() }}">
+
+<body>
+
+    <div class="container text">
+        <h4>{{system.title}}
+            <a href="{{ url_for('system.edit', id=system.id) }}" class="btn btn-sm btn-primary mr-2" title="Редактировать">
+                                        <i class="bi bi-pencil-square fs-6" opacity-50></i>
+            </a>
+        </h4>
+        <div class="row">
+          <div class="col">
+            <div class="container">
+                
+                <div class="card" style="width: 28rem;">
+                    <div class="card-body">
+                        <h5 class="card-title">Общие сведения</h5>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">UID: {{system.uid}}</li>
+                        <li class="list-group-item">Тип: {{system.type}}</li>
+                        <li class="list-group-item">ПАЗ: 
+                            {% if system.emp %}
+                            Да
+                            {% else %}
+                            Нет
+                            {% endif %}
+                        </li>
+                        <li class="list-group-item">Разработка: 
+                            {% if system.foundation %}
+                                {{system.foundation}}
+                            {% else %}
+                                нет данных
+                            {% endif %}
+                        </li>
+                        <li class="list-group-item">Ввод в действие: 
+                            {% if system.start_of_oper %}
+                                {{system.start_of_oper}}
+                            {% else %}
+                                нет данных
+                            {% endif %}
+                        </li>
+                        <li class="list-group-item"> 
+                            {% if system.add_info %}
+                                <a target="new" href="{{ system.add_info }}" 
+                                class="list-group-item list-group-item-action list-group-item-secondary" 
+                                data-bs-toggle="tooltip" data-bs-placement="right" title="Дополнительная информация">Wiki</a>
+                            {% else %}
+                                нет данных
+                            {% endif %}
+                        </li>
+                    </ul>
+                </div>
+                <br>
+                <div class="card" style="width: 28rem;">
+                    <div class="card-body">
+                        <h5 class="card-title">Расположение</h5>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">Цех: {{system.dep_name}}, {{system.dep_title}}</li>
+                        <li class="list-group-item">Отделение: {{system.subdep_name}}</li>
+                        <li class="list-group-item">Узел: {{system.subdep_title}}</li>
+                        <li class="list-group-item">Корпус: {{system.building_name}}, этаж: {{system.floor}}</li>
+                        <li class="list-group-item">{{system.room}}, телефон: {{system.phone_number}}</li>
+                    </ul>
+                </div>
+                <br>
+                <div class="card" style="width: 28rem;">
+                    <div class="card-body">
+                        <h5 class="card-title">Последнее изменение</h5>
+                        <h6 class="card-subtitle mb-2 text-body-secondary">Контроллер</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">Дата: {{system.contr_date}}</li>
+                            <li class="list-group-item">Причина: {{system.contr_reason}}</li>
+                            <li class="list-group-item">Разработчик: {{system.contr_developer}}</li>
+                        </ul>
+                        <br>
+                        <h6 class="card-subtitle mb-2 text-body-secondary">SCADA</h6>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item">Дата: {{system.scada_date}}</li>
+                            <li class="list-group-item">Причина: {{system.scada_reason}}</li>
+                            <li class="list-group-item">Разработчик: {{system.scada_developer}}</li>
+                        </ul>
+                    </div>
+                </div>
+                <br>
+                <div class="card" style="width: 28rem;">
+                    <div class="card-body">
+                        <h5 class="card-title">Инструкция</h5>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">{{system.inctruction_code}}</li>
+                        <li class="list-group-item">{{system.inctruction_name}}</li>
+                        <li class="list-group-item">Выпущена: {{system.revision}}</li>
+                        <li class="list-group-item">Срок действия: {{system.expire}}</li>
+                    </ul>
+                </div>
+
+            </div>
+          </div>
+          
+          <div class="col">
+            {% for device in system.device_list %}
+            <div class="card" style="width: 48rem;">
+                <div class="card-body">
+                    <h5 class="card-title">{{device.purpose}}, {{device.description}}
+                        <a href="{{ url_for('device.edit', id=device.id) }}?system_id={{system.id}}" class="btn btn-sm btn-primary mr-2" title="Редактировать">
+                                                    <i class="bi bi-pencil-square fs-6" opacity-50></i>
+                        </a>
+                    </h5>
+                    {% if device.software_list or device.communication_list %}
+                        {% set accordianId = 'acc' + device.id | string %}
+                        {% set accordianId_ = '#' + accordianId %}
+                        <div class="accordion" id={{accordianId}}>
+                            
+                            {% if device.software_list %}
+                                {% set softId = 'soft' + device.id | string %}
+                                {% set softId_ = '#' + softId %}
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target={{softId_}} aria-expanded="false" aria-controls={{softId}}>
+                                        Программное обеспечение
+                                        </button>
+                                    </h2>
+                                    <div id={{softId}} class="accordion-collapse collapse" data-bs-parent={{accordianId_}}>
+                                        <div class="accordion-body">
+                                            {% for software in device.software_list %}
+                                                <div class="card" style="width: 38rem;">
+                                                    <ul class="list-group list-group-flush">
+                                                        <li class="list-group-item">{{software.title}}, {{software.version}}</li>
+                                                    </ul>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            
+                            {% if device.communication_list %}
+                                {% set commId = 'comm' + device.id | string %}
+                                {% set commId_ = '#' + commId %}
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target={{commId_}} aria-expanded="false" aria-controls={{commId}}>
+                                        Подключение
+                                        </button>
+                                    </h2>
+                                    <div id={{commId}} class="accordion-collapse collapse" data-bs-parent={{accordianId_}}>
+                                        <div class="accordion-body">
+                                            {% for communication in device.communication_list %}
+                                                <div class="card" style="width: 38rem;">
+                                                    <ul class="list-group list-group-flush">
+                                                        <li class="list-group-item">{{communication.protocol}}</li>
+                                                        <li class="list-group-item">{{communication.interface}}</li>
+                                                        <li class="list-group-item">{{communication.address}}</li>
+                                                        <li class="list-group-item">{{communication.parameters}}</li>
+                                                        <li class="list-group-item">{{communication.note}}</li>
+                                                    </ul>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                        </div>                        
+                    {% endif %}
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        {{device.model}}
+                        {% if device.manufacturer %}
+                            , {{device.manufacturer}}
+                        {% endif %} </li>
+                    
+                    {% if device.manufactured %}
+                        <li class="list-group-item">Дата производства: {{device.manufactured}}</li>
+                    {% endif %}
+                    {% if device.updated %}
+                        <li class="list-group-item">Дата обновления: {{device.updated}}</li>
+                    {% endif %}
+                    {% if device.serial_number %}
+                        <li class="list-group-item">Заводской номер: {{device.serial_number}}</li>
+                    {% endif %}
+                    {% if device.inv_number %}
+                        <li class="list-group-item">Инвентарный номер: {{device.inv_number}}</li>
+                    {% endif %}
+                    {% if device.nom_number %}
+                        <li class="list-group-item">Номенклатурный номер: {{device.nom_number}}</li>
+                    {% endif %}
+                    {% if device.last_backup %}
+                        <li class="list-group-item">Резервная копия: {{device.last_backup}}</li>
+                    {% endif %}
+                    {% if device.last_update %}
+                        <li class="list-group-item">Последнее изменение: {{device.last_update}}</li>
+                    {% endif %}
+                    {% if device.order_code %}
+                        <li class="list-group-item">Код заказа: {{device.order_code}}</li>
+                    {% endif %}
+                    {% if device.document_id %}
+                        <li class="list-group-item">Документ: {{device.document_id}}</li>
+                    {% endif %}
+                    {% if device.project %}
+                        <li class="list-group-item">Проект: {{device.project}}</li>
+                    {% endif %}
+                </ul>
+            </div>
+            <br>
+            {% endfor %}
+          </div>
+
+        </div>
+      </div>
+
+    
+</body>
+    
+<script type="text/javascript"> 
+</script>

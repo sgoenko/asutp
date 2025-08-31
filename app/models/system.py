@@ -1,0 +1,208 @@
+import app.utils.db_connect as db_connect
+from app.models.device import Device
+
+class System:
+    def __init__(self, id):
+        self.get_from_db(id)
+        self.get_device_list()
+
+    def get_from_db(self, id):
+        connection = db_connect.get_connection()
+        with connection.cursor() as cursor:
+            try:
+                cursor.execute(f"""
+                                    SELECT
+                                        system.id,
+                                        system.uid,
+                                        system.title,
+                                        system.type_tag as type,
+                                        system.emp,
+                                        system.foundation,
+                                        system.start_of_oper as start_of_oper,
+                                        system.add_info as add_info,
+                                        subdep.`name` AS subdep_name,
+                                        subdep.title AS subdep_title,
+                                        department.`name` AS dep_name,
+                                        department.title AS dep_title,
+                                        room.floor,
+                                        room.phoneNumber as phone_number,
+                                        room.description as room,
+                                        building.title AS building_name,
+                                        user_manual.title AS inctruction_name,
+                                        user_manual.uid AS inctruction_code,
+                                        user_manual.revision,
+                                        user_manual.expire
+                                    FROM
+                                        system
+                                        LEFT JOIN subdep ON system.subdep_id = subdep.id
+                                        LEFT JOIN department ON subdep.department_id = department.id
+                                        LEFT JOIN room ON system.room_id = room.id
+                                        LEFT JOIN building ON room.building_id = building.id
+                                        LEFT JOIN user_manual ON system.user_manual_id = user_manual.id
+                                    WHERE
+                                        system.id = {id}
+                                    """)
+                response = cursor.fetchone()
+
+                self.id = response['id']
+                self.uid = response['uid']
+                self.title = response['title']
+                self.type = response['type']
+                self.emp = response['emp']
+                self.foundation = response['foundation']
+                self.start_of_oper = response['start_of_oper']
+                self.add_info = response['add_info']
+                self.subdep_title = response['subdep_title']
+                self.subdep_name = response['subdep_name']
+                self.dep_name = response['dep_name']
+                self.dep_title = response['dep_title']
+                self.floor = response['floor']
+                self.phone_number = response['phone_number']
+                self.room = response['room']
+                self.building_name = response['building_name']
+                self.inctruction_code = response['inctruction_code']
+                self.inctruction_name = response['inctruction_name']
+                self.revision = response['revision']
+                self.expire = response['expire']
+
+                cursor.execute(f"""
+                                    SELECT
+                                        changelog.date,
+                                        changelog.time,
+                                        changelog.reason,
+                                        developer.login,
+                                        developer.name
+                                    FROM
+                                        changelog
+                                    INNER JOIN developer ON changelog.developer_id = developer.id
+                                    WHERE
+                                        changelog.date = (SELECT MAX(date) FROM changelog WHERE changelog.system_id = {id} and project_type_id = 1)
+                                    ORDER BY time DESC
+                                """)
+                response = cursor.fetchone()
+                self.contr_date = response['date']
+                self.contr_reason = response['reason']
+                self.contr_developer = response['name']
+
+                cursor.execute(f"""
+                                    SELECT
+                                        changelog.date,
+                                        changelog.time,
+                                        changelog.reason,
+                                        developer.login,
+                                        developer.name
+                                    FROM
+                                        changelog
+                                    INNER JOIN developer ON changelog.developer_id = developer.id
+                                    WHERE
+                                        changelog.date = (SELECT MAX(date) FROM changelog WHERE changelog.system_id = {id} and project_type_id = 2)
+                                    ORDER BY time DESC
+                                """)
+                response = cursor.fetchone()
+                self.scada_date = response['date']
+                self.scada_reason = response['reason']
+                self.scada_developer = response['name']
+
+                connection.close()
+            
+            except Exception as e:
+                print(e)
+   
+    def to_dict(self):
+        return self.__dict__
+    
+    def get_device_list(self):
+        connection = db_connect.get_connection()
+        with connection.cursor() as cursor:
+            try:
+                cursor.execute(f"""
+                                SELECT
+                                    system_to_device.device_id as id,
+                                    system_to_device.title as project,
+                                    system_to_device.last_update,
+                                    system_to_device.last_backup,
+                                    purpose.description as purpose,
+                                    device.serial_number,
+                                    device.inv_number,
+                                    device.nom_number,
+                                    device.manufactured,
+                                    device.last_update as updated,
+                                    part.manufacturer,
+                                    part.model,
+                                    part.description,
+                                    part.order_code,
+                                    part.document_id
+                                FROM
+                                    system
+                                    LEFT JOIN system_to_device ON system_to_device.system_id = system.id
+                                    LEFT JOIN purpose ON system_to_device.purpose_id = purpose.id
+                                    LEFT JOIN device ON system_to_device.device_id = device.id
+                                    LEFT JOIN part ON device.part_id = part.id
+                                WHERE
+                                    system.id = {self.id}
+                                ORDER BY part.manufacturer, part.model
+                                    """)
+                response = cursor.fetchall()
+                connection.close()
+                self.device_list = []
+                for resp in response:
+                    if resp['id'] != None:
+                        self.device_list.append(Device(resp))
+
+            except Exception as e:
+                print (e)
+
+def get_system_by_id(id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                SELECT uid, title, subdep_id, room_id, 
+                type_tag, emp, foundation, start_of_oper, user_manual_id, add_info, note
+                FROM
+                system
+                WHERE id = %s
+            """, id)
+            return cursor.fetchone()            
+        except Exception as e:
+            print(e)
+            return None
+
+def update_system(form, id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                UPDATE system SET
+                    uid = %s,
+                    title = %s,
+                    subdep_id = %s,
+                    room_id = %s,
+                    type_tag = %s,
+                    emp = %s,
+                    foundation = %s,
+                    start_of_oper = %s,
+                    user_manual_id = %s,
+                    add_info = %s,
+                    note = %s                           
+                WHERE id = %s
+            """, (
+                form.uid.data,
+                form.title.data,
+                form.subdep_id.data,
+                form.room_id.data,
+                form.type_tag.data,
+                form.emp.data,
+                form.foundation.data,
+                form.start_of_oper.data,
+                form.user_manual_id.data,
+                form.add_info.data,
+                form.note.data,
+                id
+            ))
+            connection.commit()
+        except Exception as e:
+            print(e)
+            connection.rollback()
+        finally:
+            cursor.close()

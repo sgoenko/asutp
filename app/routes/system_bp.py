@@ -16,18 +16,18 @@ system_bp = Blueprint('system', __name__)
 @login_required
 def show():
         id = request.args.get("id")
-        match id:
-            case _:
-                return render_template("system/system.html", system = System(id))
-
-@system_bp.route('/show_deep')
-@login_required
-def show_deep():
-        id = request.args.get("id")
         current_date = datetime.date.today()
         match id:
             case _:
-                return render_template("system/system_deep.html", system = System(id), current_date = current_date)
+                return render_template("system/system.html", system = System(id), current_date = current_date)
+
+@system_bp.route('/show_simple')
+@login_required
+def show_simple():
+        id = request.args.get("id")
+        match id:
+            case _:
+                return render_template("system/system_simple.html", system = System(id))
              
 @system_bp.route("/get")
 @login_required

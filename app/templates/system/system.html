@@ -130,6 +130,17 @@
             content: '›'; /* правая стрелка */
             right: 5px;
         }
+
+        .inner-table {
+            table-layout: fixed;
+            width: 100%;
+        }
+
+        .inner-table td {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            vertical-align: top;
+        }
     </style>
 </head>
 <body>
@@ -485,93 +496,84 @@
                         {% set _ = groups[key].append(d) %}
                     {% endfor %}
 
-                    {% set groups = {} %}
-                    {% for d in system.device_list %}
-                        {% set key = (d.description, d.model, d.manufacturer, d.purpose) %}
-                        {% if key not in groups %}
-                            {% set _ = groups.update({ key: [] }) %}
-                        {% endif %}
-                        {% set _ = groups[key].append(d) %}
-                    {% endfor %}
-
-                    <table class="table table-hover">
-                    <thead>
-                        <tr>
-                        <th>Описание</th>
-                        <th>Модель</th>
-                        <th>Производитель</th>
-                        <th>Назначение</th>
-                        <th>Серийный номер</th>
-                        <th>Инв. номер</th>
-                        <th>Обновление</th>
-                        <th>Проект</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for key, items in groups.items() %}
-                        {% set desc, model, manuf, purpose = key %}
-                        {% if items|length > 1 %}
-                            {# Сводная строка группы #}
-                            <tr data-bs-toggle="collapse" role="button" data-bs-target="#grp{{ loop.index }}" aria-controls="grp{{ loop.index }}" aria-expanded="false" style="cursor:pointer;">
-                            <td>{{ desc }}</td>
-                            <td>{{ model }}</td>
-                            <td>{{ manuf or '-' }}</td>
-                            <td>{{ purpose }}</td>
-                            <td colspan="4"><span class="badge bg-primary">{{ items|length }} шт.</span></td>
-                            </tr>
+                    <table class="table table-hover" id="mainDevicesTable">
+                        <thead>
                             <tr>
-                            <td colspan="8" class="p-0">
-                                <div id="grp{{ loop.index }}" class="collapse">
-                                <table class="table mb-0">
-                                    <tbody>
-                                    {% for device in items %}
-                                        <tr>
-                                        <td>{{ device.description }}</td>
-                                        <td>{{ device.model }}</td>
-                                        <td>{{ device.manufacturer or '-' }}</td>
-                                        <td>{{ device.purpose }}</td>
-                                        <td>{{ device.serial_number or '-' }}</td>
-                                        <td>{{ device.inv_number or '-' }}</td>
-                                        <td>
-                                            {% if device.last_update %}
-                                            <span class="badge bg-success">{{ device.last_update }}</span>
-                                            {% else %}
-                                            <span class="badge bg-secondary">Не обновлялось</span>
-                                            {% endif %}
-                                        </td>
-                                        <td>{{ device.project or '-' }}</td>
-                                        </tr>
-                                    {% endfor %}
-                                    </tbody>
-                                </table>
-                                </div>
-                            </td>
+                                <th>Описание</th>
+                                <th>Модель</th>
+                                <th>Производитель</th>
+                                <th>Назначение</th>
+                                <th>Серийный номер</th>
+                                <th>Инв. номер</th>
+                                <th>Обновление</th>
+                                <th>Проект</th>
                             </tr>
-                        {% else %}
-                            {% set device = items[0] %}
-                            <tr>
-                            <td>{{ device.description }}</td>
-                            <td>{{ device.model }}</td>
-                            <td>{{ device.manufacturer or '-' }}</td>
-                            <td>{{ device.purpose }}</td>
-                            <td>{{ device.serial_number or '-' }}</td>
-                            <td>{{ device.inv_number or '-' }}</td>
-                            <td>
-                                {% if device.last_update %}
-                                <span class="badge bg-success">{{ device.last_update }}</span>
-                                {% else %}
-                                <span class="badge bg-secondary">Не обновлялось</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ device.project or '-' }}</td>
-                            </tr>
-                        {% endif %}
-                        {% endfor %}
-                    </tbody>
+                        </thead>
+                        <tbody>
+                            {% for key, items in groups.items() %}
+                            {% set desc, model, manuf, purpose = key %}
+                            {% if items|length > 1 %}
+                                {# Сводная строка группы #}
+                                <tr data-bs-toggle="collapse" role="button" data-bs-target="#grp{{ loop.index }}" aria-controls="grp{{ loop.index }}" aria-expanded="false" style="cursor:pointer;">
+                                    <td>{{ desc }}</td>
+                                    <td>{{ model }}</td>
+                                    <td>{{ manuf or '-' }}</td>
+                                    <td>{{ purpose }}</td>
+                                    <td colspan="4"><span class="badge bg-primary">{{ items|length }} шт.</span></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="8" class="p-0">
+                                        <div id="grp{{ loop.index }}" class="collapse">
+                                            <table class="table mb-0 inner-table">
+                                                <tbody>
+                                                {% for device in items %}
+                                                    <tr>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td>{{ device.serial_number or '-' }}</td>
+                                                        <td>{{ device.inv_number or '-' }}</td>
+                                                        <td>
+                                                            {% if device.last_update %}
+                                                            <span class="badge bg-success">{{ device.last_update }}</span>
+                                                            {% else %}
+                                                            <span class="badge bg-secondary">Не обновлялось</span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>{{ device.project or '-' }}</td>
+                                                    </tr>
+                                                {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                {% set device = items[0] %}
+                                <tr>
+                                    <td>{{ device.description }}</td>
+                                    <td>{{ device.model }}</td>
+                                    <td>{{ device.manufacturer or '-' }}</td>
+                                    <td>{{ device.purpose }}</td>
+                                    <td>{{ device.serial_number or '-' }}</td>
+                                    <td>{{ device.inv_number or '-' }}</td>
+                                    <td>
+                                        {% if device.last_update %}
+                                        <span class="badge bg-success">{{ device.last_update }}</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">Не обновлялось</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ device.project or '-' }}</td>
+                                </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
                     </table>
                 </div>
             </div>
-        </div>
+        </div>        
     </div>
 
     <!-- Footer -->
@@ -610,6 +612,47 @@
 
     <!-- Скрипты для копирования информации в буфер обмена -->
     <script>
+        // Функция для синхронизации ширины столбцов
+        function syncColumnWidths() {
+            const mainTable = document.getElementById('mainDevicesTable');
+            if (!mainTable) return;
+            
+            // Получаем заголовки основной таблицы
+            const headers = mainTable.querySelectorAll('thead th');
+            const widths = [];
+            
+            // Сохраняем ширину каждого столбца
+            headers.forEach((header, index) => {
+                widths[index] = header.offsetWidth + 'px';
+            });
+            
+            // Применяем ширину ко всем внутренним таблицам
+            document.querySelectorAll('.inner-table').forEach(innerTable => {
+                const cells = innerTable.querySelectorAll('td');
+                cells.forEach((cell, index) => {
+                    if (widths[index % widths.length]) {
+                        cell.style.width = widths[index % widths.length];
+                        cell.style.minWidth = widths[index % widths.length];
+                        cell.style.maxWidth = widths[index % widths.length];
+                    }
+                });
+            });
+        }
+
+        // Вызываем при загрузке и при изменении размера окна
+        document.addEventListener('DOMContentLoaded', function() {
+            syncColumnWidths();
+            
+            // Также применяем при раскрытии collapse
+            document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(trigger => {
+                trigger.addEventListener('click', function() {
+                    setTimeout(syncColumnWidths, 50); // Небольшая задержка для анимации
+                });
+            });
+        });
+
+        window.addEventListener('resize', syncColumnWidths);
+        
         function copyText(text) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
             return navigator.clipboard.writeText(text);

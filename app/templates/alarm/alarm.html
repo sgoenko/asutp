@@ -1,6 +1,8 @@
 {% include 'main/header.html' %}
 {% include 'main/navbar.html' %}
  
+<meta name="csrf-token" content="{{ csrf_token() }}">
+
 <head>
 <style>
     /* Кастомный стиль для широкого tooltip */
@@ -26,7 +28,11 @@
                     <button id="toggleFiltersBtn" class="btn btn-outline-primary me-2" title="Фильтры">
                         <i class="bi bi-funnel"></i>
                     </button>
-                    
+                    <input type="file" id="fileInput" accept=".dbf">
+                    <button id="uploadFile" onclick="uploadFile('{{ csrf_token() }}')" class="btn btn-outline-success me-2" title="Загрузить файл">
+                        <i class="bi bi-upload"></i>
+                    </button>
+                    <div id="uploadStatus"></div>
                 </div>
             </div>
 
@@ -100,6 +106,39 @@
 </body>
 
 <script type="text/javascript"> 
+    function uploadFile(token) {
+        const fileInput = document.getElementById('fileInput');
+        const statusDiv = document.getElementById('uploadStatus');
+        
+        if (!fileInput.files.length) {
+            statusDiv.innerHTML = '<span class="error">Пожалуйста, выберите файл</span>';
+            return;
+        }
+
+        const formData = new FormData();
+        console.log('token');
+        formData.append('file', fileInput.files[0]);
+        formData.append('csrf_token', token);
+
+        statusDiv.innerHTML = 'Загрузка...';
+
+        fetch('/alarm/dbf_upload', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                statusDiv.innerHTML = `<span class="error">Ошибка: ${data.error}</span>`;
+            } else {
+                statusDiv.innerHTML = `<span class="success">Файл успешно загружен! Записей: ${data.total_rows}</span>`;
+            }
+            location.reload();
+        })
+        .catch(error => {
+            statusDiv.innerHTML = `<span class="error">Ошибка: ${error}</span>`;
+        });
+    }
 
     // Функция переключения видимости фильтров
 	function toggleFilters() {

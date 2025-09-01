@@ -13,8 +13,8 @@
                     <button id="toggleFiltersBtn" class="btn btn-outline-primary me-2" title="Фильтры">
                         <i class="bi bi-funnel"></i>
                     </button>
-                    <a href="{{ url_for('position.add') }}?system={{selected_system}}" class="btn btn-success" title="Добавить позицию">
-                        <i class="bi bi-file-plus"></i>
+                    <a href="{{ url_for('position.add') }}?system={{selected_system}}" class="btn btn-outline-success" title="Добавить позицию">
+                        <i class="bi bi-plus-lg"></i>
                     </a>
                 </div>
             </div>
@@ -129,12 +129,12 @@
                                     {% endif %}
                                 </td>
                                 <td class="text-center">
-                                    <a href="{{ url_for('position.edit', id=entity.id) }}?system={{selected_system}}" class="btn btn-sm btn-primary mr-2" title="Редактировать запись">
+                                    <a href="{{ url_for('position.edit', id=entity.id) }}?system={{selected_system}}" class="btn btn-sm btn-primary mr-2" title="Редактировать позицию">
                                         <i class="bi bi-pencil-square fs-6" opacity-50></i>
                                     </a>
                                     <form action="{{ url_for('position.delete', id=entity.id, system=selected_system) }}" method="POST" style="display: inline;">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                                        <button type="button" class="btn btn-sm btn-danger" title="Удалить запись"
+                                        <button type="button" class="btn btn-sm btn-danger" title="Удалить позицию"
                                                 onclick="confirmDelete(this.form, 'Позицию {{ entity.position }}')">
                                             <i class="bi bi-trash fs-6" opacity-50></i>
                                         </button>

@@ -106,6 +106,12 @@
 </body>
 
 <script type="text/javascript"> 
+
+    $('#fileInput').on('change', function() {
+        console.log( 'New file' );
+        uploadFile('{{ csrf_token() }}')
+    });
+
     function uploadFile(token) {
         const fileInput = document.getElementById('fileInput');
         const statusDiv = document.getElementById('uploadStatus');

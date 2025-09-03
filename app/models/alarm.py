@@ -17,7 +17,7 @@ class Alarm:
     def to_dict(self):
         return self.__dict__
 
-def get_alarms(start_time=None, end_time=None):
+def get_alarms(start_time, end_time, position, description):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -57,6 +57,14 @@ def get_alarms(start_time=None, end_time=None):
                     print(f"Ошибка парсинга даты: {e}")
                     pass
             
+            if position:
+                sql += " AND p.pos_name LIKE %s"
+                params.append(f"%{position}%")
+            
+            if description:
+                sql += " AND p.pos_description LIKE %s"
+                params.append(f"%{description}%")           
+
             sql += """
                 ORDER BY
                     a.Date,

@@ -18,8 +18,17 @@ alarm_bp = Blueprint('alarm', __name__)
 def show():
         start_time = request.args.get("start_time")
         end_time = request.args.get("end_time")
-        alarms = get_alarms(start_time, end_time)
-        return render_template("alarm/alarm.html", alarms=alarms, start_time=start_time, end_time=end_time)
+        position = request.args.get("position",'').strip()
+        description = request.args.get("description",'').strip()
+        
+        alarms = get_alarms(start_time, end_time, position, description)
+        
+        return render_template("alarm/alarm.html", 
+                               alarms=alarms, 
+                               start_time=start_time, 
+                               end_time=end_time, 
+                               position=position, 
+                               description=description)
 
 @alarm_bp.route('/dbf_upload', methods=['POST'])
 def dbf_upload():

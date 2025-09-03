@@ -1,4 +1,5 @@
 import app.utils.db_connect as db_connect
+from datetime import datetime
 
 class Alarm:
     def __init__(self, response):
@@ -15,31 +16,54 @@ class Alarm:
 
     def to_dict(self):
         return self.__dict__
-    
-def get_alarms(start_time, end_time):
+
+def get_alarms(start_time=None, end_time=None):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
-            cursor.execute("""
-                        SELECT
-                            a.Date AS date,
-                            a.Time AS time,
-                            a.Militime AS mili_time,
-                            IF ( a.TransType = 'InAlm', 'Срабатывание сигнализации', 'Возврат в норму' ) AS alarm_type,
-                            a.TagName AS tag_name,
-                            p.pos_name AS pos_name,
-                            p.pos_description AS pos_description,
-                            a.TagValue AS tag_value,
-                            IF ( a.TagType = 'A', 'Аналоговый', 'Дискретный' ) AS tag_type,
-                            a.ThreshVal AS thresh_val 
-                        FROM
-                            alarm a JOIN local_datalog_pos p
-                        WHERE
-                            a.TagName = p.tag_db_name 
-                        ORDER BY
-                            a.Date,
-                            a.Time
-                                """)
+            sql = """
+                SELECT
+                    a.Date AS date,
+                    a.Time AS time,
+                    a.Militime AS mili_time,
+                    IF ( a.TransType = 'InAlm', 'Срабатывание сигнализации', 'Возврат в норму' ) AS alarm_type,
+                    a.TagName AS tag_name,
+                    p.pos_name AS pos_name,
+                    p.pos_description AS pos_description,
+                    a.TagValue AS tag_value,
+                    IF ( a.TagType = 'A', 'Аналоговый', 'Дискретный' ) AS tag_type,
+                    a.ThreshVal AS thresh_val 
+                FROM
+                    alarm a JOIN local_datalog_pos p
+                WHERE
+                    a.TagName = p.tag_db_name 
+            """
+            
+            params = []
+            
+            if start_time and end_time:
+                try:
+                    # Парсим datetime из формата фронтенда
+                    start_dt = datetime.fromisoformat(start_time.replace('Z', '+00:00'))
+                    end_dt = datetime.fromisoformat(end_time.replace('Z', '+00:00'))
+                    
+                    sql += """
+                        AND (STR_TO_DATE(CONCAT(a.Date, ' ', a.Time), '%%Y-%%m-%%d %%H:%%i:%%s') 
+                        BETWEEN %s AND %s)
+                    """
+                    params.extend([start_dt, end_dt])
+                    
+                except ValueError as e:
+                    print(f"Ошибка парсинга даты: {e}")
+                    pass
+            
+            sql += """
+                ORDER BY
+                    a.Date,
+                    a.Time
+            """
+            
+            cursor.execute(sql, params)
             response = cursor.fetchall()
             connection.close()
             alarms = []
@@ -47,5 +71,6 @@ def get_alarms(start_time, end_time):
                 alarms.append(Alarm(resp))
             return alarms
         except Exception as e:
-            print(e)
-            return "[]"
+            print(f"Ошибка получения данных: {e}")
+            return []
+            

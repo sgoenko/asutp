@@ -46,12 +46,10 @@ def dbf_upload():
             cursor.execute("SELECT * FROM dbf_data")
             rows = cursor.fetchall()
 
-            # Преобразуем в формат для datetime-local (YYYY-MM-DDTHH:MM)
-            start_date = rows[0][0]  # предполагаем формат DD.MM.YYYY
-            start_time_part = rows[0][1]  # предполагаем формат HH:MM:SS
+            start_date = rows[0][0] 
+            start_time_part = rows[0][1] 
             start_time = f"{start_date}T{start_time_part}"
 
-            # Аналогично для end_time
             end_date = rows[-1][0]
             end_time_part = rows[-1][1]
             end_time = f"{end_date}T{end_time_part}"

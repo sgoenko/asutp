@@ -18,7 +18,7 @@ alarm_bp = Blueprint('alarm', __name__)
 def show():
         start_time = request.args.get("start_time")
         end_time = request.args.get("end_time")
-        alarms = get_alarms()
+        alarms = get_alarms(start_time, end_time)
         return render_template("alarm/alarm.html", alarms=alarms, start_time=start_time, end_time=end_time)
 
 @alarm_bp.route('/dbf_upload', methods=['POST'])
@@ -46,13 +46,19 @@ def dbf_upload():
             cursor.execute("SELECT * FROM dbf_data")
             rows = cursor.fetchall()
 
-            start_time = rows[0][0] + ' ' + rows[0][1]
-            end_time = rows[len(rows) - 1][0] + ' ' + rows[len(rows) - 1][1]
+            # Преобразуем в формат для datetime-local (YYYY-MM-DDTHH:MM)
+            start_date = rows[0][0]  # предполагаем формат DD.MM.YYYY
+            start_time_part = rows[0][1]  # предполагаем формат HH:MM:SS
+            start_time = f"{start_date}T{start_time_part}"
+
+            # Аналогично для end_time
+            end_date = rows[-1][0]
+            end_time_part = rows[-1][1]
+            end_time = f"{end_date}T{end_time_part}"
 
             update_alarm(rows)
             conn.close()
             return redirect(url_for('alarm.show', start_time=start_time, end_time=end_time))
-
             
         except Exception as e:
             return jsonify({'error': f'Ошибка обработки файла: {str(e)}'}), 500

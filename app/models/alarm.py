@@ -16,7 +16,7 @@ class Alarm:
     def to_dict(self):
         return self.__dict__
     
-def get_alarms():
+def get_alarms(start_time, end_time):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -33,11 +33,9 @@ def get_alarms():
                             IF ( a.TagType = 'A', 'Аналоговый', 'Дискретный' ) AS tag_type,
                             a.ThreshVal AS thresh_val 
                         FROM
-                            (( alarm a JOIN local_datalog_pos p ) JOIN alarm_config_datetime_interval acdi ) 
+                            alarm a JOIN local_datalog_pos p
                         WHERE
                             a.TagName = p.tag_db_name 
-                            AND a.Date + INTERVAL time_to_sec( a.Time ) SECOND >= acdi.start 
-                            AND a.Date + INTERVAL time_to_sec( a.Time ) SECOND <= acdi.end 
                         ORDER BY
                             a.Date,
                             a.Time

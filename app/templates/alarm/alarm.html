@@ -33,10 +33,15 @@
                     </button>
                     
                     <div class="file-input-wrapper me-2">
-                        <input type="file" id="fileInput" accept=".dbf" class="d-none">
-                        <button class="btn btn-outline-success" onclick="triggerFileInput()" title="Загрузить DBF файл">
-                            <i class="bi bi-upload"></i>
-                        </button>
+                        <form id="uploadForm" method="POST" action="{{ url_for('alarm.dbf_upload') }}" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="file" id="fileInput" name="file" accept=".dbf" class="d-none" onchange="this.form.submit()">
+                            <button type="button" class="btn btn-outline-success" onclick="triggerFileInput()" title="Загрузить DBF файл">
+                                <i class="bi bi-upload"></i>
+                            </button>
+                        </form>
+                    
+                    
                     </div>
                     
                     <div id="uploadStatus" class="d-inline-block align-middle small ms-2"></div>
@@ -53,15 +58,17 @@
                     <form method="GET" action="{{ url_for('alarm.show') }}" id="filtersForm">
                         <input type="hidden" name="filters_hidden" id="filtersHiddenInput" value="{{ '1' if filters_hidden else '0' }}">
                         <div class="row g-3">
-                            <div class="col-md-2" style="width: 180px;">
-                                <label for="date" class="form-label">Дата</label>
-                                <select class="form-select" id="date" name="date">
-                                    <option value="">Все</option>
-                                    {% for dt in dates %}
-                                    <option value="{{ dt.date }}" {% if dt.date.strftime("%Y-%m-%d") == selected_date %}selected{% endif %}>{{ dt.date }}</option>
-                                    {% endfor %}
-                                </select>
+                            <div class="col-md-2" style="width: 280px;">
+                                <label for="start_time" class="form-label">C</label>
+                                <input type="datetime" class="form-control" id="start_time" name="start_time" 
+                                    placeholder="C..." value="{{start_time}}">
                             </div>
+                            <div class="col-md-2" style="width: 280px;">
+                                <label for="end_time" class="form-label">По</label>
+                                <input type="datetime" class="form-control" id="end_time" name="end_time" 
+                                    placeholder="По..." value="{{end_time}}">
+                            </div>
+
                             <div class="col-md-2 d-flex align-items-end">
                                 <button type="submit" class="btn btn-primary me-2">Применить</button>
                                 <a href="{{ url_for('alarm.show') }}" class="btn btn-secondary">Сбросить</a>
@@ -114,50 +121,10 @@
 
 <script type="text/javascript"> 
 
-function triggerFileInput() {
-    document.getElementById('fileInput').click();
-}
-
-// Обработчик изменения файла
-$('#fileInput').on('change', function() {
-    console.log('File selected');
-    uploadFile('{{ csrf_token() }}');
-});
-
-function uploadFile(token) {
-    const fileInput = document.getElementById('fileInput');
-    const statusDiv = document.getElementById('uploadStatus');
-    
-    if (!fileInput.files.length) {
-        statusDiv.innerHTML = '<span class="text-danger">Выберите файл</span>';
-        return;
+    function triggerFileInput() {
+        document.getElementById('fileInput').click();
     }
 
-    const formData = new FormData();
-    formData.append('file', fileInput.files[0]);
-    formData.append('csrf_token', token);
-
-    statusDiv.innerHTML = '<span class="text-info"><i class="bi bi-hourglass-split"></i> Загрузка...</span>';
-    
-    fetch('/alarm/dbf_upload', {
-        method: 'POST',
-        body: formData
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.error) {
-            statusDiv.innerHTML = `<span class="text-danger"><i class="bi bi-x-circle"></i> ${data.error}</span>`;
-        } else {
-            statusDiv.innerHTML = `<span class="text-success"><i class="bi bi-check-circle"></i> Успешно: ${data.total_rows} зап.</span>`;
-            setTimeout(() => {
-                location.reload();
-            }, 1500);
-        }
-    })
-    .catch(error => {
-        statusDiv.innerHTML = `<span class="text-danger">Ошибка: ${error}</span>`;
-    });
-}
     // Функция переключения видимости фильтров
 	function toggleFilters() {
 		const filtersCard = document.getElementById('filtersCard');

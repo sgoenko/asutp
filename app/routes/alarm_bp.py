@@ -16,12 +16,10 @@ alarm_bp = Blueprint('alarm', __name__)
 @alarm_bp.route('/show')
 @login_required
 def show():
-        id = request.args.get("id")
-        current_date = datetime.date.today()
+        start_time = request.args.get("start_time")
+        end_time = request.args.get("end_time")
         alarms = get_alarms()
-        match id:
-            case _:
-                return render_template("alarm/alarm.html", alarms=alarms, current_date = current_date)
+        return render_template("alarm/alarm.html", alarms=alarms, start_time=start_time, end_time=end_time)
 
 @alarm_bp.route('/dbf_upload', methods=['POST'])
 def dbf_upload():
@@ -47,20 +45,14 @@ def dbf_upload():
             # Выполняем SELECT * запрос
             cursor.execute("SELECT * FROM dbf_data")
             rows = cursor.fetchall()
-            update_alarm(rows)
 
-            columns = [description[0] for description in cursor.description]
-            
-            # Форматируем результат
-            result = {
-                'columns': columns,
-                'data': rows[:100],
-                'total_rows': len(rows),
-                'message': f'Файл успешно загружен! Кодировка определена автоматически.'
-            }
-            
+            start_time = rows[0][0] + ' ' + rows[0][1]
+            end_time = rows[len(rows) - 1][0] + ' ' + rows[len(rows) - 1][1]
+
+            update_alarm(rows)
             conn.close()
-            return jsonify(result)
+            return redirect(url_for('alarm.show', start_time=start_time, end_time=end_time))
+
             
         except Exception as e:
             return jsonify({'error': f'Ошибка обработки файла: {str(e)}'}), 500
@@ -73,8 +65,6 @@ def dbf_to_sqlite(dbf_path, table_name='dbf_data'):
     """Конвертирует DBF файл в SQLite in-memory базу"""
     # Определяем кодировку
     encoding = 'cp1251'
-    print(f"Detected encoding: {encoding}")
-    
     try:
         # Загружаем DBF файл с правильной кодировкой
         table = DBF(dbf_path, encoding=encoding, ignore_missing_memofile=True)

@@ -1,8 +1,6 @@
 {% include 'main/header.html' %}
 {% include 'main/navbar.html' %}
  
-<meta name="csrf-token" content="{{ csrf_token() }}">
-
 <head>
 <style>
     /* Стили для datetime-local */
@@ -42,8 +40,8 @@
                     <div class="file-input-wrapper me-2">
                         <form id="uploadForm" method="POST" action="{{ url_for('alarm.dbf_upload') }}" enctype="multipart/form-data">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <input type="file" id="fileInput" name="file" accept=".dbf" class="d-none" onchange="this.form.submit()">
-                            <button type="button" class="btn btn-outline-success" onclick="triggerFileInput()" title="Загрузить DBF файл">
+                            <input type="file" id="fileInput" name="files" accept=".dbf" class="d-none" multiple onchange="this.form.submit()">
+                            <button type="button" class="btn btn-outline-success" onclick="triggerFileInput()" title="Загрузить DBF файлы">
                                 <i class="bi bi-upload"></i>
                             </button>
                         </form>

@@ -32,47 +32,78 @@ def show():
 
 @alarm_bp.route('/dbf_upload', methods=['POST'])
 def dbf_upload():
-    if 'file' not in request.files:
-        return jsonify({'error': 'No file selected'}), 400
+    if 'files' not in request.files:
+        return jsonify({'error': 'No files selected'}), 400
     
-    file = request.files['file']
-    if file.filename == '':
-        return jsonify({'error': 'No file selected'}), 400
+    files = request.files.getlist('files')
+    if not files or all(file.filename == '' for file in files):
+        return jsonify({'error': 'No files selected'}), 400
     
-    if file and file.filename.lower().endswith('.dbf'):
-        filepath = None
-        try:
-            # Сохраняем файл временно
-            filename = secure_filename(file.filename)
-            filepath = os.path.join(filename)
-            file.save(filepath)
-            
-            # Конвертируем DBF в SQLite
-            conn = dbf_to_sqlite(filepath)
-            cursor = conn.cursor()
-            
-            # Выполняем SELECT * запрос
-            cursor.execute("SELECT * FROM dbf_data")
-            rows = cursor.fetchall()
+    all_rows = []
+    filepaths = []
 
-            start_date = rows[0][0] 
-            start_time_part = rows[0][1] 
-            start_time = f"{start_date}T{start_time_part}"
+    start_times = []
+    end_times = []
+    
+    try:
+        for file in files:
+            if file and file.filename.lower().endswith('.dbf'):
+                # Сохраняем файл временно
+                filename = secure_filename(file.filename)
+                filepath = os.path.join(filename)
+                file.save(filepath)
+                filepaths.append(filepath)
+                
+                # Конвертируем DBF в SQLite
+                conn = dbf_to_sqlite(filepath)
+                cursor = conn.cursor()
+                
+                # Выполняем SELECT * запрос
+                cursor.execute("SELECT * FROM dbf_data")
+                rows = cursor.fetchall()
+                all_rows.extend(rows)
+                
+                conn.close()
 
-            end_date = rows[-1][0]
-            end_time_part = rows[-1][1]
-            end_time = f"{end_date}T{end_time_part}"
+                start_date = rows[0][0]  # дата
+                start_time_str = rows[0][1]  # время
+                end_date = rows[-1][0]
+                end_time_str = rows[-1][1]
+                
+                # Преобразуем в datetime объекты
+                start_dt = datetime.datetime.strptime(f"{start_date} {start_time_str}", "%Y-%m-%d %H:%M:%S")
+                end_dt = datetime.datetime.strptime(f"{end_date} {end_time_str}", "%Y-%m-%d %H:%M:%S")
+                
+                start_times.append(start_dt)
+                end_times.append(end_dt)
 
-            update_alarm(rows)
-            conn.close()
-            return redirect(url_for('alarm.show', start_time=start_time, end_time=end_time))
+        if not all_rows:
+            return jsonify({'error': 'No valid data found in files'}), 400
+        
+        if start_times and end_times:
+            min_start_time = min(start_times)
+            max_end_time = max(end_times)
             
-        except Exception as e:
-            return jsonify({'error': f'Ошибка обработки файла: {str(e)}'}), 500
-        finally:
-            # Удаляем временный файл
+            # Форматируем для datetime-local
+            start_time = min_start_time.strftime('%Y-%m-%dT%H:%M')
+            end_time = max_end_time.strftime('%Y-%m-%dT%H:%M')
+        else:
+            start_time = None
+            end_time = None
+        
+        # Обновляем базу данных всеми данными
+        update_alarm(all_rows)
+        
+        return redirect(url_for('alarm.show', start_time=start_time, end_time=end_time))
+            
+    except Exception as e:
+        return jsonify({'error': f'Ошибка обработки файлов: {str(e)}'}), 500
+    finally:
+        # Удаляем все временные файлы
+        for filepath in filepaths:
             if filepath and os.path.exists(filepath):
                 os.remove(filepath)
+
 
 def dbf_to_sqlite(dbf_path, table_name='dbf_data'):
     """Конвертирует DBF файл в SQLite in-memory базу"""

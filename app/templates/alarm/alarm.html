@@ -85,6 +85,16 @@
                                     placeholder="..." value="{{ description }}">
                             </div>
 
+                            <div class="col-md-2" style="width: 200px;">
+                                <label for="alarm_type" class="form-label">Тип</label>
+                                <select class="form-select" id="alarm_type" name="alarm_type">
+                                    <option value="">Все</option>
+                                    {% for type in alarm_types %}
+                                    <option value="{{ type.code }}" {% if type.code == alarm_type %}selected{% endif %}>{{ type.description }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
                             <div class="col-md-2 d-flex align-items-end">
                                 <button type="submit" class="btn btn-primary me-2">Применить</button>
                                 <a href="{{ url_for('alarm.show') }}" class="btn btn-secondary">Сбросить</a>
@@ -124,7 +134,7 @@
                                 <td class="text-center">{{ entity.pos_description }}</td>
                                 <td class="text-center">{{ entity.tag_value }}</td>
                                 <td class="text-center">{{ entity.tag_type }}</td>
-                                <td class="text-center">{{ entity.thresh_val }}</td>
+                                <td class="text-center">{{ entity.thresh_val if entity.alarm_type=='Срабатывание сигнализации' else ' ' }}</td>
                             </tr>
                         {% endfor %}
                     </tbody>

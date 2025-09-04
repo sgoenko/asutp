@@ -20,15 +20,21 @@ def show():
         end_time = request.args.get("end_time")
         position = request.args.get("position",'').strip()
         description = request.args.get("description",'').strip()
+        alarm_type = request.args.get('alarm_type', type=str)
         
-        alarms = get_alarms(start_time, end_time, position, description)
+        alarm_types = [{'code':'A', 'description':'Аналоговый'},
+                       {'code':'D', 'description':'Дискретный'}]
+        
+        alarms = get_alarms(start_time, end_time, position, description, alarm_type)
         
         return render_template("alarm/alarm.html", 
                                alarms=alarms, 
                                start_time=start_time, 
                                end_time=end_time, 
                                position=position, 
-                               description=description)
+                               description=description,
+                               alarm_type=alarm_type,
+                               alarm_types=alarm_types)
 
 @alarm_bp.route('/dbf_upload', methods=['POST'])
 def dbf_upload():

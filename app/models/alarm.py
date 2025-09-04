@@ -17,7 +17,7 @@ class Alarm:
     def to_dict(self):
         return self.__dict__
 
-def get_alarms(start_time, end_time, position, description):
+def get_alarms(start_time, end_time, position, description, alarm_type):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -26,7 +26,11 @@ def get_alarms(start_time, end_time, position, description):
                     a.Date AS date,
                     a.Time AS time,
                     a.Militime AS mili_time,
-                    IF ( a.TransType = 'InAlm', 'Срабатывание сигнализации', 'Возврат в норму' ) AS alarm_type,
+                    CASE
+                        WHEN a.TransType = 'InAlm' THEN 'Срабатывание сигнализации'
+                        WHEN a.TransType = 'Acked' THEN 'Подтверждение'
+                        ELSE 'Возврат в норму' 
+                    END AS alarm_type,
                     a.TagName AS tag_name,
                     p.pos_name AS pos_name,
                     p.pos_description AS pos_description,
@@ -64,6 +68,10 @@ def get_alarms(start_time, end_time, position, description):
             if description:
                 sql += " AND p.pos_description LIKE %s"
                 params.append(f"%{description}%")           
+
+            if alarm_type:
+                sql += " AND a.TagType LIKE %s"
+                params.append(f"%{alarm_type}%")           
 
             sql += """
                 ORDER BY

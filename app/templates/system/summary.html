@@ -77,6 +77,8 @@
                             <th class="text-center">ID</th>
                             <th class="text-center">Цех</th>
                             <th class="text-center">Наименование</th>
+                            <th class="text-center">Корпус</th>
+                            <th class="text-center">Телефон</th>
                             <th class="text-center">Количество устройств</th>
                         </tr>
                     </thead>
@@ -91,6 +93,8 @@
                                 <td class="anim-a"> <a href="{{ url_for('system.show', id=system.id )}}" class="text-decoration-none text-body" title="Подробные сведения">
                                     {{ system.title }}</a>
                                 </td>
+                                <td class="text-center">{{ system.building }}</td>
+                                <td class="text-center">{{ system.phoneNumber }}</td>
                                 <td class="text-center anim-a"><a href="{{ url_for('system.show_simple', id=system.id )}}" class="text-decoration-none text-body" title="Краткие сведения">
                                     {{ system.number_of_devices }}</a>
                                 </td>

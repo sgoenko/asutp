@@ -186,13 +186,13 @@
                                 <p><strong>Расположение:</strong> Корпус {{ system.building_name }}, Этаж: {{ system.floor }}, {{ system.room }}</p>
                             </div>
                             <div class="col-md-6">
-                                <p><strong>Инструкция:</strong> {{ system.inctruction_name }}</p>
-                                <p><strong>Код инструкции:</strong> {{ system.inctruction_code }}</p>
-                                <p><strong>Ревизия:</strong> {{ system.revision }}</p>
+                                <p><strong>Инструкция:</strong> {{ system.inctruction_name if system.inctruction_name else 'Нет данных'}}</p>
+                                <p><strong>Код инструкции:</strong> {{ system.inctruction_code if system.inctruction_code else 'Нет данных'}}</p>
+                                <p><strong>Ревизия:</strong> {{ system.revision if system.revision else 'Нет данных'}}</p>
                                 <p>
                                     <strong>Действует до:</strong> 
-                                    <span class="badge {% if system.expire < current_date %}badge-expired{% else %}badge-active{% endif %}">
-                                        {{ system.expire }}
+                                    <span class="badge {% if system.expire and system.expire > current_date %}badge-active{% else %}badge-expired{% endif %}">
+                                        {{ system.expire if system.expire else 'Нет данных' }}
                                     </span>
                                 </p>
                             </div>
@@ -252,7 +252,7 @@
                 <div class="card">
                     <div class="card-header">
                         <h5 class="card-title mb-0">
-                            <i class="bi bi-diagram-3"></i> Сетевые интерфейсы
+                            <i class="bi bi-diagram-3"></i> Интерфейсы
                         </h5>
                     </div>
                     <div class="card-body">
@@ -351,7 +351,7 @@
                         {% endif %}
                         <div class="d-flex align-items-center">
                             <span class="badge bg-primary me-2">●</span>
-                            <span>Инструкция действует до: {{ system.expire }}</span>
+                            <span>Инструкция действует до: {{ system.expire if system.expire else 'Нет данных' }}</span>
                         </div>
                     </div>
                 </div>
@@ -438,7 +438,7 @@
                                             <!-- Communication Interfaces -->
                                             {% if device.communication_list %}
                                             <div class="mt-3">
-                                                <h6><i class="bi bi-hdd-network"></i> Интерфейсы связи:</h6>
+                                                <h6><i class="bi bi-hdd-network"></i> Интерфейсы:</h6>
                                                 {% for comm in device.communication_list %}
                                                 <span class="badge bg-light text-dark communication-badge me-1 mb-1">
                                                     {{ comm.interface }} ({{ comm.protocol }})
@@ -581,11 +581,10 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-6">
-                    <p class="mb-0">© 2025 Информационная система. Никакие права не защищены.</p>
+                    <p class="mb-0">© 2025 Завод "Полимир" ОАО "Нафтан".</p>
                 </div>
                 <div class="col-md-6 text-md-end">
-                    <p class="mb-0">Системный ID: {{ system.uid }}</p>
-                    <p class="mb-0">Последнее обновление: {{ current_date }}</p>
+                    <p class="mb-0">{{ current_date }}</p>
                 </div>
             </div>
         </div>

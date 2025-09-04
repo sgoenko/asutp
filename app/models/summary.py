@@ -5,6 +5,8 @@ class SystemForSummary:
         self.department = response['department']
         self.title = response['title']
         self.id = response['id']
+        self.building = response['building']
+        self.phoneNumber = response['phoneNumber']
         self.number_of_devices = response['number_of_devices']
 
     def to_dict(self):
@@ -19,7 +21,7 @@ def get_summary(selected_department, description, phone_number, building, inv_nu
                             department.name AS department,
                             system.title,
                             room.phoneNumber,
-                            building.title,
+                            building.title as building,
                             system_to_device.system_id AS id,
                             COUNT(system_to_device.device_id) AS number_of_devices 
                         FROM

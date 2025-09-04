@@ -21,6 +21,22 @@
         flex-wrap: nowrap;
         white-space: nowrap;
     }
+    
+    /* Стили для цветового выделения типов сигнализаций */
+    .alarm-trigger {
+        color: #dc3545; /* красный */
+        font-weight: bold;
+    }
+    
+    .alarm-return {
+        color: #198754; /* зеленый */
+        font-weight: bold;
+    }
+    
+    .alarm-confirm {
+        color: #0d6efd; /* синий */
+        font-weight: bold;
+    }
 </style>
 </head>
 
@@ -128,13 +144,23 @@
                                 <td class="text-center">{{ entity.date }}</td>
                                 <td class="text-center">{{ entity.time }}</td>
                                 <td class="text-center">{{ entity.mili_time }}</td>
-                                <td class="text-center">{{ entity.alarm_type }}</td>
+                                <td class="text-center">
+                                    {% if entity.alarm_type == 'Срабатывание' %}
+                                        <span class="alarm-trigger">{{ entity.alarm_type }}</span>
+                                    {% elif entity.alarm_type == 'Возврат в норму' %}
+                                        <span class="alarm-return">{{ entity.alarm_type }}</span>
+                                    {% elif entity.alarm_type == 'Подтверждение' %}
+                                        <span class="alarm-confirm">{{ entity.alarm_type }}</span>
+                                    {% else %}
+                                        {{ entity.alarm_type }}
+                                    {% endif %}
+                                </td>
                                 <td class="text-center">{{ entity.tag_name }}</td>
                                 <td class="text-center">{{ entity.pos_name }}</td>
                                 <td class="text-center">{{ entity.pos_description }}</td>
                                 <td class="text-center">{{ entity.tag_value }}</td>
                                 <td class="text-center">{{ entity.tag_type }}</td>
-                                <td class="text-center">{{ entity.thresh_val if entity.alarm_type=='Срабатывание сигнализации' else ' ' }}</td>
+                                <td class="text-center">{{ entity.thresh_val if entity.alarm_type=='Срабатывание' else ' ' }}</td>
                             </tr>
                         {% endfor %}
                     </tbody>

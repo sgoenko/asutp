@@ -27,7 +27,7 @@ def get_alarms(start_time, end_time, position, description, alarm_type):
                     a.Time AS time,
                     a.Militime AS mili_time,
                     CASE
-                        WHEN a.TransType = 'InAlm' THEN 'Срабатывание сигнализации'
+                        WHEN a.TransType = 'InAlm' THEN 'Срабатывание'
                         WHEN a.TransType = 'Acked' THEN 'Подтверждение'
                         ELSE 'Возврат в норму' 
                     END AS alarm_type,

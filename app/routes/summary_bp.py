@@ -16,17 +16,25 @@ def show():
 
     # Получаем параметры фильтрации
     selected_department = request.args.get('department', type=int)
-    search_query = request.args.get('search', '').strip()
+    description = request.args.get('description', '').strip()
+    phone_number = request.args.get('phone_number', '').strip()
+    building = request.args.get('building', '').strip()
+    inv_number = request.args.get('inv_number', '').strip()
+    comm_address = request.args.get('comm_address', '').strip()
 
     departments = get_departments()
 
-    data = summary.get_summary(selected_department, search_query)
+    data = summary.get_summary(selected_department, description, phone_number, building, inv_number, comm_address)
     return render_template('system/summary.html', 
                            summary=data, 
                            flags={'isMain':False},
                            departments=departments,
                            selected_department=selected_department,
-                           search_query=search_query,
+                           description=description,
+                           phone_number=phone_number,
+                           building=building,
+                           inv_number=inv_number,
+                           comm_address=comm_address,
                            filters_hidden=filters_hidden)
 
 @summary_bp.route("/get")

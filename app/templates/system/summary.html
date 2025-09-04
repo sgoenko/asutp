@@ -36,9 +36,29 @@
                                 </select>
                             </div>
                             <div class="col-md-2" style="width: 480px;">
-                                <label for="search" class="form-label">Наименование</label>
-                                <input type="text" class="form-control" id="search" name="search" 
-                                    placeholder="Поиск..." value="{{ search_query }}">
+                                <label for="description" class="form-label">Наименование</label>
+                                <input type="text" class="form-control" id="description" name="description" 
+                                    placeholder="..." value="{{ description }}">
+                            </div>
+                            <div class="col-md-2" style="width: 100px;">
+                                <label for="phone_number" class="form-label">Телефон</label>
+                                <input type="text" class="form-control" id="phone_number" name="phone_number" 
+                                    placeholder="..." value="{{ phone_number }}">
+                            </div>
+                            <div class="col-md-2" style="width: 100px;">
+                                <label for="building" class="form-label">Корпус</label>
+                                <input type="text" class="form-control" id="building" name="building" 
+                                    placeholder="..." value="{{ building }}">
+                            </div>
+                            <div class="col-md-2" style="width: 140px;">
+                                <label for="inv_number" class="form-label">Инв.номер</label>
+                                <input type="text" class="form-control" id="inv_number" name="inv_number" 
+                                    placeholder="..." value="{{ inv_number }}">
+                            </div>
+                            <div class="col-md-2" style="width: 250px;">
+                                <label for="comm_address" class="form-label">IP-адрес</label>
+                                <input type="text" class="form-control" id="comm_address" name="comm_address" 
+                                    placeholder="..." value="{{ comm_address }}">
                             </div>
                             <div class="col-md-2 d-flex align-items-end">
                                 <button type="submit" class="btn btn-primary me-2">Применить</button>

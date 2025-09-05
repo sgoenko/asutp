@@ -125,3 +125,105 @@ def update_device(form, id):
             connection.rollback()
         finally:
             cursor.close()
+
+def get_communications_list():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT id, protocol, interface FROM communication ORDER BY protocol")
+            return cursor.fetchall()
+        except Exception as e:
+            print(e)
+            return []
+
+def get_software_options():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT id, title, version FROM software ORDER BY title")
+            return cursor.fetchall()
+        except Exception as e:
+            print(e)
+            return []
+
+def get_device_communications(device_id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                SELECT communication_id, address, parameters, note
+                FROM device_to_communication 
+                WHERE device_id = %s
+            """, (device_id,))
+            return cursor.fetchall()
+        except Exception as e:
+            print(e)
+            return []
+
+def get_device_software(device_id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                SELECT software_id, note
+                FROM device_to_software 
+                WHERE device_id = %s
+            """, (device_id,))
+            return cursor.fetchall()
+        except Exception as e:
+            print(e)
+            return []
+        
+def update_device_communications(device_id, communications_data):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            # Удаляем старые записи
+            cursor.execute("DELETE FROM device_to_communication WHERE device_id = %s", (device_id,))
+            
+            # Добавляем новые
+            for comm in communications_data:
+                cursor.execute("""
+                    INSERT INTO device_to_communication 
+                    (device_id, communication_id, address, parameters, note)
+                    VALUES (%s, %s, %s, %s, %s)
+                """, (
+                    device_id, 
+                    comm['communication_id'], 
+                    comm.get('address', ''), 
+                    comm.get('parameters', ''), 
+                    comm.get('note', '')
+                ))
+            
+            connection.commit()
+            return True
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            return False
+
+def update_device_software(device_id, software_data):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            # Удаляем старые записи
+            cursor.execute("DELETE FROM device_to_software WHERE device_id = %s", (device_id,))
+            
+            # Добавляем новые
+            for software in software_data:
+                cursor.execute("""
+                    INSERT INTO device_to_software 
+                    (device_id, software_id, note)
+                    VALUES (%s, %s, %s)
+                """, (
+                    device_id, 
+                    software['software_id'], 
+                    software.get('note', '')
+                ))
+            
+            connection.commit()
+            return True
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            return False            

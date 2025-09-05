@@ -1,6 +1,125 @@
 {% include 'main/header.html' %}
 
 <script>
+function removeCommunication(index) {
+    if (confirm('Удалить этот интерфейс связи?')) {
+        const row = document.getElementById('communication-row-' + index);
+        row.style.display = 'none';
+        // Добавляем скрытое поле для отметки удаления
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'communications-' + index + '-delete';
+        input.value = '1';
+        row.appendChild(input);
+    }
+}
+
+function removeSoftware(index) {
+    if (confirm('Удалить это программное обеспечение?')) {
+        const row = document.getElementById('software-row-' + index);
+        row.style.display = 'none';
+        // Добавляем скрытое поле для отметки удаления
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'software_list-' + index + '-delete';
+        input.value = '1';
+        row.appendChild(input);
+    }
+}
+
+// Функция для заполнения выпадающих списков
+function populateDropdowns() {
+    // Данные для интерфейсов связи
+    const communicationsData = [
+        {% for comm in communications %}
+        { id: {{ comm.id }}, text: '{{ comm.protocol }} - {{ comm.interface }}' },
+        {% endfor %}
+    ];
+
+    // Данные для ПО
+    const softwareData = [
+        {% for software in software_options %}
+        { id: {{ software.id }}, text: '{{ software.title }}{% if software.version %} ({{ software.version }}){% endif %}' },
+        {% endfor %}
+    ];
+
+    // Заполняем выпадающие списки для интерфейсов связи
+    const commSelects = document.querySelectorAll('select[name*="communication_id"]');
+    commSelects.forEach((select, selectIndex) => {
+        // Сохраняем текущее значение
+        const currentValue = select.value;
+        
+        // Очищаем существующие options
+        while (select.options.length > 0) {
+            select.remove(0);
+        }
+        
+        // Добавляем пустую опцию
+        const emptyOption = document.createElement('option');
+        emptyOption.value = '';
+        emptyOption.textContent = 'Выберите тип связи...';
+        select.appendChild(emptyOption);
+        
+        // Добавляем options из данных
+        communicationsData.forEach(comm => {
+            const option = document.createElement('option');
+            option.value = comm.id;
+            option.textContent = comm.text;
+            select.appendChild(option);
+        });
+        
+        // Восстанавливаем значение
+        if (currentValue) {
+            select.value = currentValue;
+        }
+    });
+
+    // Заполняем выпадающие списки для ПО
+    const softwareSelects = document.querySelectorAll('select[name*="software_id"]');
+    softwareSelects.forEach((select, selectIndex) => {
+        // Сохраняем текущее значение
+        const currentValue = select.value;
+        
+        // Очищаем существующие options
+        while (select.options.length > 0) {
+            select.remove(0);
+        }
+        
+        // Добавляем пустую опцию
+        const emptyOption = document.createElement('option');
+        emptyOption.value = '';
+        emptyOption.textContent = 'Выберите ПО...';
+        select.appendChild(emptyOption);
+        
+        // Добавляем options из данных
+        softwareData.forEach(software => {
+            const option = document.createElement('option');
+            option.value = software.id;
+            option.textContent = software.text;
+            select.appendChild(option);
+        });
+        
+        // Восстанавливаем значение
+        if (currentValue) {
+            select.value = currentValue;
+        }
+    });
+}
+
+// Заполняем списки при загрузке страницы
+document.addEventListener('DOMContentLoaded', function() {
+    populateDropdowns();
+    
+    // Также заполняем при изменении формы (если добавляются новые поля)
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('change', function(e) {
+            if (e.target.name.includes('communication_id') || e.target.name.includes('software_id')) {
+                populateDropdowns();
+            }
+        });
+    }
+});
 
 </script>
 
@@ -10,11 +129,13 @@
 <div class="container mt-4">
     <h2>Изменить информацию об устройстве</h2>
 
-    <div class="row">
-        <div class="col-md-6">
-            <form method="POST" action="{{ url_for('device.edit', id=id) }}">
-                {{ form.csrf_token }}
-                {{ form.hidden_tag() }}
+    <form method="POST" action="{{ url_for('device.edit', id=id, system_id=system_id) }}">
+        {{ form.csrf_token }}
+        {{ form.hidden_tag() }}
+        
+        <div class="row">
+            <div class="col-md-6">
+                <h4>Основная информация</h4>
                 
                 <div class="form-group">
                     {{ form.part_id.label(class="form-control-label") }}
@@ -31,68 +152,126 @@
                 <div class="form-group">
                     {{ form.serial_number.label(class="form-control-label") }}
                     {{ form.serial_number(class="form-control") }}
-                    {% if form.serial_number.errors %}
-                        <div class="invalid-feedback d-block">
-                            {% for error in form.serial_number.errors %}
-                                {{ error }}
-                            {% endfor %}
-                        </div>
-                    {% endif %}
                 </div>
 
                 <div class="form-group">
                     {{ form.inv_number.label(class="form-control-label") }}
                     {{ form.inv_number(class="form-control") }}
-                    {% if form.inv_number.errors %}
-                        <div class="invalid-feedback d-block">
-                            {% for error in form.inv_number.errors %}
-                                {{ error }}
-                            {% endfor %}
-                        </div>
-                    {% endif %}
                 </div>
 
                 <div class="form-group">
                     {{ form.nom_number.label(class="form-control-label") }}
                     {{ form.nom_number(class="form-control") }}
-                    {% if form.nom_number.errors %}
-                        <div class="invalid-feedback d-block">
-                            {% for error in form.nom_number.errors %}
-                                {{ error }}
-                            {% endfor %}
-                        </div>
-                    {% endif %}
                 </div>
 
                 <div class="form-group">
                     {{ form.manufactured.label(class="form-control-label") }}
                     {{ form.manufactured(class="form-control") }}
-                    {% if form.manufactured.errors %}
-                        <div class="invalid-feedback d-block">
-                            {% for error in form.manufactured.errors %}
-                                {{ error }}
-                            {% endfor %}
-                        </div>
-                    {% endif %}
                 </div>
 
                 <div class="form-group">
                     {{ form.last_update.label(class="form-control-label") }}
                     {{ form.last_update(class="form-control") }}
-                    {% if form.last_update.errors %}
-                        <div class="invalid-feedback d-block">
-                            {% for error in form.last_update.errors %}
-                                {{ error }}
-                            {% endfor %}
-                        </div>
-                    {% endif %}
                 </div>
-                
-                <br>
-                <button type="submit" name="submit" value="redirect" class="btn btn-primary">Сохранить изменения</button>
-                <a href="{{ url_for('system.show', id=system_id) }}" class="btn btn-secondary">Отмена</a>
-            </form>
+            </div>
         </div>
-    </div>
+
+        <hr>
+        
+        <h4>Интерфейсы связи</h4>
+        <div id="communications-container">
+            {% for comm_field in form.communications %}
+            <div id="communication-row-{{ loop.index0 }}" class="card mb-2">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                {{ comm_field.communication_id.label(class="form-control-label") }}
+                                <select name="{{ comm_field.communication_id.name }}" id="{{ comm_field.communication_id.id }}" class="form-control">
+                                    <option value="">Выберите тип связи...</option>
+                                    {% for comm in communications %}
+                                    <option value="{{ comm.id }}" {% if comm_field.communication_id.data == comm.id %}selected{% endif %}>
+                                        {{ comm.protocol }} - {{ comm.interface }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                {{ comm_field.address.label(class="form-control-label") }}
+                                {{ comm_field.address(class="form-control") }}
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-danger mt-4" 
+                                    onclick="removeCommunication({{ loop.index0 }})">
+                                Удалить
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ comm_field.parameters.label(class="form-control-label") }}
+                                {{ comm_field.parameters(class="form-control") }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                {{ comm_field.note.label(class="form-control-label") }}
+                                {{ comm_field.note(class="form-control") }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {{ form.add_communication(class="btn btn-secondary mb-3") }}
+
+        <hr>
+
+        <h4>Программное обеспечение</h4>
+        <div id="software-container">
+            {% for software_field in form.software_list %}
+            <div id="software-row-{{ loop.index0 }}" class="card mb-2">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                {{ software_field.software_id.label(class="form-control-label") }}
+                                <select name="{{ software_field.software_id.name }}" id="{{ software_field.software_id.id }}" class="form-control">
+                                    <option value="">Выберите ПО...</option>
+                                    {% for software in software_options %}
+                                    <option value="{{ software.id }}" {% if software_field.software_id.data == software.id %}selected{% endif %}>
+                                        {{ software.title }}{% if software.version %} ({{ software.version }}){% endif %}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn btn-danger mt-4" 
+                                    onclick="removeSoftware({{ loop.index0 }})">
+                                Удалить
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {{ form.add_software(class="btn btn-secondary mb-3") }}
+
+        <hr>
+
+        <div class="form-group">
+            <button type="submit" name="submit" value="save" class="btn btn-primary">Сохранить все изменения</button>
+            <a href="{{ url_for('system.show', id=system_id) }}" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
 </div>
 </body>

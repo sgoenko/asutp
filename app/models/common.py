@@ -130,3 +130,23 @@ def update_alarm(rows):
         except Exception as e:
             print(e)
             return False
+
+def get_communications():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT id, protocol, interface FROM communication ORDER BY protocol")
+            return cursor.fetchall()
+        except Exception as e:
+            print(e)
+            return []
+
+def get_software_list():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT id, title, version FROM software ORDER BY title")
+            return cursor.fetchall()
+        except Exception as e:
+            print(e)
+            return []

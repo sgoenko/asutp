@@ -78,8 +78,6 @@ def edit(system_id):
             # Заполняем choices для новых полей
             for comm_field in form.communications:
                 comm_field.communication_id.choices = [(c['id'], f"{c['protocol']} - {c['interface']}") for c in communications]
-            for software_field in form.software_list:
-                software_field.software_id.choices = [(s['id'], f"{s['title']} {s.get('version', '')}") for s in software_options]
             return render_template('device/edit_device.html', 
                                  form=form, 
                                  id=id, 
@@ -91,8 +89,6 @@ def edit(system_id):
         elif 'add_software' in request.form:
             form.software_list.append_entry()
             # Заполняем choices для новых полей
-            for comm_field in form.communications:
-                comm_field.communication_id.choices = [(c['id'], f"{c['protocol']} - {c['interface']}") for c in communications]
             for software_field in form.software_list:
                 software_field.software_id.choices = [(s['id'], f"{s['title']} {s.get('version', '')}") for s in software_options]
             return render_template('device/edit_device.html', 
@@ -121,7 +117,10 @@ def edit(system_id):
                     comm_id = request.form.get(f'communications-{i}-communication_id')
                     if comm_id:
                         deleted_comms.append(int(comm_id))
-            
+            # Удаляем отмеченные интерфейсы из базы
+            if deleted_comms:
+                delete_communications(id, deleted_comms)
+
             # Обрабатываем удаленное ПО
             deleted_software = []
             for i in range(len(form.software_list)):
@@ -131,11 +130,6 @@ def edit(system_id):
                     software_id = request.form.get(f'software_list-{i}-software_id')
                     if software_id:
                         deleted_software.append(int(software_id))
-            
-            # Удаляем отмеченные интерфейсы из базы
-            if deleted_comms:
-                delete_communications(id, deleted_comms)
-            
             # Удаляем отмеченное ПО из базы
             if deleted_software:
                 delete_software(id, deleted_software)

@@ -206,3 +206,57 @@ def update_system(form, id):
             connection.rollback()
         finally:
             cursor.close()
+
+def add_device_to_system(system_id, device_id, purpose_id, title, last_update, last_backup):
+    # Проверяем, не добавлено ли уже это устройство
+    if is_device_in_system(system_id, device_id):
+        return False
+    
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                INSERT INTO system_to_device 
+                (system_id, device_id, purpose_id, title, last_update, last_backup)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """, (system_id, device_id, purpose_id, title, last_update, last_backup))
+            
+            connection.commit()
+            return True
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            return False
+        
+def is_device_in_system(system_id, device_id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                SELECT COUNT(*) as count 
+                FROM system_to_device 
+                WHERE system_id = %s AND device_id = %s
+            """, (system_id, device_id))
+            
+            result = cursor.fetchone()
+            return result['count'] > 0
+        except Exception as e:
+            print(e)
+            return False        
+        
+def remove_device_from_system(system_id, device_id):
+    """Удаляет устройство из системы"""
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                DELETE FROM system_to_device 
+                WHERE system_id = %s AND device_id = %s
+            """, (system_id, device_id))
+            
+            connection.commit()
+            return True
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            return False        

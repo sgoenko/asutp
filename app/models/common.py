@@ -150,3 +150,28 @@ def get_software_list():
         except Exception as e:
             print(e)
             return []
+
+def get_devices():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                SELECT d.id, p.manufacturer, p.model, d.serial_number 
+                FROM device d
+                LEFT JOIN part p ON d.part_id = p.id
+                ORDER BY p.manufacturer, p.model
+            """)
+            return cursor.fetchall()
+        except Exception as e:
+            print(e)
+            return []
+
+def get_purposes():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT id, description FROM purpose ORDER BY description")
+            return cursor.fetchall()
+        except Exception as e:
+            print(e)
+            return []

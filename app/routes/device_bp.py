@@ -3,8 +3,8 @@ from flask import Blueprint
 
 from flask_login import login_required
 
-from app.forms.device_form import DeviceForm
-from app.models.common import get_parts
+from app.forms.device_form import DeviceForm, AddDeviceForm
+from app.models.common import get_devices, get_parts, get_purposes
 from app.models.device import (
     delete_communications,
     delete_software,
@@ -17,7 +17,41 @@ from app.models.device import (
     get_device_communications,
     get_device_software
 )
+from app.models.system import add_device_to_system, remove_device_from_system
 device_bp = Blueprint('device', __name__)
+
+@device_bp.route('/delete/<int:system_id>/<int:device_id>')
+@login_required
+def delete(system_id, device_id):
+    if remove_device_from_system(system_id, device_id):
+        flash('Устройство успешно удалено из системы', 'success')
+    else:
+        flash('Ошибка при удалении устройства из системы', 'danger')
+    
+    return redirect(url_for('system.show', id=system_id))
+
+@device_bp.route('/add/<int:system_id>', methods=['GET', 'POST'])
+@login_required
+def add(system_id):
+    form = AddDeviceForm()
+    
+    # Заполняем выпадающие списки
+    devices = get_devices()
+    form.device_id.choices = [(d['id'], f"{d.get('manufacturer', '')} {d.get('model', '')} - {d.get('serial_number', '')}") for d in devices]
+    
+    purposes = get_purposes()
+    form.purpose_id.choices = [(p['id'], p['description']) for p in purposes]
+    
+    if form.validate_on_submit():
+        if add_device_to_system(system_id, form.device_id.data, form.purpose_id.data, 
+                              form.title.data, form.last_update.data, form.last_backup.data):
+            flash('Устройство успешно добавлено в систему', 'success')
+        else:
+            flash('Ошибка при добавлении устройства', 'danger')
+        
+        return redirect(url_for('system.show', id=system_id))
+    
+    return render_template('device/add_device.html', form=form, system_id=system_id)
 
 @device_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
@@ -92,7 +126,7 @@ def edit(id):
             # Сохранение основных данных устройства
             update_device(form, id)
             
-            # Обрабатываем удаленные интерфейсы связи
+            # Обрабатываем удаленные интерфейсы 
             deleted_comms = []
             for i in range(len(form.communications)):
                 delete_flag = request.form.get(f'communications-{i}-delete')
@@ -112,7 +146,7 @@ def edit(id):
                     if software_id:
                         deleted_software.append(int(software_id))
             
-            # Удаляем отмеченные интерфейсы связи из базы
+            # Удаляем отмеченные интерфейсы из базы
             if deleted_comms:
                 delete_communications(id, deleted_comms)
             
@@ -120,7 +154,7 @@ def edit(id):
             if deleted_software:
                 delete_software(id, deleted_software)
             
-            # Сохранение оставшихся интерфейсов связи
+            # Сохранение оставшихся интерфейсов
             comms_data = []
             for i, comm_field in enumerate(form.communications):
                 delete_flag = request.form.get(f'communications-{i}-delete')

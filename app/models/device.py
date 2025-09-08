@@ -98,23 +98,6 @@ def get_device_by_id(id):
             print(e)
             return None
 
-
-def get_devices():
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("""
-                SELECT d.id, p.manufacturer, p.model, d.serial_number 
-                FROM device d
-                LEFT JOIN part p ON d.part_id = p.id
-                ORDER BY p.manufacturer, p.model
-            """)
-            return cursor.fetchall()
-        except Exception as e:
-            print(e)
-            return []
-        
-
 def update_device(form, id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

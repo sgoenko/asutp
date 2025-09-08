@@ -80,9 +80,10 @@ class System:
                                     ORDER BY time DESC
                                 """)
                 response = cursor.fetchone()
-                self.contr_date = response['date']
-                self.contr_reason = response['reason']
-                self.contr_developer = response['name']
+                if response:
+                    self.contr_date = response['date']
+                    self.contr_reason = response['reason']
+                    self.contr_developer = response['name']
 
                 cursor.execute(f"""
                                     SELECT
@@ -99,9 +100,10 @@ class System:
                                     ORDER BY time DESC
                                 """)
                 response = cursor.fetchone()
-                self.scada_date = response['date']
-                self.scada_reason = response['reason']
-                self.scada_developer = response['name']
+                if response:
+                    self.scada_date = response['date']
+                    self.scada_reason = response['reason']
+                    self.scada_developer = response['name']
 
                 connection.close()
             

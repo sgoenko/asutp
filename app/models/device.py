@@ -211,26 +211,6 @@ def insert_into_system_to_device(system_id, device_id, purpose_id, title, last_b
             print(e)
             connection.rollback()
             return False
-        
-def get_communications_list():
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("SELECT id, protocol, interface FROM communication ORDER BY protocol")
-            return cursor.fetchall()
-        except Exception as e:
-            print(e)
-            return []
-
-def get_software_options():
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("SELECT id, title, version FROM software ORDER BY title")
-            return cursor.fetchall()
-        except Exception as e:
-            print(e)
-            return []
 
 def get_device_communications(device_id):
     connection = db_connect.get_connection()

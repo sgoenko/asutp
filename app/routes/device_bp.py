@@ -4,7 +4,7 @@ from flask import Blueprint
 from flask_login import login_required
 
 from app.forms.device_form import DeviceForm
-from app.models.common import get_devices, get_parts, get_purposes
+from app.models.common import get_communications, get_parts, get_purposes, get_software_list
 from app.models.device import (
     create_device,
     delete_communications,
@@ -13,15 +13,13 @@ from app.models.device import (
     get_device_by_id,
     insert_into_system_to_device, 
     update_device, 
-    get_communications_list, 
-    get_software_options,
     update_device_communications,
     update_system_to_device,
     update_device_software,
     get_device_communications,
     get_device_software
 )
-from app.models.system import add_device_to_system, remove_device_from_system
+from app.models.system import remove_device_from_system
 device_bp = Blueprint('device', __name__)
 
 @device_bp.route('/delete/<int:system_id>/<int:device_id>')
@@ -48,8 +46,8 @@ def edit(system_id):
     form.purpose_id.choices = [(p['id'], p['description']) for p in purposes]
     
     # Получаем списки для выпадающих меню
-    communications = get_communications_list()
-    software_options = get_software_options()
+    communications = get_communications()
+    software_options = get_software_list()
     
     if request.method == 'GET':
         record = get_device_by_id(id)

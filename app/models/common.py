@@ -140,7 +140,7 @@ def get_communications():
         except Exception as e:
             print(e)
             return []
-
+        
 def get_software_list():
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

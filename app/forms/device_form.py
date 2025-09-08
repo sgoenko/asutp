@@ -48,12 +48,3 @@ class DeviceForm(FlaskForm):
         if 'add_communication' in self.data or 'add_software' in self.data:
             return True
         return super().validate(extra_validators)
-
-class AddDeviceForm(FlaskForm):
-    device_id = SelectField('Устройство', coerce=int, validators=[DataRequired()])
-    purpose_id = SelectField('Назначение', coerce=int, validators=[DataRequired()])
-    title = StringField('Название устройства', validators=[Optional()])
-    last_update = DateField('Дата обновления ПО', format='%Y-%m-%d', validators=[Optional()])
-    last_backup = DateField('Дата последнего бэкапа', format='%Y-%m-%d', validators=[Optional()])
-    
-    submit = SubmitField('Добавить устройство')

@@ -144,6 +144,32 @@ def update_device(form, id):
         finally:
             cursor.close()
 
+def create_device(form):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                INSERT INTO device 
+                    (part_id, serial_number, inv_number, nom_number, manufactured, last_update)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """, (
+                form.part_id.data,
+                form.serial_number.data,
+                form.inv_number.data,
+                form.nom_number.data,
+                form.manufactured.data,
+                form.last_update.data
+            ))
+            device_id = cursor.lastrowid
+            connection.commit()
+            return device_id
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            return None
+        finally:
+            cursor.close()
+
 def update_system_to_device(system_id, device_id, purpose_id, title, last_backup):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -155,6 +181,46 @@ def update_system_to_device(system_id, device_id, purpose_id, title, last_backup
                     last_backup = %s
                 WHERE system_id = %s AND device_id = %s
             """, (purpose_id, title, last_backup, system_id, device_id))
+            
+            connection.commit()
+            return True
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            return False
+
+def delete_device(device_id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute(f"""
+                DELETE FROM device_to_communication 
+                WHERE device_id = %s
+            """, device_id)
+            cursor.execute(f"""
+                DELETE FROM device_to_software 
+                WHERE device_id = %s
+            """, device_id)
+            cursor.execute(f"""
+                DELETE FROM device 
+                WHERE id = %s
+            """, device_id)
+            connection.commit()
+            return True
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            return False
+
+def insert_into_system_to_device(system_id, device_id, purpose_id, title, last_backup):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                INSERT INTO system_to_device
+                    (system_id, device_id, purpose_id, title, last_backup)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (system_id, device_id, purpose_id, title, last_backup))
             
             connection.commit()
             return True

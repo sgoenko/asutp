@@ -3,12 +3,15 @@ from flask import Blueprint
 
 from flask_login import login_required
 
-from app.forms.device_form import DeviceForm, AddDeviceForm
+from app.forms.device_form import DeviceForm
 from app.models.common import get_devices, get_parts, get_purposes
 from app.models.device import (
+    create_device,
     delete_communications,
+    delete_device,
     delete_software,
-    get_device_by_id, 
+    get_device_by_id,
+    insert_into_system_to_device, 
     update_device, 
     get_communications_list, 
     get_software_options,
@@ -25,40 +28,18 @@ device_bp = Blueprint('device', __name__)
 @login_required
 def delete(system_id, device_id):
     if remove_device_from_system(system_id, device_id):
+        delete_device(device_id)
         flash('Устройство успешно удалено из системы', 'success')
     else:
         flash('Ошибка при удалении устройства из системы', 'danger')
     
     return redirect(url_for('system.show', id=system_id))
 
-@device_bp.route('/add/<int:system_id>', methods=['GET', 'POST'])
+@device_bp.route('/edit/<int:system_id>', methods=['GET', 'POST'])
 @login_required
-def add(system_id):
-    form = AddDeviceForm()
-    
-    # Заполняем выпадающие списки
-    devices = get_devices()
-    form.device_id.choices = [(d['id'], f"{d.get('manufacturer', '')} {d.get('model', '')} - {d.get('serial_number', '')}") for d in devices]
-    
-    purposes = get_purposes()
-    form.purpose_id.choices = [(p['id'], p['description']) for p in purposes]
-    
-    if form.validate_on_submit():
-        if add_device_to_system(system_id, form.device_id.data, form.purpose_id.data, 
-                              form.title.data, form.last_update.data, form.last_backup.data):
-            flash('Устройство успешно добавлено в систему', 'success')
-        else:
-            flash('Ошибка при добавлении устройства', 'danger')
-        
-        return redirect(url_for('system.show', id=system_id))
-    
-    return render_template('device/add_device.html', form=form, system_id=system_id)
-
-@device_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
-@login_required
-def edit(id):
+def edit(system_id):
     form = DeviceForm()
-    system_id = request.args.get('system_id', type=int)
+    id = request.args.get('id', type=int)
     
     parts = get_parts()
     form.part_id.choices = [(row['id'], f"{row['manufacturer']}, {row['model']}") for row in parts]
@@ -72,11 +53,8 @@ def edit(id):
     
     if request.method == 'GET':
         record = get_device_by_id(id)
-        if not record:
-            flash('Устройство не найдено', 'danger')
-            return redirect(url_for('system.show', id=system_id))
-        
-        form.populate_from_record(record)
+        if record:
+            form.populate_from_record(record)
         
         # Загружаем существующие интерфейсы связи
         device_comms = get_device_communications(id)
@@ -128,8 +106,12 @@ def edit(id):
         # Обработка основной отправки формы (с валидацией)
         elif form.validate_on_submit():
             # Сохранение основных данных устройства
-            update_device(form, id)
-            update_system_to_device(system_id, id, form.purpose_id.data, form.project.data, form.last_backup.data)
+            if id:
+                update_device(form, id)
+                update_system_to_device(system_id, id, form.purpose_id.data, form.project.data, form.last_backup.data)
+            else:
+                id = create_device(form)
+                insert_into_system_to_device(system_id, id, form.purpose_id.data, form.project.data, form.last_backup.data)
 
             # Обрабатываем удаленные интерфейсы 
             deleted_comms = []

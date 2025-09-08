@@ -13,6 +13,7 @@ from app.models.device import (
     get_communications_list, 
     get_software_options,
     update_device_communications,
+    update_system_to_device,
     update_device_software,
     get_device_communications,
     get_device_software
@@ -61,6 +62,9 @@ def edit(id):
     
     parts = get_parts()
     form.part_id.choices = [(row['id'], f"{row['manufacturer']}, {row['model']}") for row in parts]
+
+    purposes = get_purposes()
+    form.purpose_id.choices = [(p['id'], p['description']) for p in purposes]
     
     # Получаем списки для выпадающих меню
     communications = get_communications_list()
@@ -125,7 +129,8 @@ def edit(id):
         elif form.validate_on_submit():
             # Сохранение основных данных устройства
             update_device(form, id)
-            
+            update_system_to_device(system_id, id, form.purpose_id.data, form.project.data, form.last_backup.data)
+
             # Обрабатываем удаленные интерфейсы 
             deleted_comms = []
             for i in range(len(form.communications)):

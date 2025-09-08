@@ -86,16 +86,34 @@ def get_device_by_id(id):
     with connection.cursor() as cursor:
         try:
             cursor.execute("""
-                SELECT part_id, serial_number, inv_number, nom_number, 
-                manufactured, last_update
+                SELECT d.part_id, d.serial_number, d.inv_number, d.nom_number, d.manufactured, d.last_update,
+                           s.purpose_id, s.last_backup, s.title as project
                 FROM
-                device
-                WHERE id = %s
+                device d
+                LEFT JOIN system_to_device s ON s.device_id = d.id                           
+                WHERE d.id = %s
             """, id)
             return cursor.fetchone()            
         except Exception as e:
             print(e)
             return None
+
+
+def get_devices():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                SELECT d.id, p.manufacturer, p.model, d.serial_number 
+                FROM device d
+                LEFT JOIN part p ON d.part_id = p.id
+                ORDER BY p.manufacturer, p.model
+            """)
+            return cursor.fetchall()
+        except Exception as e:
+            print(e)
+            return []
+        
 
 def update_device(form, id):
     connection = db_connect.get_connection()
@@ -126,6 +144,25 @@ def update_device(form, id):
         finally:
             cursor.close()
 
+def update_system_to_device(system_id, device_id, purpose_id, title, last_backup):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                UPDATE system_to_device SET
+                    purpose_id = %s,
+                    title = %s,
+                    last_backup = %s
+                WHERE system_id = %s AND device_id = %s
+            """, (purpose_id, title, last_backup, system_id, device_id))
+            
+            connection.commit()
+            return True
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            return False
+        
 def get_communications_list():
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

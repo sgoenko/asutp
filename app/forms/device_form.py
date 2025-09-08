@@ -14,11 +14,14 @@ class SoftwareEntryForm(FlaskForm):
 
 class DeviceForm(FlaskForm):
     part_id = SelectField('Устройство', coerce=int, validators=[DataRequired()])
+    purpose_id = SelectField('Назначение', coerce=int, validators=[DataRequired()])
+    project = StringField('Проект', validators=[Optional()])
     serial_number = StringField('Серийный номер', validators=[Optional()])
     inv_number = StringField('Инвентарный номер', validators=[Optional()])
     nom_number = StringField('Номенклатурный номер', validators=[Optional()])
     manufactured = DateField('Дата производства', format='%Y-%m-%d', validators=[Optional()])
     last_update = DateField('Дата обновления', format='%Y-%m-%d', validators=[Optional()])
+    last_backup = DateField('Дата последнего бэкапа', format='%Y-%m-%d', validators=[Optional()])
     
     # Динамические поля для интерфейсов и ПО
     communications = FieldList(FormField(CommunicationEntryForm), min_entries=0)
@@ -31,11 +34,14 @@ class DeviceForm(FlaskForm):
 
     def populate_from_record(self, record):
         self.part_id.data = record['part_id']
+        self.purpose_id.data = record['purpose_id']
+        self.project.data = record['project']
         self.serial_number.data = record['serial_number']
         self.inv_number.data = record['inv_number']
         self.nom_number.data = record['nom_number']
         self.manufactured.data = record['manufactured']
         self.last_update.data = record['last_update']
+        self.last_backup.data = record['last_backup']
     
     def validate(self, extra_validators=None):
         # Пропускаем валидацию при нажатии кнопок добавления
@@ -49,4 +55,5 @@ class AddDeviceForm(FlaskForm):
     title = StringField('Название устройства', validators=[Optional()])
     last_update = DateField('Дата обновления ПО', format='%Y-%m-%d', validators=[Optional()])
     last_backup = DateField('Дата последнего бэкапа', format='%Y-%m-%d', validators=[Optional()])
+    
     submit = SubmitField('Добавить устройство')

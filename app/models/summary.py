@@ -53,7 +53,8 @@ def get_summary(selected_department, description, phone_number, building, inv_nu
                 query += " AND device.inv_number LIKE %s"
                 params.append(f"%{inv_number}%")
             if comm_address:
-                query += " AND device_to_communication.address LIKE %s"
+                query += " AND (device_to_communication.address LIKE %s OR device_to_communication.note LIKE %s)"
+                params.append(f"%{comm_address}%")
                 params.append(f"%{comm_address}%")
 
             query += " GROUP BY system_to_device.system_id ORDER BY department, id "

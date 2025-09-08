@@ -50,25 +50,26 @@ def edit(system_id):
     software_options = get_software_list()
     
     if request.method == 'GET':
-        record = get_device_by_id(id)
-        if record:
-            form.populate_from_record(record)
-        
-        # Загружаем существующие интерфейсы связи
-        device_comms = get_device_communications(id)
-        for comm in device_comms:
-            comm_form = form.communications.append_entry()
-            comm_form.communication_id.data = comm['communication_id']
-            comm_form.address.data = comm['address']
-            comm_form.parameters.data = comm['parameters']
-            comm_form.note.data = comm['note']
-        
-        # Загружаем существующее ПО
-        device_software = get_device_software(id)
-        for software in device_software:
-            software_form = form.software_list.append_entry()
-            software_form.software_id.data = software['software_id']
-            software_form.note.data = software['note']
+        if id is not None:
+            record = get_device_by_id(id)
+            if record:
+                form.populate_from_record(record)
+            
+            # Загружаем существующие интерфейсы связи
+            device_comms = get_device_communications(id)
+            for comm in device_comms:
+                comm_form = form.communications.append_entry()
+                comm_form.communication_id.data = comm['communication_id']
+                comm_form.address.data = comm['address']
+                comm_form.parameters.data = comm['parameters']
+                comm_form.note.data = comm['note']
+            
+            # Загружаем существующее ПО
+            device_software = get_device_software(id)
+            for software in device_software:
+                software_form = form.software_list.append_entry()
+                software_form.software_id.data = software['software_id']
+                software_form.note.data = software['note']
     
     elif request.method == 'POST':
         # Обработка кнопки добавления интерфейса (без валидации)
@@ -104,7 +105,7 @@ def edit(system_id):
         # Обработка основной отправки формы (с валидацией)
         elif form.validate_on_submit():
             # Сохранение основных данных устройства
-            if id:
+            if id is not None:
                 update_device(form, id)
                 update_system_to_device(system_id, id, form.purpose_id.data, form.project.data, form.last_backup.data)
             else:

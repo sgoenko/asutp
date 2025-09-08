@@ -5,7 +5,7 @@ import json
 
 from flask_login import login_required
 
-from app.forms.system import SystemForm
+from app.forms.system_form import SystemForm
 from app.models.common import get_manuals, get_rooms, get_subdeps
 from app.models.system import System, get_system_by_id, update_system
 from app.utils.encoder import CustomEncoder

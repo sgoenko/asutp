@@ -3,7 +3,7 @@ from flask import Blueprint
 
 from flask_login import login_required
 
-from app.forms.device import DeviceForm
+from app.forms.device_form import DeviceForm
 from app.models.common import get_parts
 from app.models.device import (
     get_device_by_id, 

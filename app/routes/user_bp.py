@@ -4,7 +4,7 @@ from flask_login import login_user, login_required, logout_user
 import requests
 from django.http import HttpResponseRedirect
 from django.conf import settings
-from app.forms.forms import LoginForm, RegistrationForm
+from app.forms.user_forms import LoginForm, RegistrationForm
 
 from ..models.user import getByLogin, setPassword
 from ..utils.extensions import bcrypt

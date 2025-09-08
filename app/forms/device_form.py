@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import BooleanField, DateField, FieldList, FormField, IntegerField, SelectField, StringField, SubmitField
-from wtforms.validators import DataRequired, NumberRange, URL, Optional
+from wtforms import DateField, FieldList, FormField, SelectField, StringField, SubmitField
+from wtforms.validators import DataRequired, Optional
 
 class CommunicationEntryForm(FlaskForm):
     communication_id = SelectField('Тип связи', coerce=int, validators=[Optional()])

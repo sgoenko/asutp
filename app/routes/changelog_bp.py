@@ -3,7 +3,7 @@ from flask import render_template, request, flash, redirect, url_for
 from flask import Blueprint
 from flask_login import current_user, login_required
 
-from ..forms.forms import ChangelogForm
+from ..forms.changelog_form import ChangelogForm
 from ..models.changelog import add_to_log, delete_record_by_id, get_all, get_dates, get_developers_for_log, get_project_types, get_record_by_id, get_systems_for_log, update_record
 from ..models.common import get_departments, get_developers, get_systems
 

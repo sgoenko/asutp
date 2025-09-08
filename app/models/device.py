@@ -227,3 +227,41 @@ def update_device_software(device_id, software_data):
             print(e)
             connection.rollback()
             return False            
+        
+def delete_communications(device_id, communication_ids):
+    if not communication_ids:
+        return True
+    
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            placeholders = ', '.join(['%s'] * len(communication_ids))
+            cursor.execute(f"""
+                DELETE FROM device_to_communication 
+                WHERE device_id = %s AND communication_id IN ({placeholders})
+            """, [device_id] + communication_ids)
+            connection.commit()
+            return True
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            return False
+
+def delete_software(device_id, software_ids):
+    if not software_ids:
+        return True
+    
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            placeholders = ', '.join(['%s'] * len(software_ids))
+            cursor.execute(f"""
+                DELETE FROM device_to_software 
+                WHERE device_id = %s AND software_id IN ({placeholders})
+            """, [device_id] + software_ids)
+            connection.commit()
+            return True
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            return False        

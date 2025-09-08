@@ -5,12 +5,23 @@ function removeCommunication(index) {
     if (confirm('Удалить этот интерфейс связи?')) {
         const row = document.getElementById('communication-row-' + index);
         row.style.display = 'none';
+        
+        // Сохраняем ID перед удалением
+        const commId = row.querySelector('select[name*="communication_id"]').value;
+        if (commId) {
+            const idInput = document.createElement('input');
+            idInput.type = 'hidden';
+            idInput.name = 'communications-' + index + '-communication_id';
+            idInput.value = commId;
+            row.appendChild(idInput);
+        }
+        
         // Добавляем скрытое поле для отметки удаления
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = 'communications-' + index + '-delete';
-        input.value = '1';
-        row.appendChild(input);
+        const deleteInput = document.createElement('input');
+        deleteInput.type = 'hidden';
+        deleteInput.name = 'communications-' + index + '-delete';
+        deleteInput.value = '1';
+        row.appendChild(deleteInput);
     }
 }
 
@@ -18,12 +29,23 @@ function removeSoftware(index) {
     if (confirm('Удалить это программное обеспечение?')) {
         const row = document.getElementById('software-row-' + index);
         row.style.display = 'none';
+        
+        // Сохраняем ID перед удалением
+        const softwareId = row.querySelector('select[name*="software_id"]').value;
+        if (softwareId) {
+            const idInput = document.createElement('input');
+            idInput.type = 'hidden';
+            idInput.name = 'software_list-' + index + '-software_id';
+            idInput.value = softwareId;
+            row.appendChild(idInput);
+        }
+        
         // Добавляем скрытое поле для отметки удаления
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = 'software_list-' + index + '-delete';
-        input.value = '1';
-        row.appendChild(input);
+        const deleteInput = document.createElement('input');
+        deleteInput.type = 'hidden';
+        deleteInput.name = 'software_list-' + index + '-delete';
+        deleteInput.value = '1';
+        row.appendChild(deleteInput);
     }
 }
 
@@ -186,7 +208,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h5 class="mb-0">Интерфейсы связи</h5>
-                        {{ form.add_communication(class="btn btn-sm btn-outline-secondary") }}
+                        {{ form.add_communication(class="btn btn-sm btn-outline-success") }}
                     </div>
                     <div class="card-body">
                         <div id="communications-container">
@@ -208,7 +230,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                             </div>
                                         </div>
                                         <div class="col-md-4">
-                                            <button type="button" class="btn btn-danger mt-4" 
+                                            <button type="button" class="btn btn-sm btn-outline-danger mt-4" 
                                                     onclick="removeCommunication({{ loop.index0 }})">
                                                 Удалить
                                             </button>
@@ -247,7 +269,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h5 class="mb-0">Программное обеспечение</h5>
-                        {{ form.add_software(class="btn btn-sm btn-outline-secondary") }}
+                        {{ form.add_software(class="btn btn-sm btn-outline-success") }}
                     </div>
                     <div class="card-body">
                         <div id="software-container">
@@ -267,7 +289,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                         </div>
                                     </div>
                                     <div class="col-md-2">
-                                        <button type="button" class="btn btn-danger btn-block" 
+                                        <button type="button" class="btn btn-sm btn-outline-danger btn-block" 
                                                 onclick="removeSoftware({{ loop.index0 }})">
                                             Удалить
                                         </button>

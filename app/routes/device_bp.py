@@ -6,6 +6,8 @@ from flask_login import login_required
 from app.forms.device_form import DeviceForm
 from app.models.common import get_parts
 from app.models.device import (
+    delete_communications,
+    delete_software,
     get_device_by_id, 
     update_device, 
     get_communications_list, 
@@ -90,10 +92,39 @@ def edit(id):
             # Сохранение основных данных устройства
             update_device(form, id)
             
-            # Сохранение интерфейсов связи
+            # Обрабатываем удаленные интерфейсы связи
+            deleted_comms = []
+            for i in range(len(form.communications)):
+                delete_flag = request.form.get(f'communications-{i}-delete')
+                if delete_flag == '1':
+                    # Получаем communication_id из скрытого поля или из данных формы
+                    comm_id = request.form.get(f'communications-{i}-communication_id')
+                    if comm_id:
+                        deleted_comms.append(int(comm_id))
+            
+            # Обрабатываем удаленное ПО
+            deleted_software = []
+            for i in range(len(form.software_list)):
+                delete_flag = request.form.get(f'software_list-{i}-delete')
+                if delete_flag == '1':
+                    # Получаем software_id из скрытого поля или из данных формы
+                    software_id = request.form.get(f'software_list-{i}-software_id')
+                    if software_id:
+                        deleted_software.append(int(software_id))
+            
+            # Удаляем отмеченные интерфейсы связи из базы
+            if deleted_comms:
+                delete_communications(id, deleted_comms)
+            
+            # Удаляем отмеченное ПО из базы
+            if deleted_software:
+                delete_software(id, deleted_software)
+            
+            # Сохранение оставшихся интерфейсов связи
             comms_data = []
-            for comm_field in form.communications:
-                if comm_field.communication_id.data is not None:
+            for i, comm_field in enumerate(form.communications):
+                delete_flag = request.form.get(f'communications-{i}-delete')
+                if delete_flag != '1' and comm_field.communication_id.data is not None:
                     comms_data.append({
                         'communication_id': comm_field.communication_id.data,
                         'address': comm_field.address.data,
@@ -101,20 +132,23 @@ def edit(id):
                         'note': comm_field.note.data
                     })
             
-            if not update_device_communications(id, comms_data):
-                flash('Ошибка при сохранении интерфейсов связи', 'danger')
+            if comms_data or deleted_comms:
+                if not update_device_communications(id, comms_data):
+                    flash('Ошибка при сохранении интерфейсов связи', 'danger')
             
-            # Сохранение ПО
+            # Сохранение оставшегося ПО
             software_data = []
-            for software_field in form.software_list:
-                if software_field.software_id.data is not None:
+            for i, software_field in enumerate(form.software_list):
+                delete_flag = request.form.get(f'software_list-{i}-delete')
+                if delete_flag != '1' and software_field.software_id.data is not None:
                     software_data.append({
                         'software_id': software_field.software_id.data,
                         'note': software_field.note.data
                     })
             
-            if not update_device_software(id, software_data):
-                flash('Ошибка при сохранении программного обеспечения', 'danger')
+            if software_data or deleted_software:
+                if not update_device_software(id, software_data):
+                    flash('Ошибка при сохранении программного обеспечения', 'danger')
             
             flash('Устройство успешно обновлено', 'success')
             return redirect(url_for('system.show', id=system_id))
@@ -131,4 +165,3 @@ def edit(id):
                          system_id=system_id,
                          communications=communications,
                          software_options=software_options)
-

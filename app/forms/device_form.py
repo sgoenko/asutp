@@ -25,8 +25,8 @@ class DeviceForm(FlaskForm):
     software_list = FieldList(FormField(SoftwareEntryForm), min_entries=0)
     
     # Кнопки для добавления новых полей
-    add_communication = SubmitField('Добавить интерфейс')
-    add_software = SubmitField('Добавить ПО')
+    add_communication = SubmitField('Добавить')
+    add_software = SubmitField('Добавить')
     submit = SubmitField('Сохранить все изменения')
 
     def populate_from_record(self, record):

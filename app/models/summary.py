@@ -31,6 +31,8 @@ def get_summary(selected_department, description, phone_number, building, inv_nu
                             LEFT JOIN room ON system.room_id = room.id
                             LEFT JOIN building ON room.building_id = building.id
                             LEFT JOIN system_to_device ON system.id = system_to_device.system_id
+                            LEFT JOIN device ON system_to_device.device_id = device.id
+                            LEFT JOIN device_to_communication ON device.id = device_to_communication.device_id
                         WHERE 1=1
                     """)
             params = []

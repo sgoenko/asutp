@@ -3,49 +3,69 @@
 <script>
 function removeCommunication(index) {
     if (confirm('Удалить этот интерфейс связи?')) {
-        const row = document.getElementById('communication-row-' + index);
-        row.style.display = 'none';
+        // Создаем скрытую форму для отправки
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = window.location.href;
         
-        // Сохраняем ID перед удалением
-        const commId = row.querySelector('select[name*="communication_id"]').value;
-        if (commId) {
-            const idInput = document.createElement('input');
-            idInput.type = 'hidden';
-            idInput.name = 'communications-' + index + '-communication_id';
-            idInput.value = commId;
-            row.appendChild(idInput);
-        }
+        // Добавляем CSRF токен
+        const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrf_token';
+        csrfInput.value = csrfToken;
+        form.appendChild(csrfInput);
         
-        // Добавляем скрытое поле для отметки удаления
-        const deleteInput = document.createElement('input');
-        deleteInput.type = 'hidden';
-        deleteInput.name = 'communications-' + index + '-delete';
-        deleteInput.value = '1';
-        row.appendChild(deleteInput);
+        // Добавляем индекс для удаления
+        const indexInput = document.createElement('input');
+        indexInput.type = 'hidden';
+        indexInput.name = 'remove_communication_index';
+        indexInput.value = index;
+        form.appendChild(indexInput);
+        
+        // Добавляем кнопку удаления
+        const buttonInput = document.createElement('input');
+        buttonInput.type = 'hidden';
+        buttonInput.name = 'remove_communication';
+        buttonInput.value = 'Удалить интерфейс';
+        form.appendChild(buttonInput);
+        
+        document.body.appendChild(form);
+        form.submit();
     }
 }
 
 function removeSoftware(index) {
     if (confirm('Удалить это программное обеспечение?')) {
-        const row = document.getElementById('software-row-' + index);
-        row.style.display = 'none';
+        // Создаем скрытую форму для отправки
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = window.location.href;
         
-        // Сохраняем ID перед удалением
-        const softwareId = row.querySelector('select[name*="software_id"]').value;
-        if (softwareId) {
-            const idInput = document.createElement('input');
-            idInput.type = 'hidden';
-            idInput.name = 'software_list-' + index + '-software_id';
-            idInput.value = softwareId;
-            row.appendChild(idInput);
-        }
+        // Добавляем CSRF токен
+        const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrf_token';
+        csrfInput.value = csrfToken;
+        form.appendChild(csrfInput);
         
-        // Добавляем скрытое поле для отметки удаления
-        const deleteInput = document.createElement('input');
-        deleteInput.type = 'hidden';
-        deleteInput.name = 'software_list-' + index + '-delete';
-        deleteInput.value = '1';
-        row.appendChild(deleteInput);
+        // Добавляем индекс для удаления
+        const indexInput = document.createElement('input');
+        indexInput.type = 'hidden';
+        indexInput.name = 'remove_software_index';
+        indexInput.value = index;
+        form.appendChild(indexInput);
+        
+        // Добавляем кнопку удаления
+        const buttonInput = document.createElement('input');
+        buttonInput.type = 'hidden';
+        buttonInput.name = 'remove_software';
+        buttonInput.value = 'Удалить ПО';
+        form.appendChild(buttonInput);
+        
+        document.body.appendChild(form);
+        form.submit();
     }
 }
 
@@ -235,8 +255,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="card-body">
                         <div id="communications-container">
                             {% for comm_field in form.communications %}
+                            {% if comm_field.delete.data != '1' %}
                             <div id="communication-row-{{ loop.index0 }}" class="card mb-2">
                                 <div class="card-body">
+                                    {{ comm_field.delete }}
                                     <div class="row">
                                         <div class="col-md-8">
                                             <div class="form-group">
@@ -278,6 +300,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                     </div>
                                 </div>
                             </div>
+                            {% endif %}
                             {% endfor %}
                         </div>
                     </div>
@@ -296,10 +319,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     <div class="card-body">
                         <div id="software-container">
                             {% for software_field in form.software_list %}
+                            {% if software_field.delete.data != '1' %}
                             <div id="software-row-{{ loop.index0 }}" class="mb-2">
                                 <div class="row align-items-center">
                                     <div class="col-md-10">
                                         <div class="form-group mb-0">
+                                            {{ software_field.delete }}
                                             <select name="{{ software_field.software_id.name }}" id="{{ software_field.software_id.id }}" class="form-control">
                                                 <option value="">Выберите ПО...</option>
                                                 {% for software in software_options %}
@@ -318,6 +343,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                     </div>
                                 </div>
                             </div>
+                            {% endif %}
                             {% endfor %}
                         </div>
                     </div>

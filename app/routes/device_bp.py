@@ -20,6 +20,7 @@ from app.models.device import (
     get_device_software
 )
 from app.models.system import remove_device_from_system
+
 device_bp = Blueprint('device', __name__)
 
 @device_bp.route('/delete/<int:system_id>/<int:device_id>')
@@ -51,16 +52,29 @@ def edit(system_id):
     
     if request.method == 'GET':
         # Подготовка входных данных
-        prepare_software_and_communications(form, id)
-        # Заполняем choices для всех полей
-        for comm_field in form.communications:
-            comm_field.communication_id.choices = [(c['id'], f"{c['protocol']} - {c['interface']}") for c in communications]
-        for software_field in form.software_list:
-            software_field.software_id.choices = [(s['id'], f"{s['title']} {s.get('version', '')}") for s in software_options]
+        prepare_software_and_communications(form, id, communications, software_options)
     
     elif request.method == 'POST':
+        # Обработка кнопок добавления/удаления
+        if 'add_communication' in request.form:
+            form.communications.append_entry()
+        elif 'add_software' in request.form:
+            form.software_list.append_entry()
+        elif 'remove_communication' in request.form:
+            # Получаем индекс для удаления
+            remove_index = int(request.form.get('remove_communication_index', -1))
+            if remove_index >= 0 and remove_index < len(form.communications):
+                # Помечаем элемент для удаления
+                form.communications[remove_index].delete.data = '1'
+        elif 'remove_software' in request.form:
+            # Получаем индекс для удаления
+            remove_index = int(request.form.get('remove_software_index', -1))
+            if remove_index >= 0 and remove_index < len(form.software_list):
+                # Помечаем элемент для удаления
+                form.software_list[remove_index].delete.data = '1'
+        
         # Обработка основной отправки формы (с валидацией)
-        if not ('add_communication' in request.form or 'add_software' in request.form) and form.validate_on_submit():
+        elif form.validate_on_submit():
             # Сохранение основных данных устройства
             if id is not None:
                 update_device(form, id)
@@ -76,17 +90,12 @@ def edit(system_id):
 
             flash('Устройство успешно обновлено', 'success')
             return redirect(url_for('system.show', id=system_id))
-        
-        # Обработка кнопок добавления интерфейса и ПО (без валидации)
-        elif 'add_communication' in request.form or 'add_software' in request.form:
-            if 'add_communication' in request.form:
-                form.communications.append_entry()
-                for comm_field in form.communications:
-                    comm_field.communication_id.choices = [(c['id'], f"{c['protocol']} - {c['interface']}") for c in communications]
-            elif 'add_software' in request.form:
-                form.software_list.append_entry()
-                for software_field in form.software_list:
-                    software_field.software_id.choices = [(s['id'], f"{s['title']} {s.get('version', '')}") for s in software_options]
+    
+    # Заполняем choices для всех полей
+    for comm_field in form.communications:
+        comm_field.communication_id.choices = [(c['id'], f"{c['protocol']} - {c['interface']}") for c in communications]
+    for software_field in form.software_list:
+        software_field.software_id.choices = [(s['id'], f"{s['title']} {s.get('version', '')}") for s in software_options]
 
     return render_template('device/edit_device.html', 
                          form=form, 
@@ -98,25 +107,24 @@ def edit(system_id):
 def update_software(form, id):
     # Обрабатываем удаленное ПО
     deleted_software = []
-    for i in range(len(form.software_list)):
-        delete_flag = request.form.get(f'software_list-{i}-delete')
-        if delete_flag == '1':
-            # Получаем software_id из скрытого поля или из данных формы
-            software_id = request.form.get(f'software_list-{i}-software_id')
-            if software_id:
-                deleted_software.append(int(software_id))
+    software_data = []
+    
+    for i, software_field in enumerate(form.software_list):
+        if software_field.delete.data == '1':
+            # Получаем software_id для удаления
+            if software_field.software_id.data:
+                deleted_software.append(software_field.software_id.data)
+        elif software_field.software_id.data is not None:
+            software_data.append({
+                'software_id': software_field.software_id.data,
+                'note': software_field.note.data
+            })
+    
     # Удаляем отмеченное ПО из базы
     if deleted_software:
         delete_software(id, deleted_software)
+    
     # Сохранение оставшегося ПО
-    software_data = []
-    for i, software_field in enumerate(form.software_list):
-        delete_flag = request.form.get(f'software_list-{i}-delete')
-        if delete_flag != '1' and software_field.software_id.data is not None:
-            software_data.append({
-                        'software_id': software_field.software_id.data,
-                        'note': software_field.note.data
-                    })
     if software_data or deleted_software:
         if not update_device_software(id, software_data):
             flash('Ошибка при сохранении программного обеспечения', 'danger')
@@ -124,49 +132,48 @@ def update_software(form, id):
 def update_communications(form, id):
     # Обрабатываем удаленные интерфейсы 
     deleted_comms = []
-    for i in range(len(form.communications)):
-        delete_flag = request.form.get(f'communications-{i}-delete')
-        if delete_flag == '1':
-            # Получаем communication_id из скрытого поля или из данных формы
-            comm_id = request.form.get(f'communications-{i}-communication_id')
-            if comm_id:
-                deleted_comms.append(int(comm_id))
+    comms_data = []
+    
+    for i, comm_field in enumerate(form.communications):
+        if comm_field.delete.data == '1':
+            # Получаем communication_id для удаления
+            if comm_field.communication_id.data:
+                deleted_comms.append(comm_field.communication_id.data)
+        elif comm_field.communication_id.data is not None:
+            comms_data.append({
+                'communication_id': comm_field.communication_id.data,
+                'address': comm_field.address.data,
+                'parameters': comm_field.parameters.data,
+                'note': comm_field.note.data
+            })
+    
     # Удаляем отмеченные интерфейсы из базы
     if deleted_comms:
         delete_communications(id, deleted_comms)
+    
     # Сохранение оставшихся интерфейсов
-    comms_data = []
-    for i, comm_field in enumerate(form.communications):
-        delete_flag = request.form.get(f'communications-{i}-delete')
-        if delete_flag != '1' and comm_field.communication_id.data is not None:
-            comms_data.append({
-                        'communication_id': comm_field.communication_id.data,
-                        'address': comm_field.address.data,
-                        'parameters': comm_field.parameters.data,
-                        'note': comm_field.note.data
-                    })
     if comms_data or deleted_comms:
         if not update_device_communications(id, comms_data):
             flash('Ошибка при сохранении интерфейсов связи', 'danger')
 
-def prepare_software_and_communications(form, id):
+def prepare_software_and_communications(form, id, communications, software_options):
     if id is not None:
         record = get_device_by_id(id)
         if record:
             form.populate_from_record(record)
             
             # Загружаем существующие интерфейсы связи
-        device_comms = get_device_communications(id)
-        for comm in device_comms:
-            comm_form = form.communications.append_entry()
-            comm_form.communication_id.data = comm['communication_id']
-            comm_form.address.data = comm['address']
-            comm_form.parameters.data = comm['parameters']
-            comm_form.note.data = comm['note']
+            device_comms = get_device_communications(id)
+            for comm in device_comms:
+                comm_form = form.communications.append_entry()
+                comm_form.communication_id.data = comm['communication_id']
+                comm_form.address.data = comm['address']
+                comm_form.parameters.data = comm['parameters']
+                comm_form.note.data = comm['note']
             
             # Загружаем существующее ПО
-        device_software = get_device_software(id)
-        for software in device_software:
-            software_form = form.software_list.append_entry()
-            software_form.software_id.data = software['software_id']
-            software_form.note.data = software['note']
+            device_software = get_device_software(id)
+            for software in device_software:
+                software_form = form.software_list.append_entry()
+                software_form.software_id.data = software['software_id']
+                software_form.note.data = software['note']

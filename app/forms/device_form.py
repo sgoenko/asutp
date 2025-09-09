@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import DateField, FieldList, FormField, SelectField, StringField, SubmitField
+from wtforms import DateField, FieldList, FormField, SelectField, StringField, SubmitField, HiddenField
 from wtforms.validators import DataRequired, Optional
 
 class CommunicationEntryForm(FlaskForm):
@@ -7,10 +7,12 @@ class CommunicationEntryForm(FlaskForm):
     address = StringField('Адрес', validators=[Optional()])
     parameters = StringField('Параметры', validators=[Optional()])
     note = StringField('Примечание', validators=[Optional()])
+    delete = HiddenField('Удалить', default='0')
 
 class SoftwareEntryForm(FlaskForm):
     software_id = SelectField('Программное обеспечение', coerce=int, validators=[Optional()])
     note = StringField('Примечание', validators=[Optional()])
+    delete = HiddenField('Удалить', default='0')
 
 class DeviceForm(FlaskForm):
     part_id = SelectField('Устройство', coerce=int, validators=[DataRequired()])
@@ -30,6 +32,8 @@ class DeviceForm(FlaskForm):
     # Кнопки для добавления новых полей
     add_communication = SubmitField('Добавить')
     add_software = SubmitField('Добавить')
+    remove_communication = SubmitField('Удалить')
+    remove_software = SubmitField('Удалить')
     submit = SubmitField('Сохранить все изменения')
 
     def populate_from_record(self, record):
@@ -44,7 +48,7 @@ class DeviceForm(FlaskForm):
         self.last_backup.data = record['last_backup']
     
     def validate(self, extra_validators=None):
-        # Пропускаем валидацию при нажатии кнопок добавления
-        if 'add_communication' in self.data or 'add_software' in self.data:
+        # Пропускаем валидацию при нажатии кнопок добавления/удаления
+        if any(btn in self.data for btn in ['add_communication', 'add_software', 'remove_communication', 'remove_software']):
             return True
         return super().validate(extra_validators)

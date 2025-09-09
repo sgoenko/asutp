@@ -11,7 +11,8 @@ from app.models.device import (
     delete_device,
     delete_software,
     get_device_by_id,
-    insert_into_system_to_device, 
+    insert_into_system_to_device,
+    move_device_to_reserve, 
     update_device, 
     update_device_communications,
     update_system_to_device,
@@ -28,9 +29,19 @@ device_bp = Blueprint('device', __name__)
 def delete(system_id, device_id):
     if remove_device_from_system(system_id, device_id):
         delete_device(device_id)
-        flash('Устройство успешно удалено из системы', 'success')
+        flash('Устройство удалено', 'success')
     else:
-        flash('Ошибка при удалении устройства из системы', 'danger')
+        flash('Ошибка при удалении устройства', 'danger')
+    
+    return redirect(url_for('system.show', id=system_id))
+
+@device_bp.route('/reserve/<int:system_id>/<int:device_id>')
+@login_required
+def reserve(system_id, device_id):
+    if move_device_to_reserve(device_id):
+        flash('Устройство переведено в резерв', 'success')
+    else:
+        flash('Ошибка при переводе устройства в резерв', 'danger')
     
     return redirect(url_for('system.show', id=system_id))
 

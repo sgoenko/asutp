@@ -7,6 +7,7 @@ from flask_login import login_required
 
 from app.forms.system_form import SystemForm
 from app.models.common import get_manuals, get_rooms, get_subdeps
+from app.models.device import get_reserving_system_id
 from app.models.system import System, delete_system_by_id, get_system_by_id, insert_system, update_system
 from app.utils.encoder import CustomEncoder
 
@@ -17,9 +18,10 @@ system_bp = Blueprint('system', __name__)
 def show():
         id = request.args.get("id")
         current_date = datetime.date.today()
+        reserve = get_reserving_system_id()
         match id:
             case _:
-                return render_template("system/system.html", system = System(id), current_date = current_date)
+                return render_template("system/system.html", system = System(id), current_date = current_date, reserve=reserve)
 
 @system_bp.route('/show_simple')
 @login_required

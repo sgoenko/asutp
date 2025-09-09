@@ -153,7 +153,7 @@ def create_device(form):
         finally:
             cursor.close()
 
-def update_system_to_device(system_id, device_id, purpose_id, title, last_backup):
+def update_system_to_device(system_id, device_id, purpose_id, title, last_update, last_backup):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -161,9 +161,10 @@ def update_system_to_device(system_id, device_id, purpose_id, title, last_backup
                 UPDATE system_to_device SET
                     purpose_id = %s,
                     title = %s,
+                    last_update = %s,
                     last_backup = %s
                 WHERE system_id = %s AND device_id = %s
-            """, (purpose_id, title, last_backup, system_id, device_id))
+            """, (purpose_id, title, last_update, last_backup, system_id, device_id))
             
             connection.commit()
             return True

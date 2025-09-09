@@ -29,11 +29,9 @@ class DeviceForm(FlaskForm):
     communications = FieldList(FormField(CommunicationEntryForm), min_entries=0)
     software_list = FieldList(FormField(SoftwareEntryForm), min_entries=0)
     
-    # Кнопки для добавления новых полей
+    # Кнопки для добавления/удаления
     add_communication = SubmitField('Добавить')
     add_software = SubmitField('Добавить')
-    remove_communication = SubmitField('Удалить')
-    remove_software = SubmitField('Удалить')
     submit = SubmitField('Сохранить все изменения')
 
     def populate_from_record(self, record):
@@ -48,7 +46,7 @@ class DeviceForm(FlaskForm):
         self.last_backup.data = record['last_backup']
     
     def validate(self, extra_validators=None):
-        # Пропускаем валидацию при нажатии кнопок добавления/удаления
-        if any(btn in self.data for btn in ['add_communication', 'add_software', 'remove_communication', 'remove_software']):
+        # Пропускаем валидацию при нажатии кнопок добавления
+        if 'add_communication' in self.data or 'add_software' in self.data:
             return True
         return super().validate(extra_validators)

@@ -55,23 +55,30 @@ def edit(system_id):
         prepare_software_and_communications(form, id, communications, software_options)
     
     elif request.method == 'POST':
-        # Обработка кнопок добавления/удаления
+        # Обработка кнопок добавления
         if 'add_communication' in request.form:
             form.communications.append_entry()
         elif 'add_software' in request.form:
             form.software_list.append_entry()
-        elif 'remove_communication' in request.form:
-            # Получаем индекс для удаления
-            remove_index = int(request.form.get('remove_communication_index', -1))
-            if remove_index >= 0 and remove_index < len(form.communications):
-                # Помечаем элемент для удаления
-                form.communications[remove_index].delete.data = '1'
-        elif 'remove_software' in request.form:
-            # Получаем индекс для удаления
-            remove_index = int(request.form.get('remove_software_index', -1))
-            if remove_index >= 0 and remove_index < len(form.software_list):
-                # Помечаем элемент для удаления
-                form.software_list[remove_index].delete.data = '1'
+        
+        # Обработка удаления через скрытые поля
+        elif any(key.startswith('delete_comm_') for key in request.form):
+            # Найдем индекс удаляемого интерфейса
+            for key in request.form:
+                if key.startswith('delete_comm_'):
+                    index = int(key.split('_')[2])
+                    if index < len(form.communications):
+                        form.communications[index].delete.data = '1'
+                    break
+        
+        elif any(key.startswith('delete_soft_') for key in request.form):
+            # Найдем индекс удаляемого ПО
+            for key in request.form:
+                if key.startswith('delete_soft_'):
+                    index = int(key.split('_')[2])
+                    if index < len(form.software_list):
+                        form.software_list[index].delete.data = '1'
+                    break
         
         # Обработка основной отправки формы (с валидацией)
         elif form.validate_on_submit():

@@ -1,170 +1,4 @@
 {% include 'main/header.html' %}
-
-<script>
-function removeCommunication(index) {
-    if (confirm('Удалить этот интерфейс связи?')) {
-        // Создаем скрытую форму для отправки
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = window.location.href;
-        
-        // Добавляем CSRF токен
-        const csrfToken = document.querySelector('input[name="csrf_token"]').value;
-        const csrfInput = document.createElement('input');
-        csrfInput.type = 'hidden';
-        csrfInput.name = 'csrf_token';
-        csrfInput.value = csrfToken;
-        form.appendChild(csrfInput);
-        
-        // Добавляем индекс для удаления
-        const indexInput = document.createElement('input');
-        indexInput.type = 'hidden';
-        indexInput.name = 'remove_communication_index';
-        indexInput.value = index;
-        form.appendChild(indexInput);
-        
-        // Добавляем кнопку удаления
-        const buttonInput = document.createElement('input');
-        buttonInput.type = 'hidden';
-        buttonInput.name = 'remove_communication';
-        buttonInput.value = 'Удалить интерфейс';
-        form.appendChild(buttonInput);
-        
-        document.body.appendChild(form);
-        form.submit();
-    }
-}
-
-function removeSoftware(index) {
-    if (confirm('Удалить это программное обеспечение?')) {
-        // Создаем скрытую форму для отправки
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = window.location.href;
-        
-        // Добавляем CSRF токен
-        const csrfToken = document.querySelector('input[name="csrf_token"]').value;
-        const csrfInput = document.createElement('input');
-        csrfInput.type = 'hidden';
-        csrfInput.name = 'csrf_token';
-        csrfInput.value = csrfToken;
-        form.appendChild(csrfInput);
-        
-        // Добавляем индекс для удаления
-        const indexInput = document.createElement('input');
-        indexInput.type = 'hidden';
-        indexInput.name = 'remove_software_index';
-        indexInput.value = index;
-        form.appendChild(indexInput);
-        
-        // Добавляем кнопку удаления
-        const buttonInput = document.createElement('input');
-        buttonInput.type = 'hidden';
-        buttonInput.name = 'remove_software';
-        buttonInput.value = 'Удалить ПО';
-        form.appendChild(buttonInput);
-        
-        document.body.appendChild(form);
-        form.submit();
-    }
-}
-
-// Функция для заполнения выпадающих списков
-function populateDropdowns() {
-    // Данные для интерфейсов связи
-    const communicationsData = [
-        {% for comm in communications %}
-        { id: {{ comm.id }}, text: '{{ comm.protocol }} - {{ comm.interface }}' },
-        {% endfor %}
-    ];
-
-    // Данные для ПО
-    const softwareData = [
-        {% for software in software_options %}
-        { id: {{ software.id }}, text: '{{ software.title }}{% if software.version %} ({{ software.version }}){% endif %}' },
-        {% endfor %}
-    ];
-
-    // Заполняем выпадающие списки для интерфейсов связи
-    const commSelects = document.querySelectorAll('select[name*="communication_id"]');
-    commSelects.forEach((select, selectIndex) => {
-        // Сохраняем текущее значение
-        const currentValue = select.value;
-        
-        // Очищаем существующие options
-        while (select.options.length > 0) {
-            select.remove(0);
-        }
-        
-        // Добавляем пустую опцию
-        const emptyOption = document.createElement('option');
-        emptyOption.value = '';
-        emptyOption.textContent = 'Выберите тип связи...';
-        select.appendChild(emptyOption);
-        
-        // Добавляем options из данных
-        communicationsData.forEach(comm => {
-            const option = document.createElement('option');
-            option.value = comm.id;
-            option.textContent = comm.text;
-            select.appendChild(option);
-        });
-        
-        // Восстанавливаем значение
-        if (currentValue) {
-            select.value = currentValue;
-        }
-    });
-
-    // Заполняем выпадающие списки для ПО
-    const softwareSelects = document.querySelectorAll('select[name*="software_id"]');
-    softwareSelects.forEach((select, selectIndex) => {
-        // Сохраняем текущее значение
-        const currentValue = select.value;
-        
-        // Очищаем существующие options
-        while (select.options.length > 0) {
-            select.remove(0);
-        }
-        
-        // Добавляем пустую опцию
-        const emptyOption = document.createElement('option');
-        emptyOption.value = '';
-        emptyOption.textContent = 'Выберите ПО...';
-        select.appendChild(emptyOption);
-        
-        // Добавляем options из данных
-        softwareData.forEach(software => {
-            const option = document.createElement('option');
-            option.value = software.id;
-            option.textContent = software.text;
-            select.appendChild(option);
-        });
-        
-        // Восстанавливаем значение
-        if (currentValue) {
-            select.value = currentValue;
-        }
-    });
-}
-
-// Заполняем списки при загрузке страницы
-document.addEventListener('DOMContentLoaded', function() {
-    populateDropdowns();
-    
-    // Также заполняем при изменении формы (если добавляются новые поля)
-    const form = document.querySelector('form');
-    if (form) {
-        form.addEventListener('change', function(e) {
-            if (e.target.name.includes('communication_id') || e.target.name.includes('software_id')) {
-                populateDropdowns();
-            }
-        });
-    }
-});
-
-</script>
-
 {% include 'main/navbar.html' %}
 
 <body>
@@ -245,25 +79,25 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
             </div>
 
-            <!-- Правая колонка - Интерфейсы связи -->
+            <!-- Правая колонка - Интерфейсы  -->
             <div class="col-md-6">
                 <div class="card">
                     <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">Интерфейсы связи</h5>
+                        <h5 class="mb-0">Интерфейсы</h5>
                         {{ form.add_communication(class="btn btn-sm btn-outline-success") }}
                     </div>
                     <div class="card-body">
                         <div id="communications-container">
                             {% for comm_field in form.communications %}
                             {% if comm_field.delete.data != '1' %}
-                            <div id="communication-row-{{ loop.index0 }}" class="card mb-2">
+                            <div class="card mb-2">
                                 <div class="card-body">
                                     {{ comm_field.delete }}
                                     <div class="row">
                                         <div class="col-md-8">
                                             <div class="form-group">
                                                 {{ comm_field.communication_id.label(class="form-control-label") }}
-                                                <select name="{{ comm_field.communication_id.name }}" id="{{ comm_field.communication_id.id }}" class="form-control">
+                                                <select name="{{ comm_field.communication_id.name }}" class="form-control">
                                                     <option value="">Выберите тип связи...</option>
                                                     {% for comm in communications %}
                                                     <option value="{{ comm.id }}" {% if comm_field.communication_id.data == comm.id %}selected{% endif %}>
@@ -274,8 +108,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                             </div>
                                         </div>
                                         <div class="col-md-4">
-                                            <button type="button" class="btn btn-sm btn-outline-danger mt-4" 
-                                                    onclick="removeCommunication({{ loop.index0 }})">
+                                            <button type="submit" name="delete_comm_{{ loop.index0 }}" class="btn btn-sm btn-outline-danger mt-4">
                                                 Удалить
                                             </button>
                                         </div>
@@ -320,12 +153,12 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div id="software-container">
                             {% for software_field in form.software_list %}
                             {% if software_field.delete.data != '1' %}
-                            <div id="software-row-{{ loop.index0 }}" class="mb-2">
+                            <div class="mb-2">
                                 <div class="row align-items-center">
                                     <div class="col-md-10">
                                         <div class="form-group mb-0">
                                             {{ software_field.delete }}
-                                            <select name="{{ software_field.software_id.name }}" id="{{ software_field.software_id.id }}" class="form-control">
+                                            <select name="{{ software_field.software_id.name }}" class="form-control">
                                                 <option value="">Выберите ПО...</option>
                                                 {% for software in software_options %}
                                                 <option value="{{ software.id }}" {% if software_field.software_id.data == software.id %}selected{% endif %}>
@@ -336,8 +169,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                         </div>
                                     </div>
                                     <div class="col-md-2">
-                                        <button type="button" class="btn btn-sm btn-outline-danger btn-block" 
-                                                onclick="removeSoftware({{ loop.index0 }})">
+                                        <button type="submit" name="delete_soft_{{ loop.index0 }}" class="btn btn-sm btn-outline-danger btn-block">
                                             Удалить
                                         </button>
                                     </div>
@@ -354,7 +186,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <div class="row mt-4">
             <div class="col-12">
                 <div class="form-group">
-                    <button type="submit" name="submit" value="save" class="btn btn-primary">Сохранить все изменения</button>
+                    {{ form.submit(class="btn btn-primary") }}
                     <a href="{{ url_for('system.show', id=system_id) }}" class="btn btn-secondary">Отмена</a>
                 </div>
             </div>

@@ -7,7 +7,7 @@ from flask_login import login_required
 
 from app.forms.system_form import SystemForm
 from app.models.common import get_manuals, get_rooms, get_subdeps
-from app.models.system import System, get_system_by_id, update_system
+from app.models.system import System, get_system_by_id, insert_system, update_system
 from app.utils.encoder import CustomEncoder
 
 system_bp = Blueprint('system', __name__)
@@ -62,7 +62,28 @@ def edit(id):
         form.populate_from_record(record)
     elif form.validate_on_submit():
         update_system(form, id)
-        flash('Запись успешно обновлена', 'success')
+        flash('Система обновлена', 'success')
         return redirect(url_for('system.show', id=id))
     
     return render_template('system/edit_system.html', form=form, id=id)
+
+@system_bp.route('/add', methods=['GET', 'POST'])
+@login_required
+def add():
+    form = SystemForm()
+
+    subdeps = get_subdeps()
+    form.subdep_id.choices = [(row['id'], f"{row['department']}, {row['name']}") for row in subdeps]
+
+    rooms = get_rooms()
+    form.room_id.choices = [(row['id'], f"Корпус {row['title']}, этаж {row['floor']}, {row['description']}") for row in rooms]
+
+    manuals = get_manuals()
+    form.user_manual_id.choices = [(row['id'], f"{row['uid']}, {row['title']}") for row in manuals]
+    
+    if form.validate_on_submit():
+        id = insert_system(form)
+        flash('Система добавлена', 'success')
+        return redirect(url_for('system.show', id=id))
+    
+    return render_template('system/add_system.html', form=form)

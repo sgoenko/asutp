@@ -170,6 +170,64 @@ def get_system_by_id(id):
             print(e)
             return None
 
+def create_device(form):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                INSERT INTO device 
+                    (part_id, serial_number, inv_number, nom_number, manufactured, last_update)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """, (
+                form.part_id.data,
+                form.serial_number.data,
+                form.inv_number.data,
+                form.nom_number.data,
+                form.manufactured.data,
+                form.last_update.data
+            ))
+            device_id = cursor.lastrowid
+            connection.commit()
+            return device_id
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            return None
+        finally:
+            cursor.close()
+
+def insert_system(form):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                INSERT INTO system 
+                    (uid, title, subdep_id, room_id, type_tag, emp, foundation, start_of_oper,
+                    user_manual_id, add_info, note)                           
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """, (
+                form.uid.data,
+                form.title.data,
+                form.subdep_id.data,
+                form.room_id.data,
+                form.type_tag.data,
+                form.emp.data,
+                form.foundation.data,
+                form.start_of_oper.data,
+                form.user_manual_id.data,
+                form.add_info.data,
+                form.note.data
+            ))
+            system_id = cursor.lastrowid
+            connection.commit()
+            return system_id
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            return None
+        finally:
+            cursor.close()
+
 def update_system(form, id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

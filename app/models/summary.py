@@ -22,17 +22,15 @@ def get_summary(selected_department, description, phone_number, building, inv_nu
                             system.title,
                             room.phoneNumber,
                             building.title as building,
-                            system_to_device.system_id AS id,
+                            system.id,
                             COUNT(system_to_device.device_id) AS number_of_devices 
                         FROM
-                            system_to_device
-                            JOIN system ON system_to_device.system_id = system.id 
+                            system
                             JOIN subdep ON system.subdep_id = subdep.id
-                            JOIN room ON system.room_id = room.id
-                            JOIN building ON room.building_id = building.id
                             JOIN department ON subdep.department_id = department.id
-                            LEFT JOIN device ON system_to_device.device_id = device.id
-                            LEFT JOIN device_to_communication ON device.id = device_to_communication.device_id
+                            LEFT JOIN room ON system.room_id = room.id
+                            LEFT JOIN building ON room.building_id = building.id
+                            LEFT JOIN system_to_device ON system.id = system_to_device.system_id
                         WHERE 1=1
                     """)
             params = []
@@ -57,7 +55,7 @@ def get_summary(selected_department, description, phone_number, building, inv_nu
                 params.append(f"%{comm_address}%")
                 params.append(f"%{comm_address}%")
 
-            query += " GROUP BY system_to_device.system_id ORDER BY department, id "
+            query += " GROUP BY system.id ORDER BY department, title"
             
             cursor.execute(query, params)
             response = cursor.fetchall()

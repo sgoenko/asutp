@@ -59,8 +59,26 @@ def edit(system_id):
             software_field.software_id.choices = [(s['id'], f"{s['title']} {s.get('version', '')}") for s in software_options]
     
     elif request.method == 'POST':
+        # Обработка основной отправки формы (с валидацией)
+        if not ('add_communication' in request.form or 'add_software' in request.form) and form.validate_on_submit():
+            # Сохранение основных данных устройства
+            if id is not None:
+                update_device(form, id)
+                update_system_to_device(system_id, id, form.purpose_id.data, form.project.data, form.last_update.data, form.last_backup.data)
+            else:
+                id = create_device(form)
+                insert_into_system_to_device(system_id, id, form.purpose_id.data, form.project.data, form.last_update.data, form.last_backup.data)
+
+            # Обновление интерфейсов 
+            update_communications(form, id)
+            # Обновление ПО
+            update_software(form, id)
+
+            flash('Устройство успешно обновлено', 'success')
+            return redirect(url_for('system.show', id=system_id))
+        
         # Обработка кнопок добавления интерфейса и ПО (без валидации)
-        if 'add_communication' in request.form or 'add_software' in request.form:
+        elif 'add_communication' in request.form or 'add_software' in request.form:
             if 'add_communication' in request.form:
                 form.communications.append_entry()
                 for comm_field in form.communications:
@@ -69,32 +87,7 @@ def edit(system_id):
                 form.software_list.append_entry()
                 for software_field in form.software_list:
                     software_field.software_id.choices = [(s['id'], f"{s['title']} {s.get('version', '')}") for s in software_options]
-            return render_template('device/edit_device.html', 
-                                form=form, 
-                                id=id, 
-                                system_id=system_id,
-                                communications=communications,
-                                software_options=software_options)
-        
-        # Обработка основной отправки формы (с валидацией)
-        elif form.validate_on_submit():
-            # Сохранение основных данных устройства
-            if id is not None:
-                update_device(form, id)
-                update_system_to_device(system_id, id, form.purpose_id.data, form.project.data, form.last_update.data, form.last_backup.data)
-            else:
-                id = create_device(form)
-                insert_into_system_to_device(system_id, id, form.purpose_id.data, form.project.data, form.last_backup.data)
 
-            # Обновление интерфейсов 
-            update_communications(form, id)
-
-            # Обновление ПО
-            update_software(form, id)
-            
-            flash('Устройство успешно обновлено', 'success')
-            return redirect(url_for('system.show', id=system_id))
-    
     return render_template('device/edit_device.html', 
                          form=form, 
                          id=id, 

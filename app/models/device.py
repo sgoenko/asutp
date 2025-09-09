@@ -196,15 +196,15 @@ def delete_device(device_id):
             connection.rollback()
             return False
 
-def insert_into_system_to_device(system_id, device_id, purpose_id, title, last_backup):
+def insert_into_system_to_device(system_id, device_id, purpose_id, title, last_update, last_backup):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
             cursor.execute("""
                 INSERT INTO system_to_device
-                    (system_id, device_id, purpose_id, title, last_backup)
-                VALUES (%s, %s, %s, %s, %s)
-            """, (system_id, device_id, purpose_id, title, last_backup))
+                    (system_id, device_id, purpose_id, title, last_update, last_backup)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """, (system_id, device_id, purpose_id, title, last_update, last_backup))
             
             connection.commit()
             return True

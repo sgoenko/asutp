@@ -320,3 +320,14 @@ def remove_device_from_system(system_id, device_id):
             print(e)
             connection.rollback()
             return False        
+        
+def delete_system_by_id(id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("DELETE FROM system WHERE id = %s", id)
+            connection.commit()
+        except Exception as e:
+            connection.rollback()
+        finally:
+            cursor.close()        

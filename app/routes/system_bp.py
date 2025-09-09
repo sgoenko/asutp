@@ -7,7 +7,7 @@ from flask_login import login_required
 
 from app.forms.system_form import SystemForm
 from app.models.common import get_manuals, get_rooms, get_subdeps
-from app.models.system import System, get_system_by_id, insert_system, update_system
+from app.models.system import System, delete_system_by_id, get_system_by_id, insert_system, update_system
 from app.utils.encoder import CustomEncoder
 
 system_bp = Blueprint('system', __name__)
@@ -87,3 +87,10 @@ def add():
         return redirect(url_for('system.show', id=id))
     
     return render_template('system/add_system.html', form=form)
+
+@system_bp.route('/delete/<int:id>', methods=['POST'])
+@login_required
+def delete(id):
+    if request.method == 'POST':
+        delete_system_by_id(id)
+    return redirect(url_for('summary.show'))

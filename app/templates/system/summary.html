@@ -83,6 +83,7 @@
                             <th class="text-center">Корпус</th>
                             <th class="text-center">Телефон</th>
                             <th class="text-center">Количество устройств</th>
+                            <th class="text-center">Действия</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -101,6 +102,17 @@
                                 <td class="text-center anim-a"><a href="{{ url_for('system.show_simple', id=system.id )}}" class="text-decoration-none text-body" title="Краткие сведения">
                                     {{ system.number_of_devices }}</a>
                                 </td>
+                                <td class="text-center">
+                                    {% if system.number_of_devices==0%}
+                                    <form action="{{ url_for('system.delete', id=system.id) }}" method="POST" style="display: inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                        <button type="button" class="btn btn-sm btn-danger" title="Удалить систему"
+                                                onclick="confirmDelete(this.form, '<{{ system.title }}>')">
+                                            <i class="bi bi-trash fs-6" opacity-50></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </td>                                
                             </tr>
                         {% endfor %}
                     </tbody>
@@ -112,6 +124,11 @@
 </body>
 
 <script type="text/javascript"> 
+    function confirmDelete(form, recordInfo) {
+		if (confirm(`Удалить ${recordInfo}?`)) {
+			form.submit();
+		}
+	}
     document.addEventListener('DOMContentLoaded', () => {
         console.log('DOM теперь под моим контролем!');
     });

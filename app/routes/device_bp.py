@@ -11,8 +11,8 @@ from app.models.device import (
     delete_device,
     delete_software,
     get_device_by_id,
+    get_reserving_system_id,
     insert_into_system_to_device,
-    move_device_to_reserve,
     move_device_to_system, 
     update_device, 
     update_device_communications,
@@ -39,7 +39,8 @@ def delete(system_id, device_id):
 @device_bp.route('/reserve/<int:system_id>/<int:device_id>')
 @login_required
 def reserve(system_id, device_id):
-    if move_device_to_reserve(device_id):
+    reserve = get_reserving_system_id()
+    if move_device_to_system(device_id, reserve):
         flash('Устройство переведено в резерв', 'success')
     else:
         flash('Ошибка при переводе устройства в резерв', 'danger')
@@ -52,7 +53,7 @@ def activate(system_id, device_id):
     form = DeviceActivationForm()
     if request.method == 'GET':
         systems = get_systems(None)
-        form.system_id.choices = [(row['id'], f"{row['title']}") for row in systems]
+        form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
     
         return render_template('device/activate_device.html', 
                          form=form,

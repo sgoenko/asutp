@@ -89,15 +89,27 @@ def get_systems(selected_department):
                     cursor.execute("""
                         SELECT
                             system.id,
-                            system.title
+                            system.title,
+                            department.name as department
                         FROM
                             system
                             INNER JOIN subdep ON system.subdep_id = subdep.id
+                            INNER JOIN department ON subdep.department_id = department.id
                         WHERE subdep.department_id = %s
-                        ORDER BY title
+                        ORDER BY department, title
                                 """, selected_department)
             else:
-                cursor.execute("SELECT id, title FROM system ORDER BY title")
+                cursor.execute("""
+                        SELECT
+                            system.id,
+                            system.title,
+                            department.name as department
+                        FROM
+                            system
+                            INNER JOIN subdep ON system.subdep_id = subdep.id
+                            INNER JOIN department ON subdep.department_id = department.id
+                        ORDER BY department, title
+                                """)
             return cursor.fetchall()            
         except Exception as e:
             print(e)

@@ -288,6 +288,26 @@ def add_device_to_system(system_id, device_id, purpose_id, title, last_update, l
             connection.rollback()
             return False
         
+def update_device_of_system(system_id, device_id, purpose_id, title, last_update, last_backup):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                UPDATE system_to_device SET
+                    purpose_id = %s,
+                    title = %s,
+                    last_update = %s,
+                    last_backup = %s
+                WHERE system_id = %s AND device_id = %s
+            """, (purpose_id, title, last_update, last_backup, system_id, device_id))
+
+            connection.commit()
+            return True
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            return False
+                
 def is_device_in_system(system_id, device_id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -343,3 +363,5 @@ def get_reserving_system_id():
         except Exception as e:
             print(e)
             return None
+
+

@@ -160,7 +160,7 @@
                                             {{ software_field.delete }}
                                             <select name="{{ software_field.software_id.name }}" class="form-control">
                                                 <option value="">Выберите ПО...</option>
-                                                {% for software in software_options %}
+                                                {% for software in software_list %}
                                                 <option value="{{ software.id }}" {% if software_field.software_id.data == software.id %}selected{% endif %}>
                                                     {{ software.title }}{% if software.version %} ({{ software.version }}){% endif %}
                                                 </option>

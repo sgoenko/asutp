@@ -14,12 +14,11 @@ from app.models.device import (
     move_device_to_system, 
     update_device, 
     update_device_communications,
-    update_system_to_device,
     update_device_software,
     get_device_communications,
     get_device_software
 )
-from app.models.system import add_device_to_system, get_reserving_system_id, remove_device_from_system
+from app.models.system import add_device_to_system, get_reserving_system_id, remove_device_from_system, update_device_of_system
 
 device_bp = Blueprint('device', __name__)
 
@@ -76,11 +75,11 @@ def edit(system_id):
     
     # Получаем списки для выпадающих меню
     communications = get_communications()
-    software_options = get_software_list()
+    software_list = get_software_list()
     
     if request.method == 'GET':
         # Подготовка входных данных
-        prepare_software_and_communications(form, id, communications, software_options)
+        get_software_and_communications(form, id)
     
     elif request.method == 'POST':
         # Обработка кнопок добавления
@@ -113,7 +112,7 @@ def edit(system_id):
             # Сохранение основных данных устройства
             if id is not None:
                 update_device(form, id)
-                update_system_to_device(system_id, id, form.purpose_id.data, form.project.data, form.last_update.data, form.last_backup.data)
+                update_device_of_system(system_id, id, form.purpose_id.data, form.project.data, form.last_update.data, form.last_backup.data)
             else:
                 id = create_device(form)
                 add_device_to_system(system_id, id, form.purpose_id.data, form.project.data, form.last_update.data, form.last_backup.data)
@@ -130,14 +129,14 @@ def edit(system_id):
     for comm_field in form.communications:
         comm_field.communication_id.choices = [(c['id'], f"{c['protocol']} - {c['interface']}") for c in communications]
     for software_field in form.software_list:
-        software_field.software_id.choices = [(s['id'], f"{s['title']} {s.get('version', '')}") for s in software_options]
+        software_field.software_id.choices = [(s['id'], f"{s['title']} {s.get('version', '')}") for s in software_list]
 
     return render_template('device/edit_device.html', 
                          form=form, 
                          id=id, 
                          system_id=system_id,
                          communications=communications,
-                         software_options=software_options)
+                         software_list=software_list)
 
 def update_software(form, id):
     # Обрабатываем удаленное ПО
@@ -191,7 +190,7 @@ def update_communications(form, id):
         if not update_device_communications(id, comms_data):
             flash('Ошибка при сохранении интерфейсов связи', 'danger')
 
-def prepare_software_and_communications(form, id, communications, software_options):
+def get_software_and_communications(form, id):
     if id is not None:
         record = get_device_by_id(id)
         if record:

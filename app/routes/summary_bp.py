@@ -3,7 +3,7 @@ from flask import Blueprint
 import json
 
 from app.models.common import get_departments
-from app.models.device import get_reserving_system_id
+from app.models.system import get_reserving_system_id
 import app.models.summary as summary
 from ..utils.encoder import CustomEncoder
 

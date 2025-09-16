@@ -196,18 +196,6 @@ def delete_device(device_id):
             connection.rollback()
             return False
 
-def get_reserving_system_id():
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute(f"""
-                SELECT id FROM system WHERE title LIKE 'Резерв 021'
-            """)
-            return cursor.fetchone()['id']
-        except Exception as e:
-            print(e)
-            return None
-
 def move_device_to_system(device_id, system_id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -217,23 +205,6 @@ def move_device_to_system(device_id, system_id):
                     system_id = %s
                 WHERE device_id = %s
             """, (system_id, device_id))
-            connection.commit()
-            return True
-        except Exception as e:
-            print(e)
-            connection.rollback()
-            return False
-
-def insert_into_system_to_device(system_id, device_id, purpose_id, title, last_update, last_backup):
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("""
-                INSERT INTO system_to_device
-                    (system_id, device_id, purpose_id, title, last_update, last_backup)
-                VALUES (%s, %s, %s, %s, %s, %s)
-            """, (system_id, device_id, purpose_id, title, last_update, last_backup))
-            
             connection.commit()
             return True
         except Exception as e:

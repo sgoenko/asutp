@@ -331,3 +331,15 @@ def delete_system_by_id(id):
             connection.rollback()
         finally:
             cursor.close()        
+
+def get_reserving_system_id():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute(f"""
+                SELECT id FROM system WHERE title LIKE 'Резерв 021'
+            """)
+            return cursor.fetchone()['id']
+        except Exception as e:
+            print(e)
+            return None

@@ -11,8 +11,6 @@ from app.models.device import (
     delete_device,
     delete_software,
     get_device_by_id,
-    get_reserving_system_id,
-    insert_into_system_to_device,
     move_device_to_system, 
     update_device, 
     update_device_communications,
@@ -21,7 +19,7 @@ from app.models.device import (
     get_device_communications,
     get_device_software
 )
-from app.models.system import remove_device_from_system
+from app.models.system import add_device_to_system, get_reserving_system_id, remove_device_from_system
 
 device_bp = Blueprint('device', __name__)
 
@@ -118,7 +116,7 @@ def edit(system_id):
                 update_system_to_device(system_id, id, form.purpose_id.data, form.project.data, form.last_update.data, form.last_backup.data)
             else:
                 id = create_device(form)
-                insert_into_system_to_device(system_id, id, form.purpose_id.data, form.project.data, form.last_update.data, form.last_backup.data)
+                add_device_to_system(system_id, id, form.purpose_id.data, form.project.data, form.last_update.data, form.last_backup.data)
 
             # Обновление интерфейсов 
             update_communications(form, id)

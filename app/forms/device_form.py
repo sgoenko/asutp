@@ -50,3 +50,11 @@ class DeviceForm(FlaskForm):
         if 'add_communication' in self.data or 'add_software' in self.data:
             return True
         return super().validate(extra_validators)
+    
+class DeviceActivationForm(FlaskForm):
+    system_id = SelectField('Система', coerce=int, validators=[DataRequired()])
+    submit = SubmitField('Переместить устройство в выбранную систему')
+
+    def populate_from_record(self, record):
+        self.system_id.data = record['system_id']
+   

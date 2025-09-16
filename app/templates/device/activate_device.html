@@ -1,0 +1,33 @@
+{% include 'main/header.html' %}
+{% include 'main/navbar.html' %}
+
+<body>
+<div class="container mt-4">
+    <h2>Передать устройство в действующую систему</h2>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form method="POST" action="{{ url_for('device.activate', system_id=system_id, device_id=device_id) }}">
+                {{ form.csrf_token }}
+                {{ form.hidden_tag() }}
+                
+                <div class="form-group">
+                    {{ form.system_id.label(class="form-control-label") }}
+                    {{ form.system_id(class="form-control") }}
+                    {% if form.system_id.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.system_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <br>
+                <button type="submit" name="submit" value="redirect" class="btn btn-primary">Передать устройство</button>
+                <a href="{{ url_for('system.show') }}?id={{system_id}}" class="btn btn-secondary">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+</body>

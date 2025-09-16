@@ -386,9 +386,15 @@
                                                 </a>
                                                 {% if reserve and system.id|int != reserve|int %}
                                                 <a href="{{ url_for('device.reserve', system_id=system.id, device_id=device.id) }}" 
-                                                    class="btn btn-sm btn-success mr-2" title="На хранение"
+                                                    class="btn btn-sm btn-warning mr-2" title="На хранение"
                                                     onclick="return confirm('Перевести устройство в резерв?')">
-                                                    <i class="bi bi-box-seam fs-6"></i>
+                                                    <i class="bi bi-pause fs-6"></i>
+                                                </a>
+                                                {% endif %}
+                                                {% if reserve and system.id|int == reserve|int %}
+                                                <a href="{{ url_for('device.activate', system_id=system.id, device_id=device.id) }}" 
+                                                    class="btn btn-sm btn-success mr-2" title="В действующую систему">
+                                                    <i class="bi bi-play fs-6"></i>
                                                 </a>
                                                 {% endif %}
                                                 <a href="{{ url_for('device.delete', system_id=system.id, device_id=device.id) }}" 

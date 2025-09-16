@@ -3,8 +3,8 @@ from flask import Blueprint
 
 from flask_login import login_required
 
-from app.forms.device_form import DeviceForm
-from app.models.common import get_communications, get_parts, get_purposes, get_software_list
+from app.forms.device_form import DeviceActivationForm, DeviceForm
+from app.models.common import get_communications, get_parts, get_purposes, get_software_list, get_systems
 from app.models.device import (
     create_device,
     delete_communications,
@@ -12,7 +12,8 @@ from app.models.device import (
     delete_software,
     get_device_by_id,
     insert_into_system_to_device,
-    move_device_to_reserve, 
+    move_device_to_reserve,
+    move_device_to_system, 
     update_device, 
     update_device_communications,
     update_system_to_device,
@@ -44,6 +45,23 @@ def reserve(system_id, device_id):
         flash('Ошибка при переводе устройства в резерв', 'danger')
     
     return redirect(url_for('system.show', id=system_id))
+
+@device_bp.route('/activate/<int:system_id>/<int:device_id>', methods=['GET', 'POST'])
+@login_required
+def activate(system_id, device_id):
+    form = DeviceActivationForm()
+    if request.method == 'GET':
+        systems = get_systems(None)
+        form.system_id.choices = [(row['id'], f"{row['title']}") for row in systems]
+    
+        return render_template('device/activate_device.html', 
+                         form=form,
+                         device_id=device_id,
+                         system_id=system_id)
+    elif request.method == 'POST':
+        system_id = form.system_id.data
+        move_device_to_system(device_id, system_id)
+        return redirect(url_for('system.show', id=system_id))
 
 @device_bp.route('/edit/<int:system_id>', methods=['GET', 'POST'])
 @login_required

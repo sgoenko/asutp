@@ -11,7 +11,7 @@
  Target Server Version : 110702
  File Encoding         : 65001
 
- Date: 09/09/2025 13:02:17
+ Date: 16/09/2025 11:47:16
 */
 
 SET NAMES utf8mb4;
@@ -4302,6 +4302,98 @@ INSERT INTO `device_to_software` VALUES (1382, 200, 'VIRT');
 INSERT INTO `device_to_software` VALUES (1383, 200, 'VIRT');
 INSERT INTO `device_to_software` VALUES (1382, 140, 'VIRT');
 INSERT INTO `device_to_software` VALUES (1383, 140, 'VIRT');
+
+-- ----------------------------
+-- Table structure for device_to_teh_pos
+-- ----------------------------
+DROP TABLE IF EXISTS `device_to_teh_pos`;
+CREATE TABLE `device_to_teh_pos`  (
+  `device_id` int(10) NOT NULL COMMENT 'Уникальный идентификатор устройства',
+  `teh_pos_id` int(10) UNSIGNED NOT NULL COMMENT 'Уникальный идентификатор технологической позиции',
+  `chasis_slot` int(10) UNSIGNED NOT NULL COMMENT 'Номер слота в шасси',
+  `chasis` int(10) UNSIGNED NOT NULL COMMENT 'Номер шасси',
+  `channel` int(10) UNSIGNED NOT NULL COMMENT 'Номер слота',
+  `channel_mark` varchar(8) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'Обозначение канала в проекте или программе контроллера',
+  `chasis_mark` varchar(8) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'Обозначение шасси в проекте или программе контроллера',
+  INDEX `dttp_to_device`(`device_id`) USING BTREE,
+  INDEX `dttp_to_teh_pos`(`teh_pos_id`) USING BTREE,
+  CONSTRAINT `dttp_to_device` FOREIGN KEY (`device_id`) REFERENCES `device` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `dttp_to_teh_pos` FOREIGN KEY (`teh_pos_id`) REFERENCES `teh_pos` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of device_to_teh_pos
+-- ----------------------------
+INSERT INTO `device_to_teh_pos` VALUES (49, 79, 1, 0, 0, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (49, 80, 1, 0, 1, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (49, 81, 1, 0, 2, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (49, 82, 1, 0, 3, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (49, 83, 1, 0, 4, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (49, 84, 1, 0, 5, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (49, 85, 1, 0, 6, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (49, 86, 1, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (49, 87, 1, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (49, 88, 1, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (49, 89, 1, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (49, 90, 1, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (49, 91, 1, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (49, 92, 1, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (50, 93, 2, 0, 0, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (50, 94, 2, 0, 1, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (50, 95, 2, 0, 2, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (50, 96, 2, 0, 3, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (50, 97, 2, 0, 4, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (50, 98, 2, 0, 5, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (50, 99, 2, 0, 6, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (50, 100, 2, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (50, 101, 2, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (50, 102, 2, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (50, 103, 2, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (50, 104, 2, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (50, 105, 2, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (50, 106, 2, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (43, 107, 6, 0, 0, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (43, 108, 6, 0, 1, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (43, 109, 6, 0, 2, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (43, 110, 6, 0, 3, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (43, 111, 6, 0, 4, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (43, 112, 6, 0, 5, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (43, 113, 6, 0, 6, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (43, 114, 6, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (43, 115, 6, 0, 8, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (43, 116, 6, 0, 9, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (43, 117, 6, 0, 10, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (43, 118, 6, 0, 11, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (43, 119, 6, 0, 12, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (43, 120, 6, 0, 13, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 121, 8, 0, 0, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 122, 8, 0, 1, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 123, 8, 0, 2, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 124, 8, 0, 3, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 125, 8, 0, 4, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 126, 8, 0, 5, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 127, 8, 0, 6, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 128, 8, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 129, 8, 0, 8, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 130, 8, 0, 9, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 131, 8, 0, 10, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 132, 8, 0, 11, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 133, 8, 0, 12, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 134, 8, 0, 13, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 135, 8, 0, 14, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 136, 8, 0, 14, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 137, 8, 0, 14, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 138, 8, 0, 14, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 139, 8, 0, 14, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 140, 8, 0, 14, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 141, 8, 0, 14, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 142, 8, 0, 15, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 143, 8, 0, 15, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 144, 8, 0, 15, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 145, 8, 0, 15, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 146, 8, 0, 15, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 147, 8, 0, 15, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (44, 148, 8, 0, 15, '0', '0');
 
 -- ----------------------------
 -- Table structure for fault
@@ -12086,7 +12178,7 @@ CREATE TABLE `system`  (
   CONSTRAINT `to_manual` FOREIGN KEY (`user_manual_id`) REFERENCES `user_manual` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `to_room` FOREIGN KEY (`room_id`) REFERENCES `room` (`id`) ON DELETE SET NULL ON UPDATE SET NULL,
   CONSTRAINT `to_sd` FOREIGN KEY (`subdep_id`) REFERENCES `subdep` (`id`) ON DELETE SET NULL ON UPDATE SET NULL
-) ENGINE = InnoDB AUTO_INCREMENT = 92 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 93 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of system
@@ -12177,6 +12269,7 @@ INSERT INTO `system` VALUES (88, 'WKS402VES000____', 'АРМ \"Весовщик\
 INSERT INTO `system` VALUES (89, 'WKS045KP8000____', 'АРМ весового терминала', 69, 60, 'АРМ', 0, NULL, NULL, NULL, '', NULL);
 INSERT INTO `system` VALUES (90, 'WKS600APS0002010', 'АСПРОАС', 70, 48, 'АРМ', 0, NULL, 2010, 16, 'http://172.17.134.58:3000/projects/wks600aps0002010/wiki', NULL);
 INSERT INTO `system` VALUES (91, 'DCS402PR20002024', 'РСУ 2-й линии прядения', 66, 56, 'РСУ', 0, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO `system` VALUES (92, '021REZ', 'Резерв 021', 100, 100, 'Склад', 0, NULL, NULL, 100, '', '');
 
 -- ----------------------------
 -- Table structure for system_to_device

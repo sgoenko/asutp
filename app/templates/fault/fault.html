@@ -39,19 +39,21 @@
                     <button type="button" class="btn-close" aria-label="Закрыть" onclick="toggleFilters()"></button>
                 </div>
                 <div class="card-body">
-                    <form method="GET" action="{{ url_for('changelog.show') }}" id="filtersForm">
+                    <form method="GET" action="{{ url_for('fault.show') }}" id="filtersForm">
                         <input type="hidden" name="filters_hidden" id="filtersHiddenInput" value="{{ '1' if filters_hidden else '0' }}">
                         <div class="row g-3">
-                            <div class="col-md-2" style="width: 180px;">
-                                <label for="date" class="form-label">Дата</label>
-                                <select class="form-select" id="date" name="date">
-                                    <option value="">Все</option>
-                                    {% for dt in dates %}
-                                    <option value="{{ dt.date }}" {% if dt.date.strftime("%Y-%m-%d") == selected_date %}selected{% endif %}>{{ dt.date }}</option>
-                                    {% endfor %}
-                                </select>
+                            <div class="col-md-2" style="width: 240px;">
+                                <label for="start_time" class="form-label">C</label>
+                                <input type="datetime-local" class="form-control" id="start_time" name="start_time" 
+                                    value="{{ start_time }}">
                             </div>
-                            <div class="col-md-2" style="width: 140px;">
+                            <div class="col-md-2" style="width: 240px;">
+                                <label for="end_time" class="form-label">По</label>
+                                <input type="datetime-local" class="form-control" id="end_time" name="end_time" 
+                                    value="{{ end_time }}">
+                            </div>
+
+                            <div class="col-md-2" style="width: 120px;">
                                 <label for="department" class="form-label">Цех</label>
                                 <select class="form-select" id="department" name="department">
                                     <option value="">Все</option>
@@ -60,7 +62,7 @@
                                     {% endfor %}
                                 </select>
                             </div>
-                            <div class="col-md-2" style="width: 440px;">
+                            <div class="col-md-2" style="width: 340px;">
                                 <label for="system" class="form-label">Система</label>
                                 <select class="form-select" id="system" name="system">
                                     <option value="">Все</option>
@@ -68,6 +70,11 @@
                                     <option value="{{ sys.id }}" {% if sys.id == selected_system %}selected{% endif %}>{{ sys.title }}</option>
                                     {% endfor %}
                                 </select>
+                            </div>
+                            <div class="col-md-2" style="width: 280px;">
+                                <label for="search" class="form-label">Причина</label>
+                                <input type="text" class="form-control" id="search" name="search" 
+                                    placeholder="..." value="{{ search_query }}">
                             </div>
                             <div class="col-md-2" style="width: 240px;">
                                 <label for="developer" class="form-label">Разработчик</label>
@@ -78,14 +85,9 @@
                                     {% endfor %}
                                 </select>
                             </div>
-                            <div class="col-md-2" style="width: 480px;">
-                                <label for="search" class="form-label">Описание</label>
-                                <input type="text" class="form-control" id="search" name="search" 
-                                    placeholder="..." value="{{ search_query }}">
-                            </div>
                             <div class="col-md-2 d-flex align-items-end">
                                 <button type="submit" class="btn btn-primary me-2">Применить</button>
-                                <a href="{{ url_for('changelog.show') }}" class="btn btn-secondary">Сбросить</a>
+                                <a href="{{ url_for('fault.show') }}" class="btn btn-secondary">Сбросить</a>
                             </div>
                         </div>
                     </form>

@@ -16,24 +16,24 @@ def show():
     filters_hidden = request.args.get('filters_hidden', '0') == '1'
 
     # Получаем параметры фильтрации
-    selected_date = request.args.get('date', '')
+    start_time = request.args.get("start_time")
+    end_time = request.args.get("end_time")
     selected_department = request.args.get('department', type=int)
     selected_system = request.args.get('system', type=int)
     selected_developer = request.args.get('developer', type=int)
     search_query = request.args.get('search', '').strip()
 
     # Получаем данные для фильтров
-    dates = get_dates()
     departments = get_departments()
     systems = get_systems(selected_department)
     developers = get_developers()
 
-    data = get_all(selected_date, selected_department, selected_system, selected_developer, search_query)
+    data = get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_query)
     return render_template('fault/fault.html', 
                            log=data, 
                            flags={'isMain':False},
-                           dates = dates,
-                           selected_date = selected_date,
+                           start_time = start_time,
+                           end_time = end_time,
                            departments = departments,
                            selected_department = selected_department,
                            systems=systems,

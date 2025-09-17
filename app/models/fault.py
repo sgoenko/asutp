@@ -1,4 +1,5 @@
 import app.utils.db_connect as db_connect
+from datetime import datetime
 
 class ChangeLog:
     def __init__(self, response):
@@ -16,7 +17,7 @@ class ChangeLog:
     def to_dict(self):
         return self.__dict__
     
-def get_all(selected_date, selected_department, selected_system, selected_developer, search_query):
+def get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_query):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -45,17 +46,20 @@ def get_all(selected_date, selected_department, selected_system, selected_develo
                     """)
             params = []
             # Добавляем условия фильтрации
-            if selected_date:
-                query += " AND fault.time_of_complaint = %s"
-                params.append(selected_date)
+            if start_time:
+                query += " AND fault.time_of_complaint > %s"
+                params.append(start_time)
+            if end_time:
+                query += " AND fault.time_of_complaint < %s"
+                params.append(end_time)
             if selected_department:
                 query += " AND department.id = %s"
                 params.append(selected_department)
             if selected_system:
-                query += " AND changelog.system_id = %s"
+                query += " AND fault.system_id = %s"
                 params.append(selected_system)
             if selected_developer:
-                query += " AND changelog.developer_id = %s"
+                query += " AND fault.developer_id = %s"
                 params.append(selected_developer)
             if search_query:
                 query += " AND defect.description LIKE %s"

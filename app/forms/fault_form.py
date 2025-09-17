@@ -1,0 +1,25 @@
+from flask_wtf import FlaskForm
+from wtforms import DateTimeField, SelectField, SubmitField, TextAreaField
+from wtforms.validators import DataRequired, Optional
+
+class FaultForm(FlaskForm):
+    system_id = SelectField('Система', coerce=int, validators=[DataRequired()])
+    device_id = SelectField('Устройство', coerce=int, validators=[Optional()])
+    defect_id = SelectField('Причина', coerce=int, validators=[DataRequired()])
+    time_of_complaint = DateTimeField('Время обращения', validators=[DataRequired()])
+    time_of_fixing = DateTimeField('Время исправления', validators=[Optional()])
+    developer_id = SelectField('Разработчик', coerce=int, validators=[DataRequired()])
+    work_description = TextAreaField('Произведенные действия', validators=[DataRequired()], render_kw={
+        'rows': 10,      # Высота в строках текста
+        'style': 'resize: none;'  # Отключить изменение размера (опционально)
+    })
+    submit = SubmitField('Сохранить')
+    
+    def populate_from_record(self, record):
+        self.system_id.data = record['system_id']
+        self.device_id.data = record['device_id']
+        self.defect_id.data = record['defect_id']
+        self.time_of_complaint.data = record['time_of_complaint']
+        self.time_of_fixing.data = record['time_of_fixing']
+        self.work_description.data = record['work_description']
+                

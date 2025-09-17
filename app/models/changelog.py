@@ -79,7 +79,7 @@ def get_systems_for_log():
     with connection.cursor() as cursor:
         try:
             cursor.execute("""
-                SELECT system.id, department.`name`, system.title
+                SELECT system.id, department.name, system.title
                 FROM
                     system
                     INNER JOIN subdep ON system.subdep_id = subdep.id

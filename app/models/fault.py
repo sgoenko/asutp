@@ -1,7 +1,6 @@
 import app.utils.db_connect as db_connect
-from datetime import datetime
 
-class ChangeLog:
+class Fault:
     def __init__(self, response):
         self.id = response['id']
         self.description = response['description']
@@ -72,7 +71,7 @@ def get_all(start_time, end_time, selected_department, selected_system, selected
             connection.close()
             log = []
             for resp in response:
-                log.append(ChangeLog(resp))
+                log.append(Fault(resp))
             return log
         except Exception as e:
             print(e)
@@ -80,17 +79,59 @@ def get_all(start_time, end_time, selected_department, selected_system, selected
         finally:
             cursor.close()
 
-def get_systems_for_log():
+def add_fault(form):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            validate_fault(
+                form.system_id.data,
+                form.defect_id.data,
+                form.developer_id.data
+            )
+            cursor.execute("""
+                INSERT INTO fault (system_id, device_id, defect_id, time_of_complaint, time_of_fixing, developer_id, work_description)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """, (form.system_id.data, form.device_id.data, form.defect_id.data, form.time_of_complaint.data, 
+                    form.time_of_fixing.data, form.developer_id.data, form.work_description.data))
+            connection.commit()
+        except Exception as e:
+            print(e)
+            connection.rollback()
+        finally:
+            cursor.close()
+def get_system_devices(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
             cursor.execute("""
-                SELECT system.id, department.name, system.title
+                SELECT
+                    device.id,
+                    part.description,
+                    device.inv_number,
+                    device.serial_number
                 FROM
-                    system
-                    INNER JOIN subdep ON system.subdep_id = subdep.id
-                    INNER JOIN department ON subdep.department_id = department.id
-                ORDER BY department.`name` ASC, system.title ASC
+                    system_to_device
+                    INNER JOIN system ON system_to_device.system_id = system.id
+                    INNER JOIN device ON system_to_device.device_id = device.id
+                    INNER JOIN part ON device.part_id = part.id
+                WHERE
+                    system.id = %s
+                ORDER BY
+                    part.description ASC
+            """, id)
+            return cursor.fetchall()            
+        except Exception as e:
+            print(e)
+            return "[]"       
+        finally:
+            cursor.close()
+
+def get_defects():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                SELECT id, description FROM defect ORDER BY description
             """)
             return cursor.fetchall()            
         except Exception as e:
@@ -99,109 +140,18 @@ def get_systems_for_log():
         finally:
             cursor.close()
 
-def get_dates():
+def delete_fault(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
-            cursor.execute("SELECT UNIQUE date FROM changelog ORDER BY date DESC")
-            return cursor.fetchall()            
-        except Exception as e:
-            print(e)
-            return "[]"
-        
-def get_developers_for_log(developer_id):
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("""
-                SELECT id, name FROM developer WHERE id=%s ORDER BY name
-            """, developer_id)
-            return cursor.fetchall()            
-        except Exception as e:
-            print(e)
-            return "[]"       
-        finally:
-            cursor.close()
-
-def get_record_by_id(id):
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("""
-                SELECT date, time, reason, system_id, project_type_id, developer_id, description 
-                FROM changelog WHERE id = %s
-            """, (id,))
-            return cursor.fetchone()
-        except Exception as e:
-            print(e)
-            return None      
-        finally:
-            cursor.close()
-
-def delete_record_by_id(id):
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("DELETE FROM changelog WHERE id = %s", (id,))
+            cursor.execute("DELETE FROM fault WHERE id = %s", id)
             connection.commit()
         except Exception as e:
             connection.rollback()
         finally:
             cursor.close()
-        
-def update_record(form, id):
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("""
-                UPDATE changelog SET
-                    date = %s,
-                    time = %s,
-                    reason = %s,
-                    system_id = %s,
-                    project_type_id = %s,
-                    developer_id = %s,
-                    description = %s
-                WHERE id = %s
-            """, (
-                form.date.data,
-                form.time.data,
-                form.reason.data,
-                form.system_id.data,
-                form.project_type_id.data,
-                form.developer_id.data,
-                form.description.data,
-                id
-            ))
-            connection.commit()
-        except Exception as e:
-            print(e)
-            connection.rollback()
-        finally:
-            cursor.close()
 
-def add_to_log(form):
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            validate_log_data(
-                form.system_id.data,
-                form.project_type_id.data,
-                form.developer_id.data
-            )
-            cursor.execute("""
-                INSERT INTO changelog (date, time, reason, system_id, project_type_id, developer_id, description)
-                VALUES (%s, %s, %s, %s, %s, %s, %s)
-            """, (form.date.data, form.time.data, form.reason.data, form.system_id.data, 
-                    form.project_type_id.data, form.developer_id.data, form.description.data))
-            connection.commit()
-        except Exception as e:
-            print(e)
-            connection.rollback()
-        finally:
-            cursor.close()
-
-def validate_log_data(system_id, project_type_id, developer_id):
+def validate_fault(system_id, defect_id, developer_id):
     connection = db_connect.get_connection()
     cur = connection.cursor()
   
@@ -209,12 +159,10 @@ def validate_log_data(system_id, project_type_id, developer_id):
     cur.execute("SELECT id FROM system WHERE id = %s", (system_id,))
     if not cur.fetchone():
         raise ValueError("Указанная система не существует")
-    
-    # Проверяем существование project_type_id
-    cur.execute("SELECT id FROM project_type WHERE id = %s", (project_type_id,))
+    # Проверяем существование defect_id
+    cur.execute("SELECT id FROM defect WHERE id = %s", (defect_id,))
     if not cur.fetchone():
-        raise ValueError("Указанный тип проекта не существует")
-
+        raise ValueError("Указанная неисправность не существует")
     # Проверяем существование developer_id
     cur.execute("SELECT id FROM developer WHERE id = %s", (developer_id,))
     if not cur.fetchone():

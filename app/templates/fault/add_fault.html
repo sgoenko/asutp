@@ -1,0 +1,104 @@
+{% include 'main/header.html' %}
+
+{% include 'main/navbar.html' %}
+
+<body>
+<div class="container mt-4">
+    <h2>Добавить запись в журнал</h2>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form method="POST" action="{{ url_for('fault.add') }}">
+                {{ form.hidden_tag() }}
+                
+                <div class="form-group">
+                    {{ form.system_id.label(class="form-control-label") }}
+                    {{ form.system_id(class="form-control") }}
+                    {% if form.system_id.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.system_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.device_id.label(class="form-control-label") }}
+                    {{ form.device_id(class="form-control") }}
+                    {% if form.device_id.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.device_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.defect_id.label(class="form-control-label") }}
+                    {{ form.defect_id(class="form-control") }}
+                    {% if form.defect_id.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.defect_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.time_of_complaint.label(class="form-control-label") }}
+                    {{ form.time_of_complaint(class="form-control", type="datetime-local") }}
+                    {% if form.time_of_complaint.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.time_of_complaint.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.time_of_fixing.label(class="form-control-label") }}
+                    {{ form.time_of_fixing(class="form-control", type="datetime-local") }}
+                    {% if form.time_of_fixing.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.time_of_fixing.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.developer_id.label(class="form-control-label") }}
+                    {{ form.developer_id(class="form-control") }}
+                    {% if form.developer_id.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.developer_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.work_description.label(class="form-control-label") }}
+                    {{ form.work_description(class="form-control") }}
+                    {% if form.work_description.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.work_description.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <br>
+                <button type="submit" name="submit" value="redirect" class="btn btn-primary">Добавить</button>
+                <a href="{{ url_for('fault.show') }}" class="btn btn-secondary">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+</body>

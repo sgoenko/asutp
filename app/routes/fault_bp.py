@@ -3,9 +3,10 @@ from flask import render_template, request, flash, redirect, url_for
 from flask import Blueprint
 from flask_login import current_user, login_required
 
-from ..forms.changelog_form import ChangelogForm
-from ..models.changelog import add_to_log, delete_record_by_id, get_dates, get_developers_for_log, get_project_types, get_record_by_id, get_systems_for_log, update_record
-from ..models.fault import get_all
+from app.forms.fault_form import FaultForm
+
+from ..models.changelog import get_developers_for_log, get_systems_for_log
+from ..models.fault import add_fault, delete_fault, get_all, get_defects, get_system_devices
 from ..models.common import get_departments, get_developers, get_systems
 
 fault_bp = Blueprint('fault', __name__)
@@ -31,7 +32,6 @@ def show():
     data = get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_query)
     return render_template('fault/fault.html', 
                            log=data, 
-                           flags={'isMain':False},
                            start_time = start_time,
                            end_time = end_time,
                            departments = departments,
@@ -46,64 +46,45 @@ def show():
 @fault_bp.route('/add', methods=['GET', 'POST'])
 @login_required
 def add():
-    form = ChangelogForm()
+    form = FaultForm()
     
     if request.method == "GET":
-        form.date.data = datetime.date.today()
-        form.time.data = datetime.datetime.now().time()
+        form.time_of_complaint.data = datetime.datetime.now()
+        form.time_of_fixing.data = datetime.datetime.now() + datetime.timedelta(hours=1)
 
     systems = get_systems_for_log()
     form.system_id.choices = [(row['id'], f"{row['name']}, {row['title']}") for row in systems]
 
-    project_types = get_project_types()
-    form.project_type_id.choices = [(row['id'], row['type']) for row in project_types]
+    devices = get_system_devices(systems[0]['id'])
+    form.device_id.choices = [(row['id'], f"{row['description']}, {row['inv_number']}, {row['serial_number']}") for row in devices]
+
+    defects = get_defects()
+    form.defect_id.choices = [(row['id'], f"{row['description']}") for row in defects]
 
     developers = get_developers_for_log(current_user.id)
     form.developer_id.choices = [(row['id'], row['name']) for row in developers]
     
     if form.validate_on_submit():
         try:
-            add_to_log(form)
+            add_fault(form)
             flash('Данные успешно сохранены!', 'success')
-            return redirect(url_for('changelog.show'))
+            return redirect(url_for('fault.show'))
         except Exception as e:
             flash(f'Ошибка при сохранении данных: {str(e)}', 'danger')
     
-    return render_template('changelog/add_log.html', form=form)
+    return render_template('fault/add_fault.html', form=form)
 
-@fault_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
+@fault_bp.route('/edit', methods=['GET', 'POST'])
 @login_required
-def edit(id):
-    form = ChangelogForm()
-
-    systems = get_systems_for_log()
-    form.system_id.choices = [(row['id'], f"{row['name']}, {row['title']}") for row in systems]
-
-    project_types = get_project_types()
-    form.project_type_id.choices = [(row['id'], row['type']) for row in project_types]
-
-    developers = get_developers_for_log(current_user.id)
-    form.developer_id.choices = [(row['id'], row['name']) for row in developers]
-    
-    if request.method == 'GET':
-        record = get_record_by_id(id)
-        if not record:
-            flash('Запись не найдена', 'danger')
-            return redirect(url_for('changelog.show'))
-        form.populate_from_record(record)
-    elif form.validate_on_submit():
-        update_record(form, id)
-        flash('Запись успешно обновлена', 'success')
-        return redirect(url_for('changelog.show'))
-    
-    return render_template('changelog/edit_log.html', form=form, id=id)
+def edit():
+    form = FaultForm()
 
 @fault_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required
 def delete(id):
     if request.method == 'POST':
-        delete_record_by_id(id)
-    return redirect(url_for('changelog.show'))
+        delete_fault(id)
+    return redirect(url_for('fault.show'))
 
 
 

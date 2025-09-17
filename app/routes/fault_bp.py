@@ -1,5 +1,5 @@
 import datetime
-from flask import render_template, request, flash, redirect, url_for
+from flask import render_template, request, flash, redirect, url_for, jsonify  
 from flask import Blueprint
 from flask_login import current_user, login_required
 
@@ -73,6 +73,21 @@ def add():
             flash(f'Ошибка при сохранении данных: {str(e)}', 'danger')
     
     return render_template('fault/add_fault.html', form=form)
+
+@fault_bp.route('/get_devices/<int:system_id>')
+@login_required
+def get_devices(system_id):
+    try:
+        devices = get_system_devices(system_id)
+        # Форматируем данные для JSON
+        devices_data = [{
+            'id': device['id'],
+            'text': f"{device['description']}, {device['inv_number']}, {device['serial_number']}"
+        } for device in devices]
+        
+        return jsonify({'devices': devices_data})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 @fault_bp.route('/edit', methods=['GET', 'POST'])
 @login_required

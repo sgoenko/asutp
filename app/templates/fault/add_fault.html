@@ -10,10 +10,10 @@
         <div class="col-md-6">
             <form method="POST" action="{{ url_for('fault.add') }}">
                 {{ form.hidden_tag() }}
-                
+
                 <div class="form-group">
                     {{ form.system_id.label(class="form-control-label") }}
-                    {{ form.system_id(class="form-control") }}
+                    {{ form.system_id(class="form-control", onchange="updateDevices()") }}  
                     {% if form.system_id.errors %}
                         <div class="invalid-feedback d-block">
                             {% for error in form.system_id.errors %}
@@ -25,7 +25,7 @@
 
                 <div class="form-group">
                     {{ form.device_id.label(class="form-control-label") }}
-                    {{ form.device_id(class="form-control") }}
+                    {{ form.device_id(class="form-control", id="device_select") }}  
                     {% if form.device_id.errors %}
                         <div class="invalid-feedback d-block">
                             {% for error in form.device_id.errors %}
@@ -33,8 +33,8 @@
                             {% endfor %}
                         </div>
                     {% endif %}
-                </div>
-                
+                </div>                
+                                
                 <div class="form-group">
                     {{ form.defect_id.label(class="form-control-label") }}
                     {{ form.defect_id(class="form-control") }}
@@ -101,4 +101,36 @@
         </div>
     </div>
 </div>
+
+<script>
+function updateDevices() {
+    const systemId = document.getElementById('system_id').value;
+    if (!systemId) return;
+    
+    fetch('/fault/get_devices/' + systemId)
+        .then(response => response.json())
+        .then(data => {
+            const deviceSelect = document.getElementById('device_select');
+            deviceSelect.innerHTML = ''; // Очищаем текущие опции
+            
+            // Добавляем новые опции
+            data.devices.forEach(device => {
+                const option = document.createElement('option');
+                option.value = device.id;
+                option.textContent = device.text;
+                deviceSelect.appendChild(option);
+            });
+        })
+        .catch(error => console.error('Error:', error));
+}
+
+// Инициализация при загрузке страницы
+document.addEventListener('DOMContentLoaded', function() {
+    // Вызываем обновление устройств при загрузке, если система уже выбрана
+    const systemId = document.getElementById('system_id').value;
+    if (systemId) {
+        updateDevices();
+    }
+});
+</script>
 </body>

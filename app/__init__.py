@@ -1,6 +1,7 @@
 from flask import Flask
 from flask_wtf.csrf import CSRFProtect
 
+from .routes.fault_bp import fault_bp
 from .routes.alarm_bp import alarm_bp
 from .routes.device_bp import device_bp
 from .routes.user_bp import user_bp
@@ -22,6 +23,7 @@ def create_app():
     app.register_blueprint(alarm_bp, url_prefix='/alarm')
     app.register_blueprint(system_bp, url_prefix='/system')
     app.register_blueprint(device_bp, url_prefix='/device')
+    app.register_blueprint(fault_bp, url_prefix='/fault')
     app.register_blueprint(changelog_bp, url_prefix='/changelog')
     app.register_blueprint(position_bp, url_prefix='/position')
     app.register_blueprint(user_bp, url_prefix='/user')

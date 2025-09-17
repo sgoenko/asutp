@@ -5,8 +5,8 @@ from wtforms.validators import DataRequired, Optional
 class CommunicationEntryForm(FlaskForm):
     communication_id = SelectField('Тип связи', coerce=int, validators=[Optional()])
     address = StringField('Адрес', validators=[Optional()])
-    parameters = StringField('Параметры', validators=[Optional()])
-    note = StringField('Примечание', validators=[Optional()])
+    parameters = StringField('Параметры (маска, шлюз)', validators=[Optional()])
+    note = StringField('Дополнительные параметры (внешний адрес)', validators=[Optional()])
     delete = HiddenField('Удалить', default='0')
 
 class SoftwareEntryForm(FlaskForm):

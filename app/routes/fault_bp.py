@@ -49,14 +49,18 @@ def add():
     form = FaultForm()
     
     if request.method == "GET":
-        form.time_of_complaint.data = datetime.datetime.now()
-        form.time_of_fixing.data = datetime.datetime.now() + datetime.timedelta(hours=1)
+        now = datetime.datetime.now()
+        form.time_of_complaint.data = now
+        form.time_of_fixing.data = now + datetime.timedelta(hours=1)
 
     systems = get_systems_for_log()
     form.system_id.choices = [(row['id'], f"{row['name']}, {row['title']}") for row in systems]
 
-    devices = get_system_devices(systems[0]['id'])
-    form.device_id.choices = [(row['id'], f"{row['description']}, {row['inv_number']}, {row['serial_number']}") for row in devices]
+    if systems:
+        devices = get_system_devices(systems[0]['id'])
+        form.device_id.choices = [(row['id'], f"{row['description']}, {row['inv_number']}, {row['serial_number']}") for row in devices]
+    else:
+        form.device_id.choices = []
 
     defects = get_defects()
     form.defect_id.choices = [(row['id'], f"{row['description']}") for row in defects]

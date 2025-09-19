@@ -42,7 +42,7 @@ def add():
 
     form = PositionForm()
 
-    systems = get_systems(None)
+    systems = get_systems()
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
     units = get_units()
@@ -68,7 +68,7 @@ def edit(id):
 
     form = PositionForm()
 
-    systems = get_systems(None)
+    systems = get_systems()
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
     units = get_units()

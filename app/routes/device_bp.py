@@ -49,7 +49,7 @@ def reserve(system_id, device_id):
 def activate(system_id, device_id):
     form = DeviceActivationForm()
     if request.method == 'GET':
-        systems = get_systems(None)
+        systems = get_systems()
         form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
     
         return render_template('device/activate_device.html', 

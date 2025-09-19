@@ -4,8 +4,8 @@ from flask import Blueprint
 from flask_login import current_user, login_required
 
 from ..forms.changelog_form import ChangelogForm
-from ..models.changelog import add_to_log, delete_record_by_id, get_all, get_dates, get_developers_for_log, get_project_types, get_record_by_id, get_systems_for_log, update_record
-from ..models.common import get_departments, get_developers, get_systems
+from ..models.changelog import add_to_log, delete_record_by_id, get_all, get_dates, get_record_by_id, update_record
+from ..models.common import get_departments, get_developers, get_developer_by_id, get_project_types, get_systems
 
 changelog_bp = Blueprint('changelog', __name__)
 
@@ -51,14 +51,14 @@ def add():
         form.date.data = datetime.date.today()
         form.time.data = datetime.datetime.now().time()
 
-    systems = get_systems_for_log()
-    form.system_id.choices = [(row['id'], f"{row['name']}, {row['title']}") for row in systems]
+    systems = get_systems()
+    form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
     project_types = get_project_types()
     form.project_type_id.choices = [(row['id'], row['type']) for row in project_types]
 
-    developers = get_developers_for_log(current_user.id)
-    form.developer_id.choices = [(row['id'], row['name']) for row in developers]
+    developer = get_developer_by_id(current_user.id)
+    form.developer_id.choices = [(developer['id'], developer['name'])]
     
     if form.validate_on_submit():
         try:
@@ -75,14 +75,14 @@ def add():
 def edit(id):
     form = ChangelogForm()
 
-    systems = get_systems_for_log()
-    form.system_id.choices = [(row['id'], f"{row['name']}, {row['title']}") for row in systems]
+    systems = get_systems()
+    form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
     project_types = get_project_types()
     form.project_type_id.choices = [(row['id'], row['type']) for row in project_types]
 
-    developers = get_developers_for_log(current_user.id)
-    form.developer_id.choices = [(row['id'], row['name']) for row in developers]
+    developer = get_developer_by_id(current_user.id)
+    form.developer_id.choices = [(developer['id'], developer['name'])]
     
     if request.method == 'GET':
         record = get_record_by_id(id)

@@ -5,9 +5,8 @@ from flask_login import current_user, login_required
 
 from app.forms.fault_form import FaultForm
 
-from ..models.changelog import get_developers_for_log, get_systems_for_log
 from ..models.fault import add_defect, add_fault, delete_fault, get_all, get_defects, get_system_devices
-from ..models.common import get_departments, get_developers, get_systems
+from ..models.common import get_departments, get_developers, get_systems, get_developer_by_id
 
 fault_bp = Blueprint('fault', __name__)
 
@@ -53,8 +52,8 @@ def add():
         form.time_of_complaint.data = now
         form.time_of_fixing.data = now + datetime.timedelta(hours=1)
 
-    systems = get_systems_for_log()
-    form.system_id.choices = [(row['id'], f"{row['name']}, {row['title']}") for row in systems]
+    systems = get_systems()
+    form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
     if form.system_id.data is not None:
         devices = get_system_devices(form.system_id.data)
@@ -65,8 +64,8 @@ def add():
     defects = get_defects()
     form.defect_id.choices = [(row['id'], f"{row['description']}") for row in defects]
 
-    developers = get_developers_for_log(current_user.id)
-    form.developer_id.choices = [(row['id'], row['name']) for row in developers]
+    developer = get_developer_by_id(current_user.id)
+    form.developer_id.choices = [(developer['id'], developer['name'])]
     
     if form.validate_on_submit():
         try:

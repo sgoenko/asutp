@@ -74,39 +74,6 @@ def get_all(selected_date, selected_department, selected_system, selected_develo
         finally:
             cursor.close()
 
-def get_systems_for_log():
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("""
-                SELECT system.id, department.name, system.title
-                FROM
-                    system
-                    INNER JOIN subdep ON system.subdep_id = subdep.id
-                    INNER JOIN department ON subdep.department_id = department.id
-                ORDER BY department.`name` ASC, system.title ASC
-            """)
-            return cursor.fetchall()            
-        except Exception as e:
-            print(e)
-            return "[]"       
-        finally:
-            cursor.close()
-
-def get_project_types():
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("""
-                SELECT id, type FROM project_type ORDER BY type
-            """)
-            return cursor.fetchall()            
-        except Exception as e:
-            print(e)
-            return "[]"       
-        finally:
-            cursor.close()
-
 def get_dates():
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -117,20 +84,6 @@ def get_dates():
             print(e)
             return "[]"
         
-def get_developers_for_log(developer_id):
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("""
-                SELECT id, name FROM developer WHERE id=%s ORDER BY name
-            """, developer_id)
-            return cursor.fetchall()            
-        except Exception as e:
-            print(e)
-            return "[]"       
-        finally:
-            cursor.close()
-
 def get_record_by_id(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

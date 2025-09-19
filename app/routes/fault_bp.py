@@ -6,7 +6,7 @@ from flask_login import current_user, login_required
 from app.forms.fault_form import FaultForm
 
 from ..models.changelog import get_developers_for_log, get_systems_for_log
-from ..models.fault import add_fault, delete_fault, get_all, get_defects, get_system_devices
+from ..models.fault import add_defect, add_fault, delete_fault, get_all, get_defects, get_system_devices
 from ..models.common import get_departments, get_developers, get_systems
 
 fault_bp = Blueprint('fault', __name__)
@@ -56,11 +56,11 @@ def add():
     systems = get_systems_for_log()
     form.system_id.choices = [(row['id'], f"{row['name']}, {row['title']}") for row in systems]
 
-    if systems:
-        devices = get_system_devices(systems[0]['id'])
-        form.device_id.choices = [(row['id'], f"{row['description']}, {row['inv_number']}, {row['serial_number']}") for row in devices]
+    if form.system_id.data is not None:
+        devices = get_system_devices(form.system_id.data)
     else:
-        form.device_id.choices = []
+        devices = get_system_devices(systems[0]['id']) if systems else []
+    form.device_id.choices = [(row['id'], f"{row['description']}, {row['inv_number']}, {row['serial_number']}") for row in devices]
 
     defects = get_defects()
     form.defect_id.choices = [(row['id'], f"{row['description']}") for row in defects]
@@ -70,7 +70,26 @@ def add():
     
     if form.validate_on_submit():
         try:
-            add_fault(form)
+            # Проверяем, добавлена ли новая причина
+            defect_id = form.defect_id.data
+            if form.new_defect.data and form.new_defect.data.strip():
+                # Добавляем новую причину и используем ее ID
+                new_defect_id = add_defect(form.new_defect.data.strip())
+                defect_id = new_defect_id
+                flash(f'Добавлена новая причина: {form.new_defect.data.strip()}', 'info')
+            
+            # Создаем словарь с данными для добавления
+            fault_data = {
+                'system_id': form.system_id.data,
+                'device_id': form.device_id.data,
+                'defect_id': defect_id,
+                'time_of_complaint': form.time_of_complaint.data,
+                'time_of_fixing': form.time_of_fixing.data,
+                'developer_id': form.developer_id.data,
+                'work_description': form.work_description.data
+            }
+            
+            add_fault(fault_data)
             flash('Данные успешно сохранены!', 'success')
             return redirect(url_for('fault.show'))
         except Exception as e:

@@ -34,7 +34,8 @@
                         </div>
                     {% endif %}
                 </div>                
-                                
+                              
+                <br>
                 <div class="form-group">
                     {{ form.defect_id.label(class="form-control-label") }}
                     {{ form.defect_id(class="form-control") }}
@@ -46,7 +47,21 @@
                         </div>
                     {% endif %}
                 </div>
-                
+
+                <div class="form-group">
+                    {{ form.new_defect.label(class="form-control-label") }}
+                    {{ form.new_defect(class="form-control", placeholder="Или введите новую причину...") }}
+                    <small class="form-text text-muted">Если нужной причины нет в списке, введите новую здесь</small>
+                    {% if form.new_defect.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.new_defect.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <br>
                 <div class="form-group">
                     {{ form.time_of_complaint.label(class="form-control-label") }}
                     {{ form.time_of_complaint(class="form-control", type="datetime-local") }}
@@ -71,6 +86,7 @@
                     {% endif %}
                 </div>
 
+                <br>
                 <div class="form-group">
                     {{ form.developer_id.label(class="form-control-label") }}
                     {{ form.developer_id(class="form-control") }}
@@ -123,6 +139,12 @@ function updateDevices() {
         })
         .catch(error => console.error('Error:', error));
 }
+
+document.getElementById('defect_id').addEventListener('change', function() {
+    if (this.value) {
+        document.getElementById('new_defect').value = '';
+    }
+});
 
 // Инициализация при загрузке страницы
 document.addEventListener('DOMContentLoaded', function() {

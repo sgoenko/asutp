@@ -79,26 +79,48 @@ def get_all(start_time, end_time, selected_department, selected_system, selected
         finally:
             cursor.close()
 
-def add_fault(form):
+def add_fault(fault_data):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
             validate_fault(
-                form.system_id.data,
-                form.defect_id.data,
-                form.developer_id.data
+                fault_data['system_id'],
+                fault_data['defect_id'],
+                fault_data['developer_id']
             )
             cursor.execute("""
                 INSERT INTO fault (system_id, device_id, defect_id, time_of_complaint, time_of_fixing, developer_id, work_description)
                 VALUES (%s, %s, %s, %s, %s, %s, %s)
-            """, (form.system_id.data, form.device_id.data, form.defect_id.data, form.time_of_complaint.data, 
-                    form.time_of_fixing.data, form.developer_id.data, form.work_description.data))
+            """, (fault_data['system_id'], fault_data['device_id'], fault_data['defect_id'], 
+                  fault_data['time_of_complaint'], fault_data['time_of_fixing'], 
+                  fault_data['developer_id'], fault_data['work_description']))
             connection.commit()
         except Exception as e:
             print(e)
             connection.rollback()
+            raise
         finally:
             cursor.close()
+
+def add_defect(description):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                INSERT INTO defect (description)
+                VALUES (%s)
+                RETURNING id
+            """, (description,))
+            new_id = cursor.fetchone()['id']
+            connection.commit()
+            return new_id
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            raise
+        finally:
+            cursor.close()
+
 def get_system_devices(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

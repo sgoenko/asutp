@@ -8,7 +8,7 @@
 
     <div class="row">
         <div class="col-md-6">
-            <form method="POST" action="{{ url_for('fault.add') }}">
+            <form method="POST" action="{{ url_for('fault.edit', id=id) }}">
                 {{ form.hidden_tag() }}
 
                 <div class="form-group">
@@ -111,7 +111,7 @@
                     {% endif %}
                 </div>
                 <br>
-                <button type="submit" name="submit" value="redirect" class="btn btn-primary">Добавить</button>
+                <button type="submit" name="submit" value="redirect" class="btn btn-primary">Сохранить</button>
                 <a href="{{ url_for('fault.show') }}" class="btn btn-secondary">Отмена</a>
             </form>
         </div>

@@ -89,11 +89,58 @@ def add_fault(fault_data):
                 fault_data['developer_id']
             )
             cursor.execute("""
-                INSERT INTO fault (system_id, device_id, defect_id, time_of_complaint, time_of_fixing, developer_id, work_description)
+                INSERT INTO fault (system_id, 
+                                    device_id, 
+                                    defect_id, 
+                                    time_of_complaint, 
+                                    time_of_fixing, 
+                                    developer_id, 
+                                    work_description)
                 VALUES (%s, %s, %s, %s, %s, %s, %s)
-            """, (fault_data['system_id'], fault_data['device_id'], fault_data['defect_id'], 
-                  fault_data['time_of_complaint'], fault_data['time_of_fixing'], 
-                  fault_data['developer_id'], fault_data['work_description']))
+            """, (fault_data['system_id'], 
+                  fault_data['device_id'], 
+                  fault_data['defect_id'], 
+                  fault_data['time_of_complaint'], 
+                  fault_data['time_of_fixing'], 
+                  fault_data['developer_id'], 
+                  fault_data['work_description']
+            ))
+            connection.commit()
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            raise
+        finally:
+            cursor.close()
+
+def update_fault(fault_data, id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            validate_fault(
+                fault_data['system_id'],
+                fault_data['defect_id'],
+                fault_data['developer_id']
+            )
+            cursor.execute("""
+                UPDATE fault SET
+                    system_id = %s,
+                    device_id = %s,
+                    defect_id = %s,
+                    time_of_complaint = %s,
+                    time_of_fixing = %s,
+                    developer_id = %s,
+                    work_description = %s
+                WHERE id = %s
+            """, (fault_data['system_id'], 
+                  fault_data['device_id'], 
+                  fault_data['defect_id'], 
+                  fault_data['time_of_complaint'], 
+                  fault_data['time_of_fixing'], 
+                  fault_data['developer_id'], 
+                  fault_data['work_description'],
+                  id
+            ))
             connection.commit()
         except Exception as e:
             print(e)
@@ -162,6 +209,28 @@ def get_defects():
         finally:
             cursor.close()
 
+def get_fault_by_id(id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                SELECT
+                    system_id,
+                    device_id,
+                    defect_id,
+                    time_of_complaint,
+                    time_of_fixing,
+                    developer_id,
+                    work_description
+                FROM
+                    fault                           
+                WHERE id = %s
+            """, id)
+            return cursor.fetchone()            
+        except Exception as e:
+            print(e)
+            return None
+        
 def delete_fault(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

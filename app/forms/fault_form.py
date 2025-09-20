@@ -23,4 +23,5 @@ class FaultForm(FlaskForm):
         self.defect_id.data = record['defect_id']
         self.time_of_complaint.data = record['time_of_complaint']
         self.time_of_fixing.data = record['time_of_fixing']
+        self.developer_id.data = record['developer_id']
         self.work_description.data = record['work_description']

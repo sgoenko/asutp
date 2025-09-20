@@ -5,7 +5,7 @@ from flask_login import current_user, login_required
 
 from app.forms.fault_form import FaultForm
 
-from ..models.fault import add_defect, add_fault, delete_fault, get_all, get_defects, get_system_devices
+from ..models.fault import add_defect, add_fault, delete_fault, get_all, get_defects, get_fault_by_id, get_system_devices, update_fault
 from ..models.common import get_departments, get_developers, get_systems, get_developer_by_id
 
 fault_bp = Blueprint('fault', __name__)
@@ -42,21 +42,20 @@ def show():
                            search_query=search_query,
                            filters_hidden=filters_hidden)
 
-@fault_bp.route('/add', methods=['GET', 'POST'])
+@fault_bp.route('/edit', methods=['GET', 'POST'])
 @login_required
-def add():
+def edit():
     form = FaultForm()
-    
-    if request.method == "GET":
-        now = datetime.datetime.now()
-        form.time_of_complaint.data = now
-        form.time_of_fixing.data = now + datetime.timedelta(hours=1)
+    id = request.args.get('id', type=int)
 
     systems = get_systems()
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
     if form.system_id.data is not None:
         devices = get_system_devices(form.system_id.data)
+    elif id is not None:
+        record = get_fault_by_id(id)
+        devices = get_system_devices(record['system_id'])
     else:
         devices = get_system_devices(systems[0]['id']) if systems else []
     form.device_id.choices = [(row['id'], f"{row['description']}, {row['inv_number']}, {row['serial_number']}") for row in devices]
@@ -66,7 +65,16 @@ def add():
 
     developer = get_developer_by_id(current_user.id)
     form.developer_id.choices = [(developer['id'], developer['name'])]
-    
+    if request.method == "GET":
+        if id is not None:
+            record = get_fault_by_id(id)
+            if record:
+                form.populate_from_record(record)
+        else:
+            now = datetime.datetime.now()
+            form.time_of_complaint.data = now
+            form.time_of_fixing.data = now + datetime.timedelta(hours=1)
+
     if form.validate_on_submit():
         try:
             # Проверяем, добавлена ли новая причина
@@ -87,14 +95,16 @@ def add():
                 'developer_id': form.developer_id.data,
                 'work_description': form.work_description.data
             }
-            
-            add_fault(fault_data)
+            if id is not None:
+                update_fault(fault_data, id)
+            else:
+                add_fault(fault_data)
             flash('Данные успешно сохранены!', 'success')
             return redirect(url_for('fault.show'))
         except Exception as e:
             flash(f'Ошибка при сохранении данных: {str(e)}', 'danger')
     
-    return render_template('fault/add_fault.html', form=form)
+    return render_template('fault/edit_fault.html', form=form, id=id)
 
 @fault_bp.route('/get_devices/<int:system_id>')
 @login_required
@@ -110,11 +120,6 @@ def get_devices(system_id):
         return jsonify({'devices': devices_data})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
-
-@fault_bp.route('/edit', methods=['GET', 'POST'])
-@login_required
-def edit():
-    form = FaultForm()
 
 @fault_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required

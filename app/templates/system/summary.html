@@ -103,7 +103,7 @@
                                     {{ system.number_of_devices }}</a>
                                 </td>
                                 <td class="text-center">
-                                    {% if system.number_of_devices==0 and system.id|int != reserve|int %}
+                                    {% if system.number_of_devices==0 and system.id|int != storage|int %}
                                     <form action="{{ url_for('system.delete', id=system.id) }}" method="POST" style="display: inline;">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                                         <button type="button" class="btn btn-sm btn-danger" title="Удалить систему"

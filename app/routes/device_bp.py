@@ -18,7 +18,7 @@ from app.models.device import (
     get_device_communications,
     get_device_software
 )
-from app.models.system import add_device_to_system, get_storage_system_id, remove_device_from_system, update_device_of_system
+from app.models.system import add_device_to_system, get_storage_id, remove_device_from_system, update_device_of_system
 
 device_bp = Blueprint('device', __name__)
 
@@ -33,20 +33,20 @@ def delete(system_id, device_id):
     
     return redirect(url_for('system.show', id=system_id))
 
-@device_bp.route('/reserve/<int:system_id>/<int:device_id>')
+@device_bp.route('/to_storage/<int:system_id>/<int:device_id>')
 @login_required
-def reserve(system_id, device_id):
-    storage = get_storage_system_id()
+def to_storage(system_id, device_id):
+    storage = get_storage_id()
     if move_device_to_system(device_id, storage):
-        flash('Устройство переведено в резерв', 'success')
+        flash('Устройство переведено на хранение', 'success')
     else:
-        flash('Ошибка при переводе устройства в резерв', 'danger')
+        flash('Ошибка при переводе устройства на хранение', 'danger')
     
     return redirect(url_for('system.show', id=system_id))
 
-@device_bp.route('/activate/<int:system_id>/<int:device_id>', methods=['GET', 'POST'])
+@device_bp.route('/from_storage/<int:system_id>/<int:device_id>', methods=['GET', 'POST'])
 @login_required
-def activate(system_id, device_id):
+def from_storage(system_id, device_id):
     form = DeviceActivationForm()
     if request.method == 'GET':
         systems = get_systems()

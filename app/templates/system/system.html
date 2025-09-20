@@ -384,15 +384,15 @@
                                                     class="btn btn-sm btn-primary mr-2" title="Редактировать">
                                                     <i class="bi bi-pencil-square fs-6" opacity-50></i>
                                                 </a>
-                                                {% if reserve and system.id|int != reserve|int %}
-                                                <a href="{{ url_for('device.reserve', system_id=system.id, device_id=device.id) }}" 
+                                                {% if storage and system.id|int != storage|int %}
+                                                <a href="{{ url_for('device.to_storage', system_id=system.id, device_id=device.id) }}" 
                                                     class="btn btn-sm btn-warning mr-2" title="На хранение"
-                                                    onclick="return confirm('Перевести устройство в резерв?')">
+                                                    onclick="return confirm('Перевести устройство на хранение?')">
                                                     <i class="bi bi-pause fs-6"></i>
                                                 </a>
                                                 {% endif %}
-                                                {% if reserve and system.id|int == reserve|int %}
-                                                <a href="{{ url_for('device.activate', system_id=system.id, device_id=device.id) }}" 
+                                                {% if storage and system.id|int == storage|int %}
+                                                <a href="{{ url_for('device.from_storage', system_id=system.id, device_id=device.id) }}" 
                                                     class="btn btn-sm btn-success mr-2" title="В действующую систему">
                                                     <i class="bi bi-play fs-6"></i>
                                                 </a>

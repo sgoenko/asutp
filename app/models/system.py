@@ -352,7 +352,7 @@ def delete_system_by_id(id):
         finally:
             cursor.close()        
 
-def get_storage_system_id():
+def get_storage_id():
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:

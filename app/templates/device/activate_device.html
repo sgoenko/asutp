@@ -7,7 +7,7 @@
 
     <div class="row">
         <div class="col-md-8">
-            <form method="POST" action="{{ url_for('device.activate', system_id=system_id, device_id=device_id) }}">
+            <form method="POST" action="{{ url_for('device.from_storage', system_id=system_id, device_id=device_id) }}">
                 {{ form.csrf_token }}
                 {{ form.hidden_tag() }}
                 

@@ -352,7 +352,7 @@ def delete_system_by_id(id):
         finally:
             cursor.close()        
 
-def get_reserving_system_id():
+def get_storage_system_id():
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -363,5 +363,33 @@ def get_reserving_system_id():
         except Exception as e:
             print(e)
             return None
+
+
+def get_devices_of_system(id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                SELECT
+                    device.id,
+                    part.description,
+                    device.inv_number,
+                    device.serial_number
+                FROM
+                    system_to_device
+                    INNER JOIN system ON system_to_device.system_id = system.id
+                    INNER JOIN device ON system_to_device.device_id = device.id
+                    INNER JOIN part ON device.part_id = part.id
+                WHERE
+                    system.id = %s
+                ORDER BY
+                    part.description ASC
+            """, id)
+            return cursor.fetchall()
+        except Exception as e:
+            print(e)
+            return "[]"
+        finally:
+            cursor.close()
 
 

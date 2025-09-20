@@ -4,8 +4,9 @@ from flask import Blueprint
 from flask_login import current_user, login_required
 
 from app.forms.fault_form import FaultForm
+from ..models.system import get_devices_of_system
 
-from ..models.fault import add_defect, add_fault, delete_fault, get_all, get_defects, get_fault_by_id, get_system_devices, update_fault
+from ..models.fault import add_defect, add_fault, delete_fault, get_all, get_defects, get_fault_by_id, update_fault
 from ..models.common import get_departments, get_developers, get_systems, get_developer_by_id
 
 fault_bp = Blueprint('fault', __name__)
@@ -52,12 +53,12 @@ def edit():
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
     if form.system_id.data is not None:
-        devices = get_system_devices(form.system_id.data)
+        devices = get_devices_of_system(form.system_id.data)
     elif id is not None:
         record = get_fault_by_id(id)
-        devices = get_system_devices(record['system_id'])
+        devices = get_devices_of_system(record['system_id'])
     else:
-        devices = get_system_devices(systems[0]['id']) if systems else []
+        devices = get_devices_of_system(systems[0]['id']) if systems else []
     form.device_id.choices = [(row['id'], f"{row['description']}, {row['inv_number']}, {row['serial_number']}") for row in devices]
 
     defects = get_defects()
@@ -110,7 +111,7 @@ def edit():
 @login_required
 def get_devices(system_id):
     try:
-        devices = get_system_devices(system_id)
+        devices = get_devices_of_system(system_id)
         # Форматируем данные для JSON
         devices_data = [{
             'id': device['id'],

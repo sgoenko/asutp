@@ -168,33 +168,6 @@ def add_defect(description):
         finally:
             cursor.close()
 
-def get_system_devices(id):
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("""
-                SELECT
-                    device.id,
-                    part.description,
-                    device.inv_number,
-                    device.serial_number
-                FROM
-                    system_to_device
-                    INNER JOIN system ON system_to_device.system_id = system.id
-                    INNER JOIN device ON system_to_device.device_id = device.id
-                    INNER JOIN part ON device.part_id = part.id
-                WHERE
-                    system.id = %s
-                ORDER BY
-                    part.description ASC
-            """, id)
-            return cursor.fetchall()            
-        except Exception as e:
-            print(e)
-            return "[]"       
-        finally:
-            cursor.close()
-
 def get_defects():
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

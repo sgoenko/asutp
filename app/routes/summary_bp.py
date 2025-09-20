@@ -3,7 +3,7 @@ from flask import Blueprint
 import json
 
 from app.models.common import get_departments
-from app.models.system import get_reserving_system_id
+from app.models.system import get_storage_system_id
 import app.models.summary as summary
 from ..utils.encoder import CustomEncoder
 
@@ -24,7 +24,7 @@ def show():
     comm_address = request.args.get('comm_address', '').strip()
 
     departments = get_departments()
-    reserve = get_reserving_system_id()
+    reserve = get_storage_system_id()
     
     data = summary.get_summary(selected_department, description, phone_number, building, inv_number, comm_address)
     return render_template('system/summary.html', 

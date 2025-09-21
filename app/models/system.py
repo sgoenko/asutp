@@ -365,13 +365,14 @@ def get_storage_id():
             return None
 
 
-def get_devices_of_system(id):
+def get_system_devices(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
             cursor.execute("""
                 SELECT
                     device.id,
+                    part.model as device,
                     part.description,
                     device.inv_number,
                     device.serial_number

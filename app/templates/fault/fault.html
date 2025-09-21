@@ -117,7 +117,7 @@
                                 <td class="text-center">{{ entity.time_of_complaint }}</td>
                                 <td class="text-center">{{ entity.department }}</td>
                                 <td class="text-center">{{ entity.system }}</td>
-                                <td class="text-center">{{ entity.device }}</td>
+                                <td class="text-center">{{ entity.device }}{{ ', ' + entity.inv_number if entity.inv_number }}{{ ', ' + entity.serial_number if entity.serial_number }}</td>
                                 <td class="text-center">{{ entity.description }}</td>
                                 <td class="text-center">{{ entity.developer }}</td>
                                 <td>

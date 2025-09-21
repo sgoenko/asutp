@@ -6,7 +6,9 @@ class Fault:
         self.description = response['description']
         self.department = response['department']
         self.system = response['system']
-        self.device = response['device']
+        self.device = response['device']  
+        self.serial_number = response['serial_number']  
+        self.inv_number = response['inv_number']  
         self.time_of_complaint = response['time_of_complaint']
         self.time_of_fixing = response['time_of_fixing']
         self.developer = response['developer']
@@ -26,7 +28,9 @@ def get_all(start_time, end_time, selected_department, selected_system, selected
                             defect.description,
                             department.name as department,
                             system.title as system,
-                            part.description as device,
+                            device.serial_number,
+                            device.inv_number,
+                            part.model as device,
                             fault.time_of_complaint,
                             fault.time_of_fixing,
                             developer.name as developer,

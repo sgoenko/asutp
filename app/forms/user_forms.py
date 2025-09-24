@@ -2,7 +2,7 @@ from flask_wtf import FlaskForm
 from wtforms import BooleanField, PasswordField, StringField, SubmitField
 from wtforms.validators import DataRequired, Length, EqualTo, ValidationError
 
-from ..models.user import getByLogin
+from ..models.user import get_by_login
 
 class LoginForm(FlaskForm):
     login = StringField('Логин', validators=[DataRequired(), Length(min=6, max=16)], render_kw={
@@ -40,7 +40,7 @@ class RegistrationForm(FlaskForm):
     })
 
     def validate_login(self, login):
-        user = getByLogin(login.data)
+        user = get_by_login(login.data)
         if user:
             if user.password:
                 raise ValidationError('Пользователь уже зарегистрирован в системе. Выберте другое имя входа.')   

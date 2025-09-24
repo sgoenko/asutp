@@ -10,40 +10,39 @@ class User(UserMixin):
         self.password = response['password']
 
 @login_manager.user_loader
-def load_user(user_id):
-    try:
-        connection = db_connect.get_connection()
-        cursor = connection.cursor()
-        cursor.execute("SELECT * FROM developer WHERE id = %s", (user_id,))
-        user_data = cursor.fetchone()
-        cursor.close()
-        connection.close()
-        
-        if user_data:
-            return User(user_data)
-        return None
-    except Exception as e:
-        print(f"Error loading user: {e}")
-        return None
-        
-def getByLogin(login):
+def get_by_id(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
-            query = ("SELECT * FROM developer WHERE login = %s")
-            params = []
-            params.append(login)
-            
-            cursor.execute(query, params)
+            cursor.execute("SELECT * FROM developer WHERE id = %s", id)
             user_data = cursor.fetchone()
             cursor.close()
             connection.close()
-            return User(user_data)
+            
+            if user_data:
+                return User(user_data)
+            return None
+        except Exception as e:
+            print(e)
+            return None
+
+def get_by_login(login):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT * FROM developer WHERE login = %s", login)
+            user_data = cursor.fetchone()
+            cursor.close()
+            connection.close()
+            
+            if user_data:
+                return User(user_data)
+            return None
         except Exception as e:
             print(e)
             return None
         
-def setPassword(id, password):
+def set_password(id, password):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:

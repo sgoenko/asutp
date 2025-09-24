@@ -70,7 +70,7 @@
             </div>
 
             <!-- Форма фильтрации -->
-            <div id="filtersCard" class="card mb-4" style="display: {% if filters_hidden %}none{% else %}block{% endif %};">
+            <div id="filtersCard" class="card mb-4" {% if filters_hidden %}style="display: none;"{else}style="display: block;"{% endif %}>
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">Фильтры</h5>
                     <button type="button" class="btn-close" aria-label="Закрыть" onclick="toggleFilters()"></button>

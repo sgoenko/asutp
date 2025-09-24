@@ -31,10 +31,13 @@
 
     <div class="row">
         <div class="col-md-8">
-            <form method="POST" action="{{ url_for('position.add') }}?system={{system}}">
+            <form method="POST" action="{{ url_for('position.add', system=selected_system, department=selected_department) }}">
                 {{ form.csrf_token }}
                 {{ form.hidden_tag() }}
                 
+                <input type="hidden" name="system" value="{{ selected_system }}">
+                <input type="hidden" name="department" value="{{ selected_department }}">
+
                 <div class="form-group">
                     {{ form.system_id.label(class="form-control-label") }}
                     {{ form.system_id(class="form-control") }}
@@ -232,7 +235,7 @@
 
                 <br>
                 <button type="submit" name="submit" value="redirect" class="btn btn-primary">Добавить позицию</button>
-                <a href="{{ url_for('position.show') }}?system={{system}}" class="btn btn-secondary">Отмена</a>
+                <a href="{{ url_for('position.show', system=selected_system, department=selected_department) }}" class="btn btn-secondary">Отмена</a>
             </form>
         </div>
     </div>

@@ -25,7 +25,6 @@ def show():
     
     return render_template('position/list.html', 
                            list=positions, 
-                           flags={'isMain':False},
                            departments = departments,
                            selected_department = selected_department,
                            systems=systems,
@@ -37,7 +36,13 @@ def show():
 @position_bp.route('/add', methods=['GET', 'POST'])
 @login_required
 def add():
-    selected_system = request.args.get('system', type=int)
+    # ИСПРАВЛЕНИЕ: Получаем параметры из GET или POST запроса
+    if request.method == 'POST':
+        selected_system = request.form.get('system', type=int)
+        selected_department = request.form.get('department', type=int)
+    else:
+        selected_system = request.args.get('system', type=int)
+        selected_department = request.args.get('department', type=int)
 
     form = PositionForm()
 
@@ -53,17 +58,24 @@ def add():
         add_position(form)
         flash('Позиция успешно добавлена', 'success')
         return redirect(url_for('position.show', 
-                                system=selected_system))
+                                system=selected_system,
+                                department=selected_department))
     
     return render_template('position/add_position.html', 
                            form=form,
-                           system=selected_system
-                           )
+                           selected_system=selected_system,  # ИСПРАВЛЕНИЕ: Используем правильное имя переменной
+                           selected_department=selected_department)  # ИСПРАВЛЕНИЕ: Используем правильное имя переменной
 
 @position_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
 def edit(id):
-    selected_system = request.args.get('system', type=int)
+    # ИСПРАВЛЕНИЕ: Получаем параметры из GET или POST запроса
+    if request.method == 'POST':
+        selected_system = request.form.get('system', type=int)
+        selected_department = request.form.get('department', type=int)
+    else:
+        selected_system = request.args.get('system', type=int)
+        selected_department = request.args.get('department', type=int)
 
     form = PositionForm()
 
@@ -78,26 +90,28 @@ def edit(id):
         if not record:
             flash('Позиция не найдена', 'danger')
             return redirect(url_for('position.show', 
-                                    system=selected_system))
+                                    system=selected_system,
+                                    department=selected_department))
         form.populate_from_record(record)
     elif form.validate_on_submit():
-        user = current_user.login
         update_position(form, id)
         flash('Позиция успешно обновлена', 'success')
         return redirect(url_for('position.show', 
-                                system=selected_system))
+                                system=selected_system,
+                                department=selected_department))
     
     return render_template('position/edit_position.html', 
                            form=form, 
                            id=id, 
-                           system=selected_system)
+                           selected_system=selected_system,  # ИСПРАВЛЕНИЕ: Используем правильное имя переменной
+                           selected_department=selected_department)  # ИСПРАВЛЕНИЕ: Используем правильное имя переменной
 
 @position_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required
 def delete(id):
     selected_system = request.args.get('system', type=int)
+    selected_department = request.args.get('department', type=int)
 
     if request.method == 'POST':
         delete_position(id)
-    return redirect(url_for('position.show', system=selected_system))
-
+    return redirect(url_for('position.show', system=selected_system, department=selected_department))

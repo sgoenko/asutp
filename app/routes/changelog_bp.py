@@ -30,7 +30,6 @@ def show():
     data = get_all(selected_date, selected_department, selected_system, selected_developer, search_description)
     return render_template('changelog/changelog.html', 
                            log=data, 
-                           flags={'isMain':False},
                            dates = dates,
                            selected_date = selected_date,
                            departments = departments,

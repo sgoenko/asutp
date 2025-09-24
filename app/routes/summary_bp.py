@@ -30,7 +30,6 @@ def show():
     return render_template('system/summary.html', 
                            summary=data, 
                            storage=storage,
-                           flags={'isMain':False},
                            departments=departments,
                            selected_department=selected_department,
                            description=description,

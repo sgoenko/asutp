@@ -1,4 +1,4 @@
-from flask import flash, redirect, render_template, request, url_for
+from flask import flash, jsonify, redirect, render_template, request, url_for
 from flask import Blueprint
 from flask_login import current_user, login_required
 
@@ -33,10 +33,23 @@ def show():
                            search_description=search_description,
                            filters_hidden=filters_hidden)
 
+@position_bp.route('/get_systems')
+def get_systems_ajax():
+    department_id = request.args.get('department_id', type=int)
+    systems = get_systems(department_id)
+    
+    system_list = []
+    for system in systems:
+        system_list.append({
+            'id': system['id'],
+            'title': system['title']
+        })
+    
+    return jsonify(system_list)
+
 @position_bp.route('/add', methods=['GET', 'POST'])
 @login_required
 def add():
-    # ИСПРАВЛЕНИЕ: Получаем параметры из GET или POST запроса
     if request.method == 'POST':
         selected_system = request.form.get('system', type=int)
         selected_department = request.form.get('department', type=int)
@@ -63,13 +76,12 @@ def add():
     
     return render_template('position/add_position.html', 
                            form=form,
-                           selected_system=selected_system,  # ИСПРАВЛЕНИЕ: Используем правильное имя переменной
-                           selected_department=selected_department)  # ИСПРАВЛЕНИЕ: Используем правильное имя переменной
+                           selected_system=selected_system,  
+                           selected_department=selected_department)  
 
 @position_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
 def edit(id):
-    # ИСПРАВЛЕНИЕ: Получаем параметры из GET или POST запроса
     if request.method == 'POST':
         selected_system = request.form.get('system', type=int)
         selected_department = request.form.get('department', type=int)
@@ -103,8 +115,8 @@ def edit(id):
     return render_template('position/edit_position.html', 
                            form=form, 
                            id=id, 
-                           selected_system=selected_system,  # ИСПРАВЛЕНИЕ: Используем правильное имя переменной
-                           selected_department=selected_department)  # ИСПРАВЛЕНИЕ: Используем правильное имя переменной
+                           selected_system=selected_system,  
+                           selected_department=selected_department)  
 
 @position_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required

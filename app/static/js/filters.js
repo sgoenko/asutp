@@ -27,3 +27,21 @@ function updateSystems() {
             .catch(error => console.error('Ошибка при загрузке систем:', error));
 	}
 
+// Функция переключения видимости фильтров
+function toggleFilters() {
+    const filtersCard = document.getElementById('filtersCard');
+    const hiddenInput = document.getElementById('filtersHiddenInput');
+    const isHidden = filtersCard.style.display === 'none';
+    
+    filtersCard.style.display = isHidden ? 'block' : 'none';
+    hiddenInput.value = isHidden ? '0' : '1';
+    
+    // Сохраняем состояние в localStorage
+    localStorage.setItem('filtersHidden', !isHidden);
+}
+
+function confirmDelete(form, recordInfo) {
+    if (confirm(`Удалить ${recordInfo}?`)) {
+        form.submit();
+    }
+}

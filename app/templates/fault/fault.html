@@ -139,7 +139,7 @@
                                     <form action="{{ url_for('fault.delete', id=entity.id) }}" method="POST" style="display: inline;">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                                         <button type="button" class="btn btn-sm btn-danger" title="Удалить запись"
-                                                onclick="confirmDelete(this.form, 'Запись от {{ entity.time_of_complaint }}')">
+                                                onclick="confirmDelete(this.form, 'запись от {{ entity.time_of_complaint }}')">
                                             <i class="bi bi-trash fs-6" opacity-50></i>
                                         </button>
                                     </form>
@@ -156,26 +156,10 @@
 </div>
 </body>
 
+<script src="{{ url_for('static', filename='js/filters.js') }}"></script>
+
 <script type="text/javascript"> 
-    function confirmDelete(form, recordInfo) {
-		if (confirm(`Вы уверены, что хотите удалить ${recordInfo}?`)) {
-			form.submit();
-		}
-	}
-
-    // Функция переключения видимости фильтров
-	function toggleFilters() {
-		const filtersCard = document.getElementById('filtersCard');
-		const hiddenInput = document.getElementById('filtersHiddenInput');
-		const isHidden = filtersCard.style.display === 'none';
-		
-		filtersCard.style.display = isHidden ? 'block' : 'none';
-		hiddenInput.value = isHidden ? '0' : '1';
-		
-		// Сохраняем состояние в localStorage
-		localStorage.setItem('filtersHidden', !isHidden);
-	}
-
+    
 	// Восстановление состояния при загрузке страницы
 	document.addEventListener('DOMContentLoaded', function() {
 		const savedState = localStorage.getItem('filtersHidden');

@@ -7,25 +7,25 @@
     <div class="collapse navbar-collapse" id="navbarNavDropdown">
       <ul class="navbar-nav me-auto">
         <li class="nav-item">
-          <a class="nav-link" href="/"><i class="bi bi-card-list fs-6" opacity-50></i> Перечень АСУТП</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="/fault/show"><i class="bi bi-phone-vibrate fs-6" opacity-50></i> Журнал обращений</a>
+          <a class="nav-link" href="/"><i class="bi bi-layout-wtf fs-6" opacity-50></i> Перечень АСУТП</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="/alarm/show"><i class="bi bi-alarm fs-6" opacity-50></i> Журнал сигнализации</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="/changelog/show"><i class="bi bi-bug fs-6" opacity-50></i> Журнал изменений</a>
+          <a class="nav-link" href="/changelog/show"><i class="bi bi-card-checklist fs-6" opacity-50></i> Журнал изменений</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="/position/show"><i class="bi bi-card-text fs-6" opacity-50></i> Перечень технологических позиций</a>
+          <a class="nav-link" href="/fault/show"><i class="bi bi-telephone fs-6" opacity-50></i> Журнал обращений</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/position/show"><i class="bi bi-list fs-6" opacity-50></i> Перечень технологических позиций</a>
         </li>
         
         {% if current_user.is_authenticated %}
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="bi bi-wrench-adjustable-circle me-1"></i>
+              <i class="bi bi-wrench me-1"></i>
               <span class="me-2">Инструменты</span>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">

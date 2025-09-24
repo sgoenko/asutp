@@ -154,6 +154,8 @@
 </div>
 </body>
 
+<script src="{{ url_for('static', filename='js/filters.js') }}"></script>
+
 <script type="text/javascript"> 
     function confirmDelete(form, recordInfo) {
 		if (confirm(`Вы уверены, что хотите удалить ${recordInfo}?`)) {
@@ -184,6 +186,9 @@
 		
 		// Обработчик для кнопки переключения
 		document.getElementById('toggleFiltersBtn').addEventListener('click', toggleFilters);
+        
+        // Обработчик для изменения выбора цеха
+		document.getElementById('department').addEventListener('change', updateSystems);
 	});
     
     // Инициализация всплывающих подсказок Bootstrap

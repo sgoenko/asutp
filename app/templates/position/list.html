@@ -151,6 +151,8 @@
 </div>
 </body>
 
+<script src="{{ url_for('static', filename='js/filters.js') }}"></script>
+
 <script type="text/javascript"> 
     function confirmDelete(form, recordInfo) {
 		if (confirm(`Вы уверены, что хотите удалить ${recordInfo}?`)) {
@@ -185,33 +187,5 @@
         // Обработчик для изменения выбора цеха
 		document.getElementById('department').addEventListener('change', updateSystems);
 	});
-
-    function updateSystems() {
-		const departmentId = document.getElementById('department').value;
-		const systemSelect = document.getElementById('system');
-		
-		// Сохраняем текущее выбранное значение системы
-		const currentSystem = systemSelect.value;
-		
-		// Очищаем список систем, кроме первого варианта "Все"
-		systemSelect.innerHTML = '<option value="">Все</option>';
-		
-        const url = departmentId ? `/position/get_systems?department_id=${departmentId}` : `/position/get_systems`; 
-
-        fetch(url)
-            .then(response => response.json())
-            .then(data => {
-                data.forEach(system => {
-                    const option = document.createElement('option');
-                    option.value = system.id;
-                    option.textContent = system.title;
-                    systemSelect.appendChild(option);
-                });
-                
-                systemSelect.value = "";
-            })
-            .catch(error => console.error('Ошибка при загрузке систем:', error));
-	}
-
-        
+            
 </script>

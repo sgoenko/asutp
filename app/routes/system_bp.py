@@ -5,11 +5,11 @@ import json
 
 from flask_login import login_required
 
-from app.forms.system_form import SystemForm
-from app.models.common import get_manuals, get_rooms, get_subdeps
-from app.models.system import get_storage_id
-from app.models.system import System, delete_system_by_id, get_system_by_id, insert_system, update_system
-from app.utils.encoder import CustomEncoder
+from ..forms.system_form import SystemForm
+from ..models.common import get_manuals, get_rooms, get_subdeps
+from ..models.system import get_storage_id
+from ..models.system import System, delete_system_by_id, get_system_by_id, insert_system, update_system
+from ..utils.encoder import CustomEncoder
 
 system_bp = Blueprint('system', __name__)
 

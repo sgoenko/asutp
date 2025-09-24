@@ -15,7 +15,7 @@ def NotEqualTo(fieldname, message=None):
 
 class PositionForm(FlaskForm):
     system_id = SelectField('Система', coerce=int, validators=[DataRequired()])
-    name = StringField('Позиция', validators=[DataRequired()])
+    name = StringField('Позиция', validators=[Optional()])
     description = StringField('Наименование', validators=[DataRequired()])
     unit_id = SelectField('Единицы измерения', coerce=int, validators=[Optional()])
     min = FloatField('Шкала, минимум', validators=[Optional()])

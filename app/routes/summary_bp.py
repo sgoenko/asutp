@@ -2,9 +2,9 @@ from flask import render_template, request
 from flask import Blueprint
 import json
 
-from app.models.common import get_departments
-from app.models.system import get_storage_id
-import app.models.summary as summary
+from ..models.common import get_departments
+from ..models.system import get_storage_id
+from ..models.summary import get_summary
 from ..utils.encoder import CustomEncoder
 
 summary_bp = Blueprint('summary', __name__)
@@ -26,7 +26,7 @@ def show():
     departments = get_departments()
     storage = get_storage_id()
     
-    data = summary.get_summary(selected_department, description, phone_number, building, inv_number, comm_address)
+    data = get_summary(selected_department, description, phone_number, building, inv_number, comm_address)
     return render_template('system/summary.html', 
                            summary=data, 
                            storage=storage,
@@ -42,6 +42,6 @@ def show():
 
 @summary_bp.route("/get")
 def get():
-    return json.dumps(summary.get_summary(), cls=CustomEncoder, ensure_ascii=False)
+    return json.dumps(get_summary(), cls=CustomEncoder, ensure_ascii=False)
 
 

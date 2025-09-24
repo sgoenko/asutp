@@ -8,7 +8,7 @@ from flask import Blueprint
 from werkzeug.utils import secure_filename
 from flask_login import login_required
 
-from app.models.alarm import get_alarms, update_alarm
+from ..models.alarm import get_alarms, update_alarm
 
 alarm_bp = Blueprint('alarm', __name__)
 

@@ -2,8 +2,7 @@ from flask import flash, redirect, render_template, request, url_for
 from flask import Blueprint
 from flask_login import current_user, login_required
 
-from app.forms.position_form import PositionForm
-
+from ..forms.position_form import PositionForm
 from ..models.position import add_position, delete_position, get_position_by_id, get_positions_list, update_position
 from ..models.common import get_departments, get_systems, get_units
 

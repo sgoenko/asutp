@@ -4,10 +4,11 @@ from flask_login import login_user, login_required, logout_user
 import requests
 from django.http import HttpResponseRedirect
 from django.conf import settings
-from app.forms.user_forms import LoginForm, RegistrationForm
 
+from ..forms.user_forms import LoginForm, RegistrationForm
 from ..models.user import get_by_login, set_password
 from ..utils.extensions import bcrypt
+
 user_bp = Blueprint('user', __name__)
 
 @user_bp.route('/profile', methods=['POST', 'GET'])

@@ -3,9 +3,8 @@ from flask import render_template, request, flash, redirect, url_for, jsonify
 from flask import Blueprint
 from flask_login import current_user, login_required
 
-from app.forms.fault_form import FaultForm
+from ..forms.fault_form import FaultForm
 from ..models.system import get_system_devices
-
 from ..models.fault import add_defect, add_fault, delete_fault, get_all, get_defects, get_fault_by_id, update_fault
 from ..models.common import get_departments, get_developers, get_systems, get_developer_by_id
 

@@ -1,11 +1,10 @@
 from flask import flash, redirect, render_template, request, url_for
 from flask import Blueprint
-
 from flask_login import login_required
 
-from app.forms.device_form import DeviceActivationForm, DeviceForm
-from app.models.common import get_communications, get_parts, get_purposes, get_software_list, get_systems
-from app.models.device import (
+from ..forms.device_form import DeviceActivationForm, DeviceForm
+from ..models.common import get_communications, get_parts, get_purposes, get_software_list, get_systems
+from ..models.device import (
     create_device,
     delete_device_communications,
     delete_device,
@@ -18,7 +17,7 @@ from app.models.device import (
     get_device_communications,
     get_device_software
 )
-from app.models.system import add_device_to_system, get_storage_id, remove_device_from_system, update_device_of_system
+from ..models.system import add_device_to_system, get_storage_id, remove_device_from_system, update_device_of_system
 
 device_bp = Blueprint('device', __name__)
 

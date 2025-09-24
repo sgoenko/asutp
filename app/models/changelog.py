@@ -16,7 +16,7 @@ class ChangeLog:
     def to_dict(self):
         return self.__dict__
     
-def get_all(selected_date, selected_department, selected_system, selected_developer, search_query):
+def get_all(selected_date, selected_department, selected_system, selected_developer, search_description):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -55,9 +55,9 @@ def get_all(selected_date, selected_department, selected_system, selected_develo
             if selected_developer:
                 query += " AND changelog.developer_id = %s"
                 params.append(selected_developer)
-            if search_query:
+            if search_description:
                 query += " AND changelog.description LIKE %s"
-                params.append(f"%{search_query}%")
+                params.append(f"%{search_description}%")
 
             query += " ORDER BY changelog.date DESC, changelog.time DESC "
             

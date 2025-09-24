@@ -18,7 +18,7 @@ class Fault:
     def to_dict(self):
         return self.__dict__
     
-def get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_query):
+def get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_defect):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -64,9 +64,9 @@ def get_all(start_time, end_time, selected_department, selected_system, selected
             if selected_developer:
                 query += " AND fault.developer_id = %s"
                 params.append(selected_developer)
-            if search_query:
+            if search_defect:
                 query += " AND defect.description LIKE %s"
-                params.append(f"%{search_query}%")
+                params.append(f"%{search_defect}%")
 
             query += " ORDER BY fault.time_of_complaint DESC "
             

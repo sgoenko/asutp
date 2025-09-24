@@ -29,7 +29,7 @@ class EditPosition:
     def to_dict(self):
         return self.__dict__
         
-def get_positions_for_list(selected_department, selected_system, search_position, search_description):
+def get_positions_list(selected_department, selected_system, search_position, search_description):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:

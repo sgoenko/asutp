@@ -19,7 +19,7 @@ def show():
     selected_department = request.args.get('department', type=int)
     selected_system = request.args.get('system', type=int)
     selected_developer = request.args.get('developer', type=int)
-    search_query = request.args.get('search', '').strip()
+    search_description = request.args.get('search_description', '').strip()
 
     # Получаем данные для фильтров
     dates = get_dates()
@@ -27,7 +27,7 @@ def show():
     systems = get_systems(selected_department)
     developers = get_developers()
 
-    data = get_all(selected_date, selected_department, selected_system, selected_developer, search_query)
+    data = get_all(selected_date, selected_department, selected_system, selected_developer, search_description)
     return render_template('changelog/changelog.html', 
                            log=data, 
                            flags={'isMain':False},
@@ -39,7 +39,7 @@ def show():
                            selected_system=selected_system,
                            developers = developers,
                            selected_developer=selected_developer,
-                           search_query=search_query,
+                           search_description=search_description,
                            filters_hidden=filters_hidden)
 
 @changelog_bp.route('/add', methods=['GET', 'POST'])

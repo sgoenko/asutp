@@ -7,9 +7,9 @@ from app.forms.device_form import DeviceActivationForm, DeviceForm
 from app.models.common import get_communications, get_parts, get_purposes, get_software_list, get_systems
 from app.models.device import (
     create_device,
-    delete_communications,
+    delete_device_communications,
     delete_device,
-    delete_software,
+    delete_device_software,
     get_device_by_id,
     move_device_to_system, 
     update_device, 
@@ -156,7 +156,7 @@ def update_software(form, id):
     
     # Удаляем отмеченное ПО из базы
     if deleted_software:
-        delete_software(id, deleted_software)
+        delete_device_software(id, deleted_software)
     
     # Сохранение оставшегося ПО
     if software_data or deleted_software:
@@ -183,7 +183,7 @@ def update_communications(form, id):
     
     # Удаляем отмеченные интерфейсы из базы
     if deleted_comms:
-        delete_communications(id, deleted_comms)
+        delete_device_communications(id, deleted_comms)
     
     # Сохранение оставшихся интерфейсов
     if comms_data or deleted_comms:

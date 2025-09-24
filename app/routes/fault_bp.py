@@ -22,14 +22,14 @@ def show():
     selected_department = request.args.get('department', type=int)
     selected_system = request.args.get('system', type=int)
     selected_developer = request.args.get('developer', type=int)
-    search_query = request.args.get('search', '').strip()
+    search_defect = request.args.get('search_defect', '').strip()
 
     # Получаем данные для фильтров
     departments = get_departments()
     systems = get_systems(selected_department)
     developers = get_developers()
 
-    data = get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_query)
+    data = get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_defect)
     return render_template('fault/fault.html', 
                            log=data, 
                            start_time = start_time,
@@ -40,7 +40,7 @@ def show():
                            selected_system=selected_system,
                            developers = developers,
                            selected_developer=selected_developer,
-                           search_query=search_query,
+                           search_defect=search_defect,
                            filters_hidden=filters_hidden)
 
 @fault_bp.route('/edit', methods=['GET', 'POST'])

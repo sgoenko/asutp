@@ -89,4 +89,22 @@ def get_alarms(start_time, end_time, position, description, alarm_type):
         except Exception as e:
             print(f"Ошибка получения данных: {e}")
             return []
+
+def update_alarm(rows):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("TRUNCATE TABLE alarm")
+
+            sql_query = """INSERT INTO 
+                    alarm (Date, Time, Militime, TransType, TagName, TagValue, TagType, ThreshVal, ThreshNum, ThreshLabl, Severity,
+                            DstFlag, UserId, AlarmType, Dscription, UserStn, LoggingStn) 
+                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)"""
+            cursor.executemany(sql_query, rows)
+            connection.commit()
+
+            return True
+        except Exception as e:
+            print(e)
+            return False
             

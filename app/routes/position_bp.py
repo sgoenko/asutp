@@ -4,7 +4,7 @@ from flask_login import current_user, login_required
 
 from app.forms.position_form import PositionForm
 
-from ..models.position import add_position, delete_position, get_position_by_id, get_positions_for_list, update_position
+from ..models.position import add_position, delete_position, get_position_by_id, get_positions_list, update_position
 from ..models.common import get_departments, get_systems, get_units
 
 position_bp = Blueprint('position', __name__)
@@ -22,7 +22,7 @@ def show():
 
     departments = get_departments()
     systems = get_systems(selected_department)
-    positions = get_positions_for_list(selected_department, selected_system, search_position, search_description)
+    positions = get_positions_list(selected_department, selected_system, search_position, search_description)
     
     return render_template('position/list.html', 
                            list=positions, 

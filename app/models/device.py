@@ -274,7 +274,7 @@ def update_device_software(device_id, software_data):
             connection.rollback()
             return False            
         
-def delete_communications(device_id, communication_ids):
+def delete_device_communications(device_id, communication_ids):
     if not communication_ids:
         return True
     
@@ -293,7 +293,7 @@ def delete_communications(device_id, communication_ids):
             connection.rollback()
             return False
 
-def delete_software(device_id, software_ids):
+def delete_device_software(device_id, software_ids):
     if not software_ids:
         return True
     

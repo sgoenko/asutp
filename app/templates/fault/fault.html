@@ -170,6 +170,9 @@
 		
 		// Обработчик для кнопки переключения
 		document.getElementById('toggleFiltersBtn').addEventListener('click', toggleFilters);
+
+        // Обработчик для изменения выбора цеха
+		document.getElementById('department').addEventListener('change', updateSystems);
 	});
     
     // Инициализация всплывающих подсказок Bootstrap

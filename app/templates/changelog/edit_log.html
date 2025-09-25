@@ -17,23 +17,11 @@
                 {{ form.hidden_tag() }}
                 
                 <div class="form-group">
-                    {{ form.date.label(class="form-control-label") }}
-                    {{ form.date(class="form-control") }}
-                    {% if form.date.errors %}
+                    {{ form.date_time.label(class="form-control-label") }}
+                    {{ form.date_time(class="form-control") }}
+                    {% if form.date_time.errors %}
                         <div class="invalid-feedback d-block">
-                            {% for error in form.date.errors %}
-                                {{ error }}
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                </div>
-
-                <div class="form-group">
-                    {{ form.time.label(class="form-control-label") }}
-                    {{ form.time(class="form-control") }}
-                    {% if form.time.errors %}
-                        <div class="invalid-feedback d-block">
-                            {% for error in form.time.errors %}
+                            {% for error in form.date_time.errors %}
                                 {{ error }}
                             {% endfor %}
                         </div>

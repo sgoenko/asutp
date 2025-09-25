@@ -22,7 +22,7 @@ function updateSystems() {
                     systemSelect.appendChild(option);
                 });
                 
-                systemSelect.value = "";
+                systemSelect.value = ""; // Все
             })
             .catch(error => console.error('Ошибка при загрузке систем:', error));
 	}

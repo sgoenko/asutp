@@ -3,8 +3,7 @@ import app.utils.db_connect as db_connect
 class ChangeLog:
     def __init__(self, response):
         self.id = response['id']
-        self.date = response['date']
-        self.time = response['time']
+        self.date_time = response['date_time']
         self.reason = response['reason']
         self.department = response['department']
         self.system = response['system']
@@ -16,15 +15,14 @@ class ChangeLog:
     def to_dict(self):
         return self.__dict__
     
-def get_all(selected_date, selected_department, selected_system, selected_developer, search_description):
+def get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_description):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
             query = (f"""
                         SELECT
                             changelog.id,
-                            changelog.date,
-                            changelog.time,
+                            changelog.date_time,
                             SUBSTRING(changelog.reason, 1, 40) as reason,
                             system.title as system,
                             project_type.type as project_type,
@@ -43,9 +41,12 @@ def get_all(selected_date, selected_department, selected_system, selected_develo
                     """)
             params = []
             # Добавляем условия фильтрации
-            if selected_date:
-                query += " AND changelog.date = %s"
-                params.append(selected_date)
+            if start_time:
+                query += " AND changelog.date_time > %s"
+                params.append(start_time)
+            if end_time:
+                query += " AND changelog.date_time < %s"
+                params.append(end_time)
             if selected_department:
                 query += " AND department.id = %s"
                 params.append(selected_department)
@@ -59,7 +60,7 @@ def get_all(selected_date, selected_department, selected_system, selected_develo
                 query += " AND changelog.description LIKE %s"
                 params.append(f"%{search_description}%")
 
-            query += " ORDER BY changelog.date DESC, changelog.time DESC "
+            query += " ORDER BY changelog.date_time DESC "
             
             cursor.execute(query, params)
             response = cursor.fetchall()
@@ -73,23 +74,13 @@ def get_all(selected_date, selected_department, selected_system, selected_develo
             return "[]"
         finally:
             cursor.close()
-
-def get_dates():
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("SELECT UNIQUE date FROM changelog ORDER BY date DESC")
-            return cursor.fetchall()            
-        except Exception as e:
-            print(e)
-            return "[]"
         
 def get_record_by_id(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
             cursor.execute("""
-                SELECT date, time, reason, system_id, project_type_id, developer_id, description 
+                SELECT date_time, reason, system_id, project_type_id, developer_id, description 
                 FROM changelog WHERE id = %s
             """, (id,))
             return cursor.fetchone()
@@ -116,8 +107,7 @@ def update_record(form, id):
         try:
             cursor.execute("""
                 UPDATE changelog SET
-                    date = %s,
-                    time = %s,
+                    date_time = %s,
                     reason = %s,
                     system_id = %s,
                     project_type_id = %s,
@@ -125,8 +115,7 @@ def update_record(form, id):
                     description = %s
                 WHERE id = %s
             """, (
-                form.date.data,
-                form.time.data,
+                form.date_time.data,
                 form.reason.data,
                 form.system_id.data,
                 form.project_type_id.data,
@@ -151,9 +140,9 @@ def add_to_log(form):
                 form.developer_id.data
             )
             cursor.execute("""
-                INSERT INTO changelog (date, time, reason, system_id, project_type_id, developer_id, description)
-                VALUES (%s, %s, %s, %s, %s, %s, %s)
-            """, (form.date.data, form.time.data, form.reason.data, form.system_id.data, 
+                INSERT INTO changelog (date_time, reason, system_id, project_type_id, developer_id, description)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """, (form.date_time.data, form.reason.data, form.system_id.data, 
                     form.project_type_id.data, form.developer_id.data, form.description.data))
             connection.commit()
         except Exception as e:

@@ -4,7 +4,7 @@ from flask import Blueprint
 from flask_login import current_user, login_required
 
 from ..forms.changelog_form import ChangelogForm
-from ..models.changelog import add_to_log, delete_record_by_id, get_all, get_dates, get_record_by_id, update_record
+from ..models.changelog import add_to_log, delete_record_by_id, get_all, get_record_by_id, update_record
 from ..models.common import get_departments, get_developers, get_developer_by_id, get_project_types, get_systems
 
 changelog_bp = Blueprint('changelog', __name__)
@@ -15,23 +15,23 @@ def show():
     filters_hidden = request.args.get('filters_hidden', '0') == '1'
 
     # Получаем параметры фильтрации
-    selected_date = request.args.get('date', '')
+    start_time = request.args.get("start_time")
+    end_time = request.args.get("end_time")
     selected_department = request.args.get('department', type=int)
     selected_system = request.args.get('system', type=int)
     selected_developer = request.args.get('developer', type=int)
     search_description = request.args.get('search_description', '').strip()
 
     # Получаем данные для фильтров
-    dates = get_dates()
     departments = get_departments()
     systems = get_systems(selected_department)
     developers = get_developers()
 
-    data = get_all(selected_date, selected_department, selected_system, selected_developer, search_description)
+    data = get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_description)
     return render_template('changelog/changelog.html', 
                            log=data, 
-                           dates = dates,
-                           selected_date = selected_date,
+                           start_time = start_time,
+                           end_time = end_time,
                            departments = departments,
                            selected_department = selected_department,
                            systems=systems,
@@ -47,8 +47,8 @@ def add():
     form = ChangelogForm()
     
     if request.method == "GET":
-        form.date.data = datetime.date.today()
-        form.time.data = datetime.datetime.now().time()
+        now = datetime.datetime.now()
+        form.date_time.data = now
 
     systems = get_systems()
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]

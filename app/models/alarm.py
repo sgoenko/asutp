@@ -47,30 +47,18 @@ def get_alarms(start_time, end_time, position, description, alarm_type):
             
             if start_time:
                 try:
-                    # Парсим datetime из формата фронтенда
                     start_dt = datetime.fromisoformat(start_time.replace('Z', '+00:00'))
-                    
-                    sql += """
-                        AND (STR_TO_DATE(CONCAT(a.Date, ' ', a.Time), '%%Y-%%m-%%d %%H:%%i:%%s') 
-                        > %s)
-                    """
+                    sql += " AND (STR_TO_DATE(CONCAT(a.Date, ' ', a.Time), '%%Y-%%m-%%d %%H:%%i:%%s') > %s) "
                     params.append(start_dt)
-                    
                 except ValueError as e:
                     print(f"Ошибка парсинга даты: {e}")
                     pass
 
             if end_time:
                 try:
-                    # Парсим datetime из формата фронтенда
                     end_dt = datetime.fromisoformat(end_time.replace('Z', '+00:00'))
-                    
-                    sql += """
-                        AND (STR_TO_DATE(CONCAT(a.Date, ' ', a.Time), '%%Y-%%m-%%d %%H:%%i:%%s') 
-                        < %s)
-                    """
+                    sql += " AND (STR_TO_DATE(CONCAT(a.Date, ' ', a.Time), '%%Y-%%m-%%d %%H:%%i:%%s') < %s) "
                     params.append(end_dt)
-                    
                 except ValueError as e:
                     print(f"Ошибка парсинга даты: {e}")
                     pass

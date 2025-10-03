@@ -3,7 +3,7 @@ from flask import Blueprint
 from flask_login import current_user, login_required
 
 from ..forms.position_form import PositionForm
-from ..models.position import add_position, delete_position, get_position_by_id, get_positions_list, update_position
+import app.models.position as position
 from ..models.common import get_departments, get_systems, get_units
 
 position_bp = Blueprint('position', __name__)
@@ -21,7 +21,7 @@ def show():
 
     departments = get_departments()
     systems = get_systems(selected_department)
-    positions = get_positions_list(selected_department, selected_system, search_position, search_description)
+    positions = position.get_list(selected_department, selected_system, search_position, search_description)
     
     return render_template('position/list.html', 
                            list=positions, 
@@ -68,7 +68,7 @@ def add():
     if request.method == 'GET':
         form.select_system(selected_system)
     elif form.validate_on_submit():
-        add_position(form)
+        position.add(form)
         flash('Позиция успешно добавлена', 'success')
         return redirect(url_for('position.show', 
                                 system=selected_system,
@@ -98,7 +98,7 @@ def edit(id):
     form.unit_id.choices = [(row['id'], f"{row['abbreviation']}, {row['name']}") for row in units]
    
     if request.method == 'GET':
-        record = get_position_by_id(id)
+        record = position.get_by_id(id)
         if not record:
             flash('Позиция не найдена', 'danger')
             return redirect(url_for('position.show', 
@@ -106,7 +106,7 @@ def edit(id):
                                     department=selected_department))
         form.populate_from_record(record)
     elif form.validate_on_submit():
-        update_position(form, id)
+        position.update(form, id)
         flash('Позиция успешно обновлена', 'success')
         return redirect(url_for('position.show', 
                                 system=selected_system,
@@ -125,5 +125,5 @@ def delete(id):
     selected_department = request.args.get('department', type=int)
 
     if request.method == 'POST':
-        delete_position(id)
+        position.delete(id)
     return redirect(url_for('position.show', system=selected_system, department=selected_department))

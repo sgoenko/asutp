@@ -75,7 +75,7 @@ def get_all(start_time, end_time, selected_department, selected_system, selected
         finally:
             cursor.close()
         
-def get_record_by_id(id):
+def get_by_id(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -90,7 +90,7 @@ def get_record_by_id(id):
         finally:
             cursor.close()
 
-def delete_record_by_id(id):
+def delete(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -101,7 +101,7 @@ def delete_record_by_id(id):
         finally:
             cursor.close()
         
-def update_record(form, id):
+def update(form, id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -130,11 +130,11 @@ def update_record(form, id):
         finally:
             cursor.close()
 
-def add_to_log(form):
+def add(form):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
-            validate_log_data(
+            validate(
                 form.system_id.data,
                 form.project_type_id.data,
                 form.developer_id.data
@@ -151,7 +151,7 @@ def add_to_log(form):
         finally:
             cursor.close()
 
-def validate_log_data(system_id, project_type_id, developer_id):
+def validate(system_id, project_type_id, developer_id):
     connection = db_connect.get_connection()
     cur = connection.cursor()
   

@@ -197,3 +197,48 @@ def get_project_types():
             return "[]"
         finally:
             cursor.close()
+
+def get_storage_id():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute(f"""
+                SELECT id FROM system WHERE title LIKE 'Резерв 021'
+            """)
+            return cursor.fetchone()['id']
+        except Exception as e:
+            print(e)
+            return None
+
+def add_defect(description):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                INSERT INTO defect (description)
+                VALUES (%s)
+                RETURNING id
+            """, (description,))
+            new_id = cursor.fetchone()['id']
+            connection.commit()
+            return new_id
+        except Exception as e:
+            print(e)
+            connection.rollback()
+            raise
+        finally:
+            cursor.close()
+
+def get_defects():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                SELECT id, description FROM defect ORDER BY description
+            """)
+            return cursor.fetchall()
+        except Exception as e:
+            print(e)
+            return "[]"
+        finally:
+            cursor.close()

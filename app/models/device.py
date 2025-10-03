@@ -81,7 +81,7 @@ class Device:
             except Exception as e:
                 print (e)
 
-def get_device_by_id(id):
+def get_by_id(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -98,7 +98,7 @@ def get_device_by_id(id):
             print(e)
             return None
 
-def update_device(form, id):
+def update(form, id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -127,7 +127,7 @@ def update_device(form, id):
         finally:
             cursor.close()
 
-def create_device(form):
+def create(form):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -153,7 +153,7 @@ def create_device(form):
         finally:
             cursor.close()
 
-def delete_device(device_id):
+def delete(device_id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -176,7 +176,7 @@ def delete_device(device_id):
             connection.rollback()
             return False
 
-def move_device_to_system(device_id, system_id):
+def move_to_system(device_id, system_id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -192,7 +192,7 @@ def move_device_to_system(device_id, system_id):
             connection.rollback()
             return False
 
-def get_device_communications(device_id):
+def get_communications(device_id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -206,7 +206,7 @@ def get_device_communications(device_id):
             print(e)
             return []
 
-def get_device_software(device_id):
+def get_software(device_id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -220,7 +220,7 @@ def get_device_software(device_id):
             print(e)
             return []
         
-def update_device_communications(device_id, communications_data):
+def update_communications(device_id, communications_data):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -248,7 +248,7 @@ def update_device_communications(device_id, communications_data):
             connection.rollback()
             return False
 
-def update_device_software(device_id, software_data):
+def update_software(device_id, software_data):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -274,7 +274,7 @@ def update_device_software(device_id, software_data):
             connection.rollback()
             return False            
         
-def delete_device_communications(device_id, communication_ids):
+def delete_communications(device_id, communication_ids):
     if not communication_ids:
         return True
     
@@ -293,7 +293,7 @@ def delete_device_communications(device_id, communication_ids):
             connection.rollback()
             return False
 
-def delete_device_software(device_id, software_ids):
+def delete_software(device_id, software_ids):
     if not software_ids:
         return True
     

@@ -12,7 +12,7 @@ class SystemForSummary:
     def to_dict(self):
         return self.__dict__
     
-def get_summary(selected_department, description, phone_number, building, inv_number, comm_address):
+def get(selected_department, description, phone_number, building, inv_number, comm_address):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:

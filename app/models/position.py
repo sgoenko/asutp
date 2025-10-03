@@ -29,7 +29,7 @@ class EditPosition:
     def to_dict(self):
         return self.__dict__
         
-def get_positions_list(selected_department, selected_system, search_position, search_description):
+def get_list(selected_department, selected_system, search_position, search_description):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -117,7 +117,7 @@ def get_positions_list(selected_department, selected_system, search_position, se
             print(e)
             return "[]"        
         
-def get_position_by_id(id):
+def get_by_id(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -134,7 +134,7 @@ def get_position_by_id(id):
             position = cursor.fetchone()
             connection.close()
 
-            limits = get_limits_for_position(id)
+            limits = get_limits(id)
             set_limits(position, limits)
             return position
         except Exception as e:
@@ -175,7 +175,7 @@ def set_limits(response, limits):
         elif limit['limit_id'] == 8:
             response['max'] = limit['value']               
 
-def get_limits_for_position(id):
+def get_limits(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -197,7 +197,7 @@ def get_limits_for_position(id):
             print(e)
             return []                
 
-def update_position(form, id):
+def update(form, id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -250,7 +250,7 @@ def add_limit(limit_type, id, cursor, limit_id):
                     id, limit_id, limit_type.data
                 ))
 
-def add_position(form):
+def add(form):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -278,7 +278,7 @@ def add_position(form):
         finally:
             cursor.close()
 
-def delete_position(id):
+def delete(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:

@@ -154,7 +154,7 @@ class System:
             except Exception as e:
                 print (e)
 
-def get_system_by_id(id):
+def get_by_id(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -196,7 +196,7 @@ def create_device(form):
         finally:
             cursor.close()
 
-def insert_system(form):
+def insert(form):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -228,7 +228,7 @@ def insert_system(form):
         finally:
             cursor.close()
 
-def update_system(form, id):
+def update(form, id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -267,9 +267,9 @@ def update_system(form, id):
         finally:
             cursor.close()
 
-def add_device_to_system(system_id, device_id, purpose_id, title, last_update, last_backup):
+def add_device(system_id, device_id, purpose_id, title, last_update, last_backup):
     # Проверяем, не добавлено ли уже это устройство
-    if is_device_in_system(system_id, device_id):
+    if contains_device(system_id, device_id):
         return False
     
     connection = db_connect.get_connection()
@@ -288,7 +288,7 @@ def add_device_to_system(system_id, device_id, purpose_id, title, last_update, l
             connection.rollback()
             return False
         
-def update_device_of_system(system_id, device_id, purpose_id, title, last_update, last_backup):
+def update_device(system_id, device_id, purpose_id, title, last_update, last_backup):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -308,7 +308,7 @@ def update_device_of_system(system_id, device_id, purpose_id, title, last_update
             connection.rollback()
             return False
                 
-def is_device_in_system(system_id, device_id):
+def contains_device(system_id, device_id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -324,7 +324,7 @@ def is_device_in_system(system_id, device_id):
             print(e)
             return False        
         
-def remove_device_from_system(system_id, device_id):
+def remove_device(system_id, device_id):
     """Удаляет устройство из системы"""
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -341,7 +341,7 @@ def remove_device_from_system(system_id, device_id):
             connection.rollback()
             return False        
         
-def delete_system_by_id(id):
+def delete(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -352,20 +352,7 @@ def delete_system_by_id(id):
         finally:
             cursor.close()        
 
-def get_storage_id():
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute(f"""
-                SELECT id FROM system WHERE title LIKE 'Резерв 021'
-            """)
-            return cursor.fetchone()['id']
-        except Exception as e:
-            print(e)
-            return None
-
-
-def get_system_devices(id):
+def get_devices(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:

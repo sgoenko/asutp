@@ -8,7 +8,7 @@ from flask import Blueprint
 from werkzeug.utils import secure_filename
 from flask_login import login_required
 
-from ..models.alarm import get_alarms, update_alarm
+import app.models.alarm as alarm
 
 alarm_bp = Blueprint('alarm', __name__)
 
@@ -24,7 +24,7 @@ def show():
         alarm_types = [{'code':'A', 'description':'Аналоговый'},
                        {'code':'D', 'description':'Дискретный'}]
         
-        alarms = get_alarms(start_time, end_time, position, description, alarm_type)
+        alarms = alarm.get_all(start_time, end_time, position, description, alarm_type)
         
         return render_template("alarm/alarm.html", 
                                alarms=alarms, 
@@ -97,7 +97,7 @@ def dbf_upload():
             end_time = None
         
         # Обновляем базу данных всеми данными
-        update_alarm(all_rows)
+        alarm.update_all(all_rows)
         
         return redirect(url_for('alarm.show', start_time=start_time, end_time=end_time))
             

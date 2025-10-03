@@ -4,7 +4,7 @@ from flask import Blueprint
 from flask_login import current_user, login_required
 
 from ..forms.changelog_form import ChangelogForm
-from ..models.changelog import add_to_log, delete_record_by_id, get_all, get_record_by_id, update_record
+import app.models.changelog as changelog
 from ..models.common import get_departments, get_developers, get_developer_by_id, get_project_types, get_systems
 
 changelog_bp = Blueprint('changelog', __name__)
@@ -27,7 +27,7 @@ def show():
     systems = get_systems(selected_department)
     developers = get_developers()
 
-    data = get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_description)
+    data = changelog.get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_description)
     return render_template('changelog/changelog.html', 
                            log=data, 
                            start_time = start_time,
@@ -61,7 +61,7 @@ def add():
     
     if form.validate_on_submit():
         try:
-            add_to_log(form)
+            changelog.add(form)
             flash('Данные успешно сохранены!', 'success')
             return redirect(url_for('changelog.show'))
         except Exception as e:
@@ -84,13 +84,13 @@ def edit(id):
     form.developer_id.choices = [(developer['id'], developer['name'])]
     
     if request.method == 'GET':
-        record = get_record_by_id(id)
+        record = changelog.get_by_id(id)
         if not record:
             flash('Запись не найдена', 'danger')
             return redirect(url_for('changelog.show'))
         form.populate_from_record(record)
     elif form.validate_on_submit():
-        update_record(form, id)
+        changelog.update(form, id)
         flash('Запись успешно обновлена', 'success')
         return redirect(url_for('changelog.show'))
     
@@ -100,7 +100,7 @@ def edit(id):
 @login_required
 def delete(id):
     if request.method == 'POST':
-        delete_record_by_id(id)
+        changelog.delete(id)
     return redirect(url_for('changelog.show'))
 
 

@@ -17,7 +17,7 @@ class Alarm:
     def to_dict(self):
         return self.__dict__
 
-def get_alarms(start_time, end_time, position, description, alarm_type):
+def get_all(start_time, end_time, position, description, alarm_type):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -92,7 +92,7 @@ def get_alarms(start_time, end_time, position, description, alarm_type):
             print(f"Ошибка получения данных: {e}")
             return []
 
-def update_alarm(rows):
+def update_all(rows):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:

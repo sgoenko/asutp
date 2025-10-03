@@ -5,10 +5,12 @@ import json
 
 from flask_login import login_required
 
+import app.models.common
+
 from ..forms.system_form import SystemForm
 from ..models.common import get_manuals, get_rooms, get_subdeps
-from ..models.system import get_storage_id
-from ..models.system import System, delete_system_by_id, get_system_by_id, insert_system, update_system
+import app.models.system as system
+from ..models.system import System
 from ..utils.encoder import CustomEncoder
 
 system_bp = Blueprint('system', __name__)
@@ -18,7 +20,7 @@ system_bp = Blueprint('system', __name__)
 def show():
         id = request.args.get("id")
         current_date = datetime.date.today()
-        storage = get_storage_id()
+        storage = app.models.common.get_storage_id()
         match id:
             case _:
                 return render_template("system/system.html", system = System(id), current_date = current_date, storage=storage)
@@ -57,13 +59,13 @@ def edit(id):
     form.user_manual_id.choices = [(row['id'], f"{row['uid']}, {row['title']}") for row in manuals]
     
     if request.method == 'GET':
-        record = get_system_by_id(id)
+        record = system.get_by_id(id)
         if not record:
             flash('Запись не найдена', 'danger')
             return redirect(url_for('system.show', id=id))
         form.populate_from_record(record)
     elif form.validate_on_submit():
-        update_system(form, id)
+        system.update(form, id)
         flash('Система обновлена', 'success')
         return redirect(url_for('system.show', id=id))
     
@@ -84,7 +86,7 @@ def add():
     form.user_manual_id.choices = [(row['id'], f"{row['uid']}, {row['title']}") for row in manuals]
     
     if form.validate_on_submit():
-        id = insert_system(form)
+        id = system.insert(form)
         flash('Система добавлена', 'success')
         return redirect(url_for('system.show', id=id))
     
@@ -94,5 +96,5 @@ def add():
 @login_required
 def delete(id):
     if request.method == 'POST':
-        delete_system_by_id(id)
+        system.delete(id)
     return redirect(url_for('summary.show'))

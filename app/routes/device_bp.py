@@ -2,30 +2,20 @@ from flask import flash, redirect, render_template, request, url_for
 from flask import Blueprint
 from flask_login import login_required
 
+import app.models.common
+
 from ..forms.device_form import DeviceActivationForm, DeviceForm
 from ..models.common import get_communications, get_parts, get_purposes, get_software_list, get_systems
-from ..models.device import (
-    create_device,
-    delete_device_communications,
-    delete_device,
-    delete_device_software,
-    get_device_by_id,
-    move_device_to_system, 
-    update_device, 
-    update_device_communications,
-    update_device_software,
-    get_device_communications,
-    get_device_software
-)
-from ..models.system import add_device_to_system, get_storage_id, remove_device_from_system, update_device_of_system
+import app.models.device as device
+import app.models.system as system
 
 device_bp = Blueprint('device', __name__)
 
 @device_bp.route('/delete/<int:system_id>/<int:device_id>')
 @login_required
 def delete(system_id, device_id):
-    if remove_device_from_system(system_id, device_id):
-        delete_device(device_id)
+    if system.remove_device(system_id, device_id):
+        device.delete(device_id)
         flash('Устройство удалено', 'success')
     else:
         flash('Ошибка при удалении устройства', 'danger')
@@ -35,8 +25,8 @@ def delete(system_id, device_id):
 @device_bp.route('/to_storage/<int:system_id>/<int:device_id>')
 @login_required
 def to_storage(system_id, device_id):
-    storage = get_storage_id()
-    if move_device_to_system(device_id, storage):
+    storage = app.models.common.get_storage_id()
+    if device.move_to_system(device_id, storage):
         flash('Устройство переведено на хранение', 'success')
     else:
         flash('Ошибка при переводе устройства на хранение', 'danger')
@@ -57,7 +47,7 @@ def from_storage(system_id, device_id):
                          system_id=system_id)
     elif request.method == 'POST':
         system_id = form.system_id.data
-        move_device_to_system(device_id, system_id)
+        device.move_to_system(device_id, system_id)
         return redirect(url_for('system.show', id=system_id))
 
 @device_bp.route('/edit/<int:system_id>', methods=['GET', 'POST'])
@@ -110,11 +100,11 @@ def edit(system_id):
         elif form.validate_on_submit():
             # Сохранение основных данных устройства
             if id is not None:
-                update_device(form, id)
-                update_device_of_system(system_id, id, form.purpose_id.data, form.project.data, form.last_update.data, form.last_backup.data)
+                device.update(form, id)
+                system.update_device(system_id, id, form.purpose_id.data, form.project.data, form.last_update.data, form.last_backup.data)
             else:
-                id = create_device(form)
-                add_device_to_system(system_id, id, form.purpose_id.data, form.project.data, form.last_update.data, form.last_backup.data)
+                id = device.create(form)
+                system.add_device(system_id, id, form.purpose_id.data, form.project.data, form.last_update.data, form.last_backup.data)
 
             # Обновление интерфейсов 
             update_communications(form, id)
@@ -155,11 +145,11 @@ def update_software(form, id):
     
     # Удаляем отмеченное ПО из базы
     if deleted_software:
-        delete_device_software(id, deleted_software)
+        device.delete_software(id, deleted_software)
     
     # Сохранение оставшегося ПО
     if software_data or deleted_software:
-        if not update_device_software(id, software_data):
+        if not device.update_software(id, software_data):
             flash('Ошибка при сохранении программного обеспечения', 'danger')
 
 def update_communications(form, id):
@@ -182,21 +172,21 @@ def update_communications(form, id):
     
     # Удаляем отмеченные интерфейсы из базы
     if deleted_comms:
-        delete_device_communications(id, deleted_comms)
+        device.delete_communications(id, deleted_comms)
     
     # Сохранение оставшихся интерфейсов
     if comms_data or deleted_comms:
-        if not update_device_communications(id, comms_data):
+        if not device.update_communications(id, comms_data):
             flash('Ошибка при сохранении интерфейсов связи', 'danger')
 
 def get_software_and_communications(form, id):
     if id is not None:
-        record = get_device_by_id(id)
+        record = device.get_by_id(id)
         if record:
             form.populate_from_record(record)
             
             # Загружаем существующие интерфейсы связи
-            device_comms = get_device_communications(id)
+            device_comms = device.get_communications(id)
             for comm in device_comms:
                 comm_form = form.communications.append_entry()
                 comm_form.communication_id.data = comm['communication_id']
@@ -205,7 +195,7 @@ def get_software_and_communications(form, id):
                 comm_form.note.data = comm['note']
             
             # Загружаем существующее ПО
-            device_software = get_device_software(id)
+            device_software = device.get_software(id)
             for software in device_software:
                 software_form = form.software_list.append_entry()
                 software_form.software_id.data = software['software_id']

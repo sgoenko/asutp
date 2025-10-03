@@ -6,7 +6,7 @@ from django.http import HttpResponseRedirect
 from django.conf import settings
 
 from ..forms.user_forms import LoginForm, RegistrationForm
-from ..models.user import get_by_login, set_password
+import app.models.user as developer
 from ..utils.extensions import bcrypt
 
 user_bp = Blueprint('user', __name__)
@@ -16,8 +16,8 @@ def profile():
     form = RegistrationForm()
     if form.validate_on_submit():
         hashed_password = bcrypt.generate_password_hash(form.password.data).decode('utf-8')
-        user = get_by_login(form.login.data)
-        if set_password(user.id, hashed_password) == 1:
+        user = developer.get_by_login(form.login.data)
+        if developer.set_password(user.id, hashed_password) == 1:
             flash('Регистрация успешна', 'success')
             return redirect(url_for('user.login'))
         else:
@@ -29,8 +29,8 @@ def register():
     form = RegistrationForm()
     if form.validate_on_submit():
         hashed_password = bcrypt.generate_password_hash(form.password.data).decode('utf-8')
-        user = get_by_login(form.login.data)
-        if set_password(user.id, hashed_password) == 1:
+        user = developer.get_by_login(form.login.data)
+        if developer.set_password(user.id, hashed_password) == 1:
             flash('Регистрация успешна', 'success')
             return redirect(url_for('user.login'))
         else:
@@ -47,7 +47,7 @@ def login():
         # Попытка залогиниться в Redmine. Пока не работает, поэтому следующая строка закомментирована
         # authenticate_via_redmine_api(login, password)
 
-        user = get_by_login(login)
+        user = developer.get_by_login(login)
         if user and bcrypt.check_password_hash(user.password, password):  
             login_user(user)
             flash('Вы успешно вошли в систему!', 'success')

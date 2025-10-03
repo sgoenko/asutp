@@ -83,11 +83,11 @@ def get_all(start_time, end_time, selected_department, selected_system, selected
         finally:
             cursor.close()
 
-def add_fault(fault_data):
+def add(fault_data):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
-            validate_fault(
+            validate(
                 fault_data['system_id'],
                 fault_data['defect_id'],
                 fault_data['developer_id']
@@ -117,11 +117,11 @@ def add_fault(fault_data):
         finally:
             cursor.close()
 
-def update_fault(fault_data, id):
+def update(fault_data, id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
-            validate_fault(
+            validate(
                 fault_data['system_id'],
                 fault_data['defect_id'],
                 fault_data['developer_id']
@@ -153,40 +153,7 @@ def update_fault(fault_data, id):
         finally:
             cursor.close()
 
-def add_defect(description):
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("""
-                INSERT INTO defect (description)
-                VALUES (%s)
-                RETURNING id
-            """, (description,))
-            new_id = cursor.fetchone()['id']
-            connection.commit()
-            return new_id
-        except Exception as e:
-            print(e)
-            connection.rollback()
-            raise
-        finally:
-            cursor.close()
-
-def get_defects():
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("""
-                SELECT id, description FROM defect ORDER BY description
-            """)
-            return cursor.fetchall()            
-        except Exception as e:
-            print(e)
-            return "[]"       
-        finally:
-            cursor.close()
-
-def get_fault_by_id(id):
+def get_by_id(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -208,7 +175,7 @@ def get_fault_by_id(id):
             print(e)
             return None
         
-def delete_fault(id):
+def delete(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -219,7 +186,7 @@ def delete_fault(id):
         finally:
             cursor.close()
 
-def validate_fault(system_id, defect_id, developer_id):
+def validate(system_id, defect_id, developer_id):
     connection = db_connect.get_connection()
     cur = connection.cursor()
   

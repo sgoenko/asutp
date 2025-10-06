@@ -32,7 +32,10 @@ def register():
         user = developer.get_by_login(form.login.data)
         if developer.set_password(user.id, hashed_password) == 1:
             flash('Регистрация успешна', 'success')
-            return redirect(url_for('user.login'))
+            login_user(user)
+            flash('Вы успешно вошли в систему!', 'success')
+            next_page = request.args.get('next')
+            return redirect(next_page) if next_page else redirect(url_for('summary.show'))
         else:
             flash('Ошибка регистрации.', 'danger')
     

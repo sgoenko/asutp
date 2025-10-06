@@ -23,11 +23,11 @@ class LoginForm(FlaskForm):
     })
 
 class RegistrationForm(FlaskForm):
-    login = StringField('Логин', validators=[DataRequired(), Length(min=6, max=16)], render_kw={
+    login = StringField('Логин', validators=[DataRequired(), Length(min=6, max=12)], render_kw={
         'class':'form-control',
         'placeholder':'Имя входа'
     })
-    password = PasswordField('Пароль', validators=[DataRequired()], render_kw={
+    password = PasswordField('Пароль', validators=[DataRequired(), Length(min=6, max=12)], render_kw={
         'class':'form-control',
         'placeholder':'Пароль'
     })

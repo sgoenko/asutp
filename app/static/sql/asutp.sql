@@ -11,7 +11,7 @@
  Target Server Version : 110702
  File Encoding         : 65001
 
- Date: 25/09/2025 10:28:44
+ Date: 05/10/2025 20:54:26
 */
 
 SET NAMES utf8mb4;
@@ -492,7 +492,7 @@ INSERT INTO `building` VALUES (55, '1123');
 DROP TABLE IF EXISTS `changelog`;
 CREATE TABLE `changelog`  (
   `id` int(11) NOT NULL AUTO_INCREMENT,
-  `date_time` datetime(0) NULL DEFAULT NULL,
+  `date_time` datetime(0) NOT NULL,
   `reason` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `system_id` int(10) UNSIGNED NOT NULL,
   `project_type_id` int(10) NOT NULL,
@@ -4429,6 +4429,52 @@ INSERT INTO `device_to_teh_pos` VALUES (46, 173, 10, 0, 10, '0', '0');
 INSERT INTO `device_to_teh_pos` VALUES (46, 174, 10, 0, 11, '0', '0');
 INSERT INTO `device_to_teh_pos` VALUES (46, 175, 10, 0, 12, '0', '0');
 INSERT INTO `device_to_teh_pos` VALUES (46, 176, 10, 0, 13, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 177, 11, 0, 0, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 178, 11, 0, 1, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 179, 11, 0, 2, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 180, 11, 0, 3, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 181, 11, 0, 4, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 182, 11, 0, 5, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 183, 11, 0, 6, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 184, 11, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 185, 11, 0, 8, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 186, 11, 0, 9, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 187, 11, 0, 10, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 188, 11, 0, 11, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 189, 11, 0, 12, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 190, 11, 0, 13, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 191, 11, 0, 14, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (47, 192, 11, 0, 15, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (48, 193, 14, 0, 0, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (48, 194, 14, 0, 1, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (48, 195, 14, 0, 2, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (48, 196, 14, 0, 3, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (48, 197, 14, 0, 4, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (48, 198, 14, 0, 5, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (61, 1, 1, 0, 0, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (61, 2, 1, 0, 1, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (61, 3, 1, 0, 2, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (61, 4, 1, 0, 3, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (61, 5, 1, 0, 4, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (61, 6, 1, 0, 5, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (61, 7, 1, 0, 6, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (61, 8, 1, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (62, 9, 2, 0, 0, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (62, 10, 2, 0, 1, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (62, 11, 2, 0, 2, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (62, 12, 2, 0, 3, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (62, 13, 2, 0, 4, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (62, 14, 2, 0, 5, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (62, 15, 2, 0, 6, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (62, 16, 2, 0, 7, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (63, 17, 7, 0, 0, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (63, 18, 7, 0, 1, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (63, 19, 7, 0, 2, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (63, 20, 7, 0, 3, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (63, 21, 7, 0, 4, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (63, 22, 7, 0, 5, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (63, 23, 7, 0, 6, '0', '0');
+INSERT INTO `device_to_teh_pos` VALUES (63, 24, 7, 0, 7, '0', '0');
 
 -- ----------------------------
 -- Table structure for fault

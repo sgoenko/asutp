@@ -67,8 +67,7 @@ class System:
 
                 cursor.execute(f"""
                                     SELECT
-                                        changelog.date,
-                                        changelog.time,
+                                        changelog.date_time,
                                         changelog.reason,
                                         developer.login,
                                         developer.name
@@ -76,19 +75,18 @@ class System:
                                         changelog
                                     INNER JOIN developer ON changelog.developer_id = developer.id
                                     WHERE
-                                        changelog.date = (SELECT MAX(date) FROM changelog WHERE changelog.system_id = {id} and project_type_id = 1)
-                                    ORDER BY time DESC
+                                        changelog.date_time = (SELECT MAX(date_time) FROM changelog WHERE changelog.system_id = {id} and project_type_id = 1)
+                                    ORDER BY date_time DESC
                                 """)
                 response = cursor.fetchone()
                 if response:
-                    self.contr_date = response['date']
+                    self.contr_date = response['date_time']
                     self.contr_reason = response['reason']
                     self.contr_developer = response['name']
 
                 cursor.execute(f"""
                                     SELECT
-                                        changelog.date,
-                                        changelog.time,
+                                        changelog.date_time,
                                         changelog.reason,
                                         developer.login,
                                         developer.name
@@ -96,12 +94,12 @@ class System:
                                         changelog
                                     INNER JOIN developer ON changelog.developer_id = developer.id
                                     WHERE
-                                        changelog.date = (SELECT MAX(date) FROM changelog WHERE changelog.system_id = {id} and project_type_id = 2)
-                                    ORDER BY time DESC
+                                        changelog.date_time = (SELECT MAX(date_time) FROM changelog WHERE changelog.system_id = {id} and project_type_id = 2)
+                                    ORDER BY date_time DESC
                                 """)
                 response = cursor.fetchone()
                 if response:
-                    self.scada_date = response['date']
+                    self.scada_date = response['date_time']
                     self.scada_reason = response['reason']
                     self.scada_developer = response['name']
 
@@ -129,6 +127,8 @@ class System:
                                     device.nom_number,
                                     device.manufactured,
                                     device.last_update as updated,
+                                    device.rack,
+                                    device.slot,
                                     part.manufacturer,
                                     part.model,
                                     part.description,

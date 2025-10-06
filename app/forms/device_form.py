@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import DateField, FieldList, FormField, SelectField, StringField, SubmitField, HiddenField
+from wtforms import DateField, FieldList, FormField, IntegerField, SelectField, StringField, SubmitField, HiddenField
 from wtforms.validators import DataRequired, Optional
 
 class CommunicationEntryForm(FlaskForm):
@@ -24,6 +24,8 @@ class DeviceForm(FlaskForm):
     manufactured = DateField('Дата производства', format='%Y-%m-%d', validators=[Optional()])
     last_update = DateField('Дата обновления', format='%Y-%m-%d', validators=[Optional()])
     last_backup = DateField('Дата последнего бэкапа', format='%Y-%m-%d', validators=[Optional()])
+    rack = IntegerField('Корзина', validators=[Optional()])
+    slot = IntegerField('Слот', validators=[Optional()])
     
     # Динамические поля для интерфейсов и ПО
     communications = FieldList(FormField(CommunicationEntryForm), min_entries=0)
@@ -44,6 +46,8 @@ class DeviceForm(FlaskForm):
         self.manufactured.data = record['manufactured']
         self.last_update.data = record['last_update']
         self.last_backup.data = record['last_backup']
+        self.rack.data = record['rack']
+        self.slot.data = record['slot']
     
     def validate(self, extra_validators=None):
         # Пропускаем валидацию при нажатии кнопок добавления

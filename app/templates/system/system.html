@@ -417,6 +417,12 @@
                                                     <p><strong>Производитель:</strong> {{ device.manufacturer or 'Не указан' }}</p>
                                                     <p><strong>Назначение:</strong> {{ device.purpose }}</p>
                                                     <p><strong>Серийный номер:</strong> {{ device.serial_number or 'Не указан' }}</p>
+                                                    {% if device.rack %}
+                                                        <p><strong>Корзина:</strong> {{ device.rack }}</p>
+                                                    {% endif %}
+                                                    {% if device.slot %}
+                                                        <p><strong>Слот:</strong> {{ device.slot }}</p>
+                                                    {% endif %}
                                                 </div>
                                                 <div class="col-md-6">
                                                     <p><strong>Инв. номер:</strong> {{ device.inv_number or 'Не указан' }}</p>

@@ -14,6 +14,8 @@ class Device:
         self.nom_number = source['nom_number']
         self.manufactured = source['manufactured']
         self.updated = source['updated']
+        self.rack = source['rack']
+        self.slot = source['slot']
         self.manufacturer = source['manufacturer']
         self.model = source['model']
         self.description = source['description']
@@ -86,7 +88,7 @@ def get_by_id(id):
     with connection.cursor() as cursor:
         try:
             cursor.execute("""
-                SELECT d.part_id, d.serial_number, d.inv_number, d.nom_number, d.manufactured, d.last_update,
+                SELECT d.part_id, d.serial_number, d.inv_number, d.nom_number, d.manufactured, d.last_update, d.rack, d.slot,
                            s.purpose_id, s.last_backup, s.title as project
                 FROM
                 device d
@@ -109,7 +111,9 @@ def update(form, id):
                     inv_number = %s,
                     nom_number = %s,
                     manufactured = %s,
-                    last_update = %s
+                    last_update = %s,
+                    rack = %s,
+                    slot = %s       
                 WHERE id = %s
             """, (
                 form.part_id.data,
@@ -118,6 +122,8 @@ def update(form, id):
                 form.nom_number.data,
                 form.manufactured.data,
                 form.last_update.data,
+                form.rack.data,
+                form.slot.data,
                 id
             ))
             connection.commit()
@@ -133,7 +139,7 @@ def create(form):
         try:
             cursor.execute("""
                 INSERT INTO device 
-                    (part_id, serial_number, inv_number, nom_number, manufactured, last_update)
+                    (part_id, serial_number, inv_number, nom_number, manufactured, last_update, rack, slot)
                 VALUES (%s, %s, %s, %s, %s, %s)
             """, (
                 form.part_id.data,
@@ -141,7 +147,9 @@ def create(form):
                 form.inv_number.data,
                 form.nom_number.data,
                 form.manufactured.data,
-                form.last_update.data
+                form.last_update.data,
+                form.rack.data,
+                form.slot.data
             ))
             device_id = cursor.lastrowid
             connection.commit()

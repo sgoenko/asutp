@@ -35,6 +35,7 @@ def register():
             return redirect(url_for('user.login'))
         else:
             flash('Ошибка регистрации.', 'danger')
+    
     return render_template('user/register.html', form=form)
 
 @user_bp.route('/login', methods=['GET', 'POST'])
@@ -48,13 +49,18 @@ def login():
         # authenticate_via_redmine_api(login, password)
 
         user = developer.get_by_login(login)
-        if user and bcrypt.check_password_hash(user.password, password):  
-            login_user(user)
-            flash('Вы успешно вошли в систему!', 'success')
-            next_page = request.args.get('next')
-            return redirect(next_page) if next_page else redirect(url_for('summary.show'))
-        else:
+        try:
+            if user and bcrypt.check_password_hash(user.password, password):  
+                login_user(user)
+                flash('Вы успешно вошли в систему!', 'success')
+                next_page = request.args.get('next')
+                return redirect(next_page) if next_page else redirect(url_for('summary.show'))
+            else:
+                flash('Неверный логин или пароль', 'danger')
+        except Exception as e:
             flash('Неверный логин или пароль', 'danger')
+            return redirect(url_for('user.register'))
+        
     return render_template('user/login.html', form = form)
 
 def authenticate_via_redmine_api(username, password):

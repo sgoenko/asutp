@@ -27,6 +27,7 @@ def profile():
 @user_bp.route('/register', methods=['POST', 'GET'])
 def register():
     form = RegistrationForm()
+    next_page = request.args.get('next')
     if form.validate_on_submit():
         hashed_password = bcrypt.generate_password_hash(form.password.data).decode('utf-8')
         user = developer.get_by_login(form.login.data)
@@ -47,6 +48,7 @@ def login():
     if form.validate_on_submit():
         login = request.form.get('login')
         password = request.form.get('password')
+        next_page = request.args.get('next')
 
         # Попытка залогиниться в Redmine. Пока не работает, поэтому следующая строка закомментирована
         # authenticate_via_redmine_api(login, password)
@@ -56,13 +58,12 @@ def login():
             if user and bcrypt.check_password_hash(user.password, password):  
                 login_user(user)
                 flash('Вы успешно вошли в систему!', 'success')
-                next_page = request.args.get('next')
                 return redirect(next_page) if next_page else redirect(url_for('summary.show'))
             else:
                 flash('Неверный логин или пароль', 'danger')
         except Exception as e:
             flash('Неверный логин или пароль', 'danger')
-            return redirect(url_for('user.register'))
+            return redirect(url_for('user.register', next=next_page))
         
     return render_template('user/login.html', form = form)
 

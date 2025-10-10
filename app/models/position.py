@@ -180,7 +180,7 @@ def get_by_id(id):
     with connection.cursor() as cursor:
         try:
             query = (f"""
-            SELECT id, system_id, name, description, unit_id
+            SELECT id, device_id, channel, system_id, name, description, unit_id
             FROM
 				teh_pos
             WHERE id = %s
@@ -262,13 +262,17 @@ def update(form, id):
             cursor.execute("""
                 UPDATE teh_pos SET
                     system_id = %s,
+                    device_id = %s,
+                    channel = %s,
                     name = %s,
                     description = %s,
                     unit_id = %s
                 WHERE id = %s
             """, (
                 form.system_id.data,
-                form.name.data,
+                form.device_id.data,
+                form.channel.data,
+                form.name.data, 
                 form.description.data,
                 form.unit_id.data,
                 id

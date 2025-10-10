@@ -4,6 +4,7 @@ from flask_login import current_user, login_required
 
 from ..forms.position_form import PositionForm
 import app.models.position as position
+import app.models.user as developer
 from ..models.common import get_departments, get_systems, get_units
 
 position_bp = Blueprint('position', __name__)
@@ -19,7 +20,9 @@ def show():
     search_position = request.args.get('position', '').strip()
     search_description = request.args.get('description', '').strip()
     page = request.args.get('page', 1, type=int)
-    per_page = 100  # Фиксированное значение по 100 строк
+
+    user = developer.get_by_id(current_user.id)
+    per_page = user.per_page  
 
     departments = get_departments()
     systems = get_systems(selected_department)

@@ -1,0 +1,27 @@
+{% include 'main/header.html' %}
+{% include 'main/navbar.html' %}
+
+<body>
+<div class="container mt-4">
+    <div class="d-flex justify-content-center">
+    <form method="post" enctype="multipart/form-data" class="form-control d-flex flex-column gap-3 w-25 justify-content-center">
+        <h5 class="mb-0">Параметры профиля</h5>
+        {{ form.csrf_token }}
+
+        <div class="form-group-inline">
+            {{ form.per_page.label(class="form-control-label") }}
+            {{ form.per_page(class="form-control") }}
+            {% if form.per_page.errors %}
+                <div class="invalid-feedback d-block">
+                    {% for error in form.per_page.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        {{ form.submit }}
+    </form>
+</div>
+</div>
+</body> 

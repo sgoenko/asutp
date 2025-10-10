@@ -8,6 +8,7 @@ class User(UserMixin):
         self.name = response['name']
         self.login = response['login']
         self.password = response['password']
+        self.per_page = response['per_page']
 
 @login_manager.user_loader
 def get_by_id(id):
@@ -58,3 +59,23 @@ def set_password(id, password):
         except Exception as e:
             print(e)
             return 0        
+        
+def update_profile(id, form):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                UPDATE developer SET per_page = %s
+                WHERE id = %s
+           """, (
+                form.per_page.data,
+                id
+            ))
+            connection.commit()
+
+            cursor.close()
+            connection.close()
+            return 1
+        except Exception as e:
+            print(e)
+            return 0

@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import BooleanField, PasswordField, StringField, SubmitField
-from wtforms.validators import DataRequired, Length, EqualTo, ValidationError
+from wtforms import BooleanField, IntegerField, PasswordField, StringField, SubmitField
+from wtforms.validators import DataRequired, Length, EqualTo, ValidationError, NumberRange
 
 from ..models.user import get_by_login
 
@@ -46,3 +46,12 @@ class RegistrationForm(FlaskForm):
                 raise ValidationError('Пользователь уже зарегистрирован в системе. Выберте другое имя входа.')   
         else:
             raise ValidationError('Пользователь не имеет прав на регистрацию. Выберте другое имя входа.')   
+
+class ProfileForm(FlaskForm):
+    per_page = IntegerField('Записей на странице', validators=[DataRequired(), NumberRange(min=20, max=200, message=None)])
+    submit = SubmitField('Изменить', render_kw={
+        'class':'btn btn-outline-warning'
+    })
+
+    def populate_from_record(self, record):
+        self.per_page.data = record.per_page

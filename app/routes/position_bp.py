@@ -11,6 +11,7 @@ from ..models.common import get_departments, get_systems, get_units
 position_bp = Blueprint('position', __name__)
 
 @position_bp.route('/show')
+@login_required
 def show():
     # Получаем параметр скрытия фильтров
     filters_hidden = request.args.get('filters_hidden', '0') == '1'
@@ -56,6 +57,24 @@ def get_systems_ajax():
     
     return jsonify(system_list)
 
+@position_bp.route('/get_devices')
+def get_devices_ajax():
+    system_id = request.args.get('system_id', type=int)
+    
+    if system_id:
+        devices = system.get_connected_devices(system_id)
+    else:
+        devices = []
+    
+    device_list = []
+    for device in devices:
+        device_list.append({
+            'id': device['id'],
+            'text': f"{device['device']}, {device['rack']}, {device['slot']}"
+        })
+    
+    return jsonify(device_list)
+
 @position_bp.route('/add', methods=['GET', 'POST'])
 @login_required
 def add():
@@ -71,17 +90,17 @@ def add():
     systems = get_systems()
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
-    if selected_system:
-        devices = system.get_connected_devices(selected_system)
-    else:
-        devices = system.get_connected_devices(systems[0]['id'])
-    form.device_id.choices = [(row['id'], f"{row['device']}, {row['rack']}, {row['slot']}") for row in devices]
+    form.device_id.choices = []
 
     units = get_units()
     form.unit_id.choices = [(row['id'], f"{row['abbreviation']}, {row['name']}") for row in units]
    
     if request.method == 'GET':
         form.select_system(selected_system)
+        
+        if selected_system:
+            devices = system.get_connected_devices(selected_system)
+            form.device_id.choices = [(row['id'], f"{row['device']}, {row['rack']}, {row['slot']}") for row in devices]
     elif form.validate_on_submit():
         position.add(form)
         flash('Позиция успешно добавлена', 'success')
@@ -92,7 +111,7 @@ def add():
     return render_template('position/add_position.html', 
                            form=form,
                            selected_system=selected_system,  
-                           selected_department=selected_department)  
+                           selected_department=selected_department)
 
 @position_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
@@ -109,11 +128,7 @@ def edit(id):
     systems = get_systems()
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
-    if selected_system:
-        devices = system.get_connected_devices(selected_system)
-    else:
-        devices = system.get_connected_devices(systems[0]['id'])
-    form.device_id.choices = [(row['id'], f"{row['device']}, {row['rack']}, {row['slot']}") for row in devices]
+    form.device_id.choices = []
 
     units = get_units()
     form.unit_id.choices = [(row['id'], f"{row['abbreviation']}, {row['name']}") for row in units]
@@ -126,6 +141,8 @@ def edit(id):
                                     system=selected_system,
                                     department=selected_department))
         form.populate_from_record(record)
+        devices = system.get_connected_devices(form.system_id.data)
+        form.device_id.choices = [(row['id'], f"{row['device']}, {row['rack']}, {row['slot']}") for row in devices]
     elif form.validate_on_submit():
         position.update(form, id)
         flash('Позиция успешно обновлена', 'success')

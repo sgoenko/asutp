@@ -380,4 +380,33 @@ def get_devices(id):
         finally:
             cursor.close()
 
+def get_connected_devices(id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                SELECT
+                    device.id,
+                    device.rack,
+                    device.slot,
+                    part.model as device,
+                    part.description,
+                    device.inv_number,
+                    device.serial_number
+                FROM
+                    system_to_device
+                    INNER JOIN system ON system_to_device.system_id = system.id
+                    INNER JOIN device ON system_to_device.device_id = device.id
+                    INNER JOIN part ON device.part_id = part.id
+                WHERE
+                    system.id = %s AND device.rack IS NOT NULL AND device.slot IS NOT NULL
+                ORDER BY
+                    part.description ASC
+            """, id)
+            return cursor.fetchall()
+        except Exception as e:
+            print(e)
+            return "[]"
+        finally:
+            cursor.close()
 

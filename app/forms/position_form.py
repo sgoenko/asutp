@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import FloatField, SelectField, StringField, SubmitField
+from wtforms import FloatField, IntegerField, SelectField, StringField, SubmitField
 from wtforms.validators import DataRequired, ValidationError, Optional
 
 
@@ -15,6 +15,8 @@ def NotEqualTo(fieldname, message=None):
 
 class PositionForm(FlaskForm):
     system_id = SelectField('Система', coerce=int, validators=[DataRequired()])
+    device_id = SelectField('Модуль', coerce=int, validators=[Optional()])
+    channel = IntegerField('Канал', validators=[Optional()])
     name = StringField('Позиция', validators=[Optional()])
     description = StringField('Наименование', validators=[DataRequired()])
     unit_id = SelectField('Единицы измерения', coerce=int, validators=[Optional()])
@@ -33,6 +35,8 @@ class PositionForm(FlaskForm):
 
     def populate_from_record(self, record):
         self.system_id.data = record['system_id']
+        self.device_id.data = record['device_id']
+        self.channel.data = record['channel']
         self.name.data = record['name']
         self.description.data = record['description']
         self.unit_id.data = record['unit_id']

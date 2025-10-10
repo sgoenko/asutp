@@ -111,6 +111,10 @@
                         <tr >
                             <th class="text-center">Цех</th>
                             <th class="text-center">Система</th>
+                            <th class="text-center">Модуль</th>
+                            <th class="text-center">R</th>
+                            <th class="text-center">S</th>
+                            <th class="text-center">C</th>
                             <th class="text-center">Позиция</th>
                             <th class="text-center">Описание</th>
                             <th class="text-center">Ед.Изм</th>
@@ -129,6 +133,26 @@
                             <tr>
                                 <td class="text-center">{{ entity.department }}</td>
                                 <td>{{ entity.system }}</td>
+                                <td class="text-center">
+                                    {% if entity.model is not none %}
+                                        {{ entity.model }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if entity.rack is not none %}
+                                        {{ entity.rack }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if entity.slot is not none %}
+                                        {{ entity.slot }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if entity.channel is not none %}
+                                        {{ entity.channel }}
+                                    {% endif %}
+                                </td>
                                 <td class="text-center">{{ entity.position }}</td>
                                 <td>{{ entity.description }}</td>
                                 <td class="text-center">

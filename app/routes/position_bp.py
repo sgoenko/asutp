@@ -4,6 +4,7 @@ from flask_login import current_user, login_required
 
 from ..forms.position_form import PositionForm
 import app.models.position as position
+import app.models.system as system
 import app.models.user as developer
 from ..models.common import get_departments, get_systems, get_units
 
@@ -58,17 +59,20 @@ def get_systems_ajax():
 @position_bp.route('/add', methods=['GET', 'POST'])
 @login_required
 def add():
-    if request.method == 'POST':
-        selected_system = request.form.get('system', type=int)
-        selected_department = request.form.get('department', type=int)
-    else:
-        selected_system = request.args.get('system', type=int)
-        selected_department = request.args.get('department', type=int)
+    selected_system = request.args.get('system', type=int)
+    selected_department = request.args.get('department', type=int)
 
     form = PositionForm()
 
     systems = get_systems()
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
+
+    if selected_system:
+        devices = system.get_connected_devices(selected_system)
+    else:
+        devices = system.get_connected_devices(systems[0]['id'])
+
+    form.device_id.choices = [(row['id'], f"{row['device']}, {row['rack']}, {row['slot']}") for row in devices]
 
     units = get_units()
     form.unit_id.choices = [(row['id'], f"{row['abbreviation']}, {row['name']}") for row in units]

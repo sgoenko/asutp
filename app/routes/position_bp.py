@@ -13,25 +13,30 @@ def show():
     # Получаем параметр скрытия фильтров
     filters_hidden = request.args.get('filters_hidden', '0') == '1'
 
-    # Получаем параметры фильтрации
+    # Получаем параметры фильтрации и пагинации
     selected_department = request.args.get('department', type=int)
     selected_system = request.args.get('system', type=int)
     search_position = request.args.get('position', '').strip()
     search_description = request.args.get('description', '').strip()
+    page = request.args.get('page', 1, type=int)
+    per_page = 100  # Фиксированное значение по 100 строк
 
     departments = get_departments()
     systems = get_systems(selected_department)
-    positions = position.get_list(selected_department, selected_system, search_position, search_description)
+    
+    # Получаем данные с пагинацией
+    result = position.get_list(selected_department, selected_system, search_position, search_description, page, per_page)
     
     return render_template('position/list.html', 
-                           list=positions, 
-                           departments = departments,
-                           selected_department = selected_department,
+                           list=result['positions'], 
+                           departments=departments,
+                           selected_department=selected_department,
                            systems=systems,
                            selected_system=selected_system,
                            search_position=search_position,
                            search_description=search_description,
-                           filters_hidden=filters_hidden)
+                           filters_hidden=filters_hidden,
+                           pagination=result)
 
 @position_bp.route('/get_systems')
 def get_systems_ajax():

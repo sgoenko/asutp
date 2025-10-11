@@ -113,7 +113,7 @@ def get_list(selected_department, selected_system, search_position, search_descr
                 query += " AND teh_pos.description LIKE %s"
                 params.append(f"%{search_description}%")
 
-            query += " ORDER BY department, system, model, rack, slot, channel, position "
+            query += " ORDER BY department, system, position, model, rack, slot, channel "
             
             # Добавляем пагинацию
             query += " LIMIT %s OFFSET %s"

@@ -101,7 +101,7 @@ def add():
         if selected_system:
             devices = system.get_connected_devices(selected_system)
             form.device_id.choices = [(row['id'], f"{row['device']}, {row['rack']}, {row['slot']}") for row in devices]
-    elif form.validate_on_submit():
+    else:
         position.add(form)
         flash('Позиция успешно добавлена', 'success')
         return redirect(url_for('position.show', 
@@ -143,7 +143,7 @@ def edit(id):
         form.populate_from_record(record)
         devices = system.get_connected_devices(form.system_id.data)
         form.device_id.choices = [(row['id'], f"{row['device']}, {row['rack']}, {row['slot']}") for row in devices]
-    elif form.validate_on_submit():
+    else:
         position.update(form, id)
         flash('Позиция успешно обновлена', 'success')
         return redirect(url_for('position.show', 

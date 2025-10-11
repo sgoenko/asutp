@@ -417,10 +417,10 @@
                                                     <p><strong>Производитель:</strong> {{ device.manufacturer or 'Не указан' }}</p>
                                                     <p><strong>Назначение:</strong> {{ device.purpose }}</p>
                                                     <p><strong>Серийный номер:</strong> {{ device.serial_number or 'Не указан' }}</p>
-                                                    {% if device.rack %}
+                                                    {% if device.rack is not none %}
                                                         <p><strong>Корзина:</strong> {{ device.rack }}</p>
                                                     {% endif %}
-                                                    {% if device.slot %}
+                                                    {% if device.slot is not none %}
                                                         <p><strong>Слот:</strong> {{ device.slot }}</p>
                                                     {% endif %}
                                                 </div>

@@ -416,15 +416,16 @@
                                                 <div class="col-md-6">
                                                     <p><strong>Производитель:</strong> {{ device.manufacturer or 'Не указан' }}</p>
                                                     <p><strong>Назначение:</strong> {{ device.purpose }}</p>
-                                                    <p><strong>Серийный номер:</strong> {{ device.serial_number or 'Не указан' }}</p>
                                                     {% if device.rack is not none %}
                                                         <p><strong>Корзина:</strong> {{ device.rack }}</p>
                                                     {% endif %}
                                                     {% if device.slot is not none %}
                                                         <p><strong>Слот:</strong> {{ device.slot }}</p>
+                                                        <p><strong>Занято каналов:</strong> {{ device.positions_count }}</p>
                                                     {% endif %}
                                                 </div>
                                                 <div class="col-md-6">
+                                                    <p><strong>Серийный номер:</strong> {{ device.serial_number or 'Не указан' }}</p>
                                                     <p><strong>Инв. номер:</strong> {{ device.inv_number or 'Не указан' }}</p>
                                                     <p><strong>Код заказа:</strong> {{ device.order_code or 'Не указан' }}</p>
                                                     <p><strong>Последнее обновление:</strong> {{ device.last_update or 'Не указано' }}</p>

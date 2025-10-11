@@ -21,6 +21,7 @@ class Device:
         self.description = source['description']
         self.order_code = source['order_code']
         self.document_id = source['document_id']
+        self.positions_count = source['positions_count']
         self.get_software_list()
         self.get_communication_list()
     def to_dict(self):

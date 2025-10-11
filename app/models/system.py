@@ -133,7 +133,8 @@ class System:
                                     part.model,
                                     part.description,
                                     part.order_code,
-                                    part.document_id
+                                    part.document_id,
+                                    (SELECT COUNT(*) FROM teh_pos WHERE teh_pos.device_id = system_to_device.device_id) as positions_count
                                 FROM
                                     system
                                     LEFT JOIN system_to_device ON system_to_device.system_id = system.id

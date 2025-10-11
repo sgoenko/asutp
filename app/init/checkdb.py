@@ -17,8 +17,8 @@ def check_db(app):
         neeed_to_create = True
     
     if neeed_to_create:
-        ROOT = os.path.abspath(app.name)
-        with open(ROOT + '/static/sql/asutp.sql', 'r', encoding='utf-8') as file:
+        dumpFile = os.getenv('DUMP_PATH')
+        with open(dumpFile, 'r', encoding='utf-8') as file:
             sql_script = file.read()
 
         # Разбор SQL-скрипта с учетом триггеров и многострочных запросов

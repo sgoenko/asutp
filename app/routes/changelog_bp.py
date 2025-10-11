@@ -5,11 +5,13 @@ from flask_login import current_user, login_required
 
 from ..forms.changelog_form import ChangelogForm
 import app.models.changelog as changelog
+import app.models.user as developer
 from ..models.common import get_departments, get_developers, get_developer_by_id, get_project_types, get_systems
 
 changelog_bp = Blueprint('changelog', __name__)
 
 @changelog_bp.route('/show')
+@login_required
 def show():
     # Получаем параметр скрытия фильтров
     filters_hidden = request.args.get('filters_hidden', '0') == '1'
@@ -21,22 +23,27 @@ def show():
     selected_system = request.args.get('system', type=int)
     selected_developer = request.args.get('developer', type=int)
     search_description = request.args.get('search_description', '').strip()
+    page = request.args.get('page', 1, type=int)
+
+    user = developer.get_by_id(current_user.id)
+    per_page = user.per_page  
 
     # Получаем данные для фильтров
     departments = get_departments()
     systems = get_systems(selected_department)
     developers = get_developers()
 
-    data = changelog.get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_description)
+    data = changelog.get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_description, page, per_page)
     return render_template('changelog/changelog.html', 
-                           log=data, 
-                           start_time = start_time,
-                           end_time = end_time,
-                           departments = departments,
-                           selected_department = selected_department,
+                           log=data['items'],
+                           pagination=data,
+                           start_time=start_time,
+                           end_time=end_time,
+                           departments=departments,
+                           selected_department=selected_department,
                            systems=systems,
                            selected_system=selected_system,
-                           developers = developers,
+                           developers=developers,
                            selected_developer=selected_developer,
                            search_description=search_description,
                            filters_hidden=filters_hidden)

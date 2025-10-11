@@ -15,10 +15,11 @@ class ChangeLog:
     def to_dict(self):
         return self.__dict__
     
-def get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_description):
+def get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_description, page=1, per_page=50):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
+            # Запрос для получения данных
             query = (f"""
                         SELECT
                             changelog.id,
@@ -62,19 +63,74 @@ def get_all(start_time, end_time, selected_department, selected_system, selected
 
             query += " ORDER BY changelog.date_time DESC "
             
+            # Добавляем пагинацию
+            offset = (page - 1) * per_page
+            query += " LIMIT %s OFFSET %s"
+            params.extend([per_page, offset])
+            
             cursor.execute(query, params)
             response = cursor.fetchall()
+            
+            # Получаем общее количество записей для пагинации
+            count_query = """
+                SELECT COUNT(*) as total
+                FROM changelog
+                INNER JOIN system ON changelog.system_id = system.id
+                INNER JOIN project_type ON changelog.project_type_id = project_type.id
+                INNER JOIN developer ON changelog.developer_id = developer.id
+                INNER JOIN subdep ON system.subdep_id = subdep.id
+                INNER JOIN department ON subdep.department_id = department.id
+                WHERE 1=1
+            """
+            count_params = []
+            
+            if start_time:
+                count_query += " AND changelog.date_time > %s"
+                count_params.append(start_time)
+            if end_time:
+                count_query += " AND changelog.date_time < %s"
+                count_params.append(end_time)
+            if selected_department:
+                count_query += " AND department.id = %s"
+                count_params.append(selected_department)
+            if selected_system:
+                count_query += " AND changelog.system_id = %s"
+                count_params.append(selected_system)
+            if selected_developer:
+                count_query += " AND changelog.developer_id = %s"
+                count_params.append(selected_developer)
+            if search_description:
+                count_query += " AND changelog.description LIKE %s"
+                count_params.append(f"%{search_description}%")
+                
+            cursor.execute(count_query, count_params)
+            total_count = cursor.fetchone()['total']
+            
             connection.close()
+            
             log = []
             for resp in response:
                 log.append(ChangeLog(resp))
-            return log
+                
+            return {
+                'items': log,
+                'total': total_count,
+                'page': page,
+                'per_page': per_page,
+                'pages': (total_count + per_page - 1) // per_page  # Округление вверх
+            }
         except Exception as e:
             print(e)
-            return "[]"
+            return {
+                'items': [],
+                'total': 0,
+                'page': page,
+                'per_page': per_page,
+                'pages': 0
+            }
         finally:
             cursor.close()
-        
+            
 def get_by_id(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

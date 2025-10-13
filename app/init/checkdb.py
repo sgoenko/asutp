@@ -18,24 +18,27 @@ def check_db(app):
     
     if neeed_to_create:
         dumpFile = os.getenv('DUMP_PATH')
-        with open(dumpFile, 'r', encoding='utf-8') as file:
-            sql_script = file.read()
+        try:
+            with open(dumpFile, 'r', encoding='utf-8') as file:
+                sql_script = file.read()
 
-        # Разбор SQL-скрипта с учетом триггеров и многострочных запросов
-        statements = sqlparse.split(sql_script)
+            # Разбор SQL-скрипта с учетом триггеров и многострочных запросов
+            statements = sqlparse.split(sql_script)
 
-        # Выполнение каждого запроса
-        with get_engine().connect() as connection:
-            for stmt in statements:
-                stmt = stmt.strip()
-                if not stmt:
-                    continue
-                try:
-                    connection.execute(sqlalchemy.text(stmt))
-                    connection.commit()
-                except Exception as e:
-                    print(f"Ошибка в запросе: {stmt[:50]}...")
-                    print(f"Тип ошибки: {type(e).__name__}, Сообщение: {str(e)}")
+            # Выполнение каждого запроса
+            with get_engine().connect() as connection:
+                for stmt in statements:
+                    stmt = stmt.strip()
+                    if not stmt:
+                        continue
+                    try:
+                        connection.execute(sqlalchemy.text(stmt))
+                        connection.commit()
+                    except Exception as e:
+                        print(f"Ошибка в запросе: {stmt[:50]}...")
+                        print(f"Тип ошибки: {type(e).__name__}, Сообщение: {str(e)}")
 
+        except Exception as e:
+            print(f"Ошибка при чтении файла с дампом базы данных: {e}")
                     
     

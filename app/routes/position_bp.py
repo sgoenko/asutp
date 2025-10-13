@@ -19,6 +19,7 @@ def show():
     # Получаем параметры фильтрации и пагинации
     selected_department = request.args.get('department', type=int)
     selected_system = request.args.get('system', type=int)
+    selected_device = request.args.get('device', type=int)
     search_position = request.args.get('position', '').strip()
     search_description = request.args.get('description', '').strip()
     page = request.args.get('page', 1, type=int)
@@ -38,6 +39,7 @@ def show():
                            selected_department=selected_department,
                            systems=systems,
                            selected_system=selected_system,
+                           selected_device=selected_device,
                            search_position=search_position,
                            search_description=search_description,
                            filters_hidden=filters_hidden,

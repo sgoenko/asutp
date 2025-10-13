@@ -384,6 +384,12 @@
                                                     class="btn btn-sm btn-primary mr-2" title="Редактировать">
                                                     <i class="bi bi-pencil-square fs-6" opacity-50></i>
                                                 </a>
+                                                {% if device.positions_count > 0 %}
+                                                <a href="{{ url_for('position.show', system=system.id, device=device.id) }}"
+                                                    class="btn btn-sm btn-outline-primary mr-2" title="Перечень позиций системы">
+                                                    <i class="bi bi-list fs-6" opacity-50></i>
+                                                </a>
+                                                {% endif %}
                                                 {% if storage and system.id|int != storage|int %}
                                                 <a href="{{ url_for('device.to_storage', system_id=system.id, device_id=device.id) }}" 
                                                     class="btn btn-sm btn-warning mr-2" title="На хранение"
@@ -397,11 +403,13 @@
                                                     <i class="bi bi-play fs-6"></i>
                                                 </a>
                                                 {% endif %}
+                                                {% if device.positions_count == 0 %}
                                                 <a href="{{ url_for('device.delete', system_id=system.id, device_id=device.id) }}" 
                                                     class="btn btn-sm btn-danger mr-2" title="Удалить"
                                                     onclick="return confirm('Удалить устройство?')">
                                                     <i class="bi bi-trash fs-6"></i>
                                                 </a>
+                                                {% endif %}
                                             </h5>
                                             <h6 class="card-subtitle mb-2 text-muted">{{ device.model }}</h6>
                                             
@@ -421,7 +429,8 @@
                                                     {% endif %}
                                                     {% if device.slot is not none %}
                                                         <p><strong>Слот:</strong> {{ device.slot }}</p>
-                                                        <p><strong>Занято каналов:</strong> {{ device.positions_count }}</p>
+                                                        <p><strong>Занято каналов:</strong> {{ device.positions_count }}</a>
+                                                        </p>
                                                     {% endif %}
                                                 </div>
                                                 <div class="col-md-6">

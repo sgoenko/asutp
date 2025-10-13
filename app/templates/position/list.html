@@ -153,7 +153,13 @@
                                         {{ entity.channel }}
                                     {% endif %}
                                 </td>
-                                <td class="text-center">{{ entity.position }}</td>
+                                <td class="text-center">
+                                    {% if entity.device_id|int == selected_device|int %}
+                                        <strong>{{ entity.position }}</strong>
+                                    {% else %}
+                                        {{ entity.position }}
+                                    {% endif %}
+                                </td>                                
                                 <td>{{ entity.description }}</td>
                                 <td class="text-center">
                                     {% if entity.abbreviation is not none %}

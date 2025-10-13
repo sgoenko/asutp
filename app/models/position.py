@@ -6,6 +6,7 @@ class Position:
         self.system = response['system']
         self.department = response['department']
         self.model = response['model']
+        self.device_id = response['device_id']
         self.rack = response['rack']
         self.slot = response['slot']
         self.channel = response['channel']
@@ -44,6 +45,7 @@ def get_list(selected_department, selected_system, search_position, search_descr
                 system.title as system,
                 department.name as department,
                 part.model,
+                device.id as device_id,
                 device.rack,
                 device.slot,
                 teh_pos.channel,

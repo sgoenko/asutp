@@ -154,7 +154,7 @@
                                     {% endif %}
                                 </td>
                                 <td class="text-center">
-                                    {% if entity.device_id|int == selected_device|int %}
+                                    {% if entity.device_id and entity.device_id|int == selected_device|int %}
                                         <strong>{{ entity.position }}</strong>
                                     {% else %}
                                         {{ entity.position }}

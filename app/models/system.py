@@ -143,7 +143,7 @@ class System:
                                     LEFT JOIN part ON device.part_id = part.id
                                 WHERE
                                     system.id = {self.id}
-                                ORDER BY part.manufacturer, part.model
+                                ORDER BY device.rack, device.slot, part.model
                                     """)
                 response = cursor.fetchall()
                 connection.close()

@@ -90,7 +90,7 @@
                         {% for system in summary %}
                         
                             <tr>
-                                <td class="text-center anim-a"><a target="new" href="{{ url_for('system.get', id=system.id )}}" class="text-decoration-none text-body" title="Json">
+                                <td class="text-center"><a target="new" href="{{ url_for('system.get', id=system.id )}}" class="text-decoration-none text-body" title="Json">
                                     {{ system.id }}</a>
                                 </td>
                                 <td class="text-center">{{ system.department }}</td>
@@ -99,7 +99,7 @@
                                 </td>
                                 <td class="text-center">{{ system.building }}</td>
                                 <td class="text-center">{{ system.phoneNumber }}</td>
-                                <td class="text-center anim-a"><a href="{{ url_for('system.show_simple', id=system.id )}}" class="text-decoration-none text-body" title="Краткие сведения">
+                                <td class="text-center"><a href="{{ url_for('system.show_simple', id=system.id )}}" class="text-decoration-none text-body" title="Краткие сведения">
                                     {{ system.number_of_devices }}</a>
                                 </td>
                                 <td class="text-center">

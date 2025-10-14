@@ -25,7 +25,7 @@
                         <ul class="pagination pagination-sm mb-0">
                             {% if pagination.page > 1 %}
                             <li class="page-item">
-                                <a class="page-link" href="{{ url_for('position.show', page=pagination.page-1, department=selected_department, system=selected_system, position=search_position, description=search_description, filters_hidden=filters_hidden) }}" title="Предыдущая">
+                                <a class="page-link" href="{{ url_for('position.show', page=pagination.page-1, department=selected_department, system=selected_system, model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}" title="Предыдущая">
                                     <i class="bi bi-chevron-left"></i>
                                 </a>
                             </li>
@@ -34,14 +34,14 @@
                             {% for page_num in range(1, pagination.pages + 1) %}
                                 {% if page_num >= pagination.page - 2 and page_num <= pagination.page + 2 %}
                                 <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
-                                    <a class="page-link" href="{{ url_for('position.show', page=page_num, department=selected_department, system=selected_system, position=search_position, description=search_description, filters_hidden=filters_hidden) }}">{{ page_num }}</a>
+                                    <a class="page-link" href="{{ url_for('position.show', page=page_num, department=selected_department, system=selected_system, model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}">{{ page_num }}</a>
                                 </li>
                                 {% endif %}
                             {% endfor %}
                             
                             {% if pagination.page < pagination.pages %}
                             <li class="page-item">
-                                <a class="page-link" href="{{ url_for('position.show', page=pagination.page+1, department=selected_department, system=selected_system, position=search_position, description=search_description, filters_hidden=filters_hidden) }}" title="Следующая">
+                                <a class="page-link" href="{{ url_for('position.show', page=pagination.page+1, department=selected_department, system=selected_system, model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}" title="Следующая">
                                     <i class="bi bi-chevron-right"></i>
                                 </a>
                             </li>
@@ -76,7 +76,7 @@
                                     {% endfor %}
                                 </select>
                             </div>
-                            <div class="col-md-2" style="width: 440px;">
+                            <div class="col-md-2" style="width: 400px;">
                                 <label for="system" class="form-label">Система</label>
                                 <select class="form-select" id="system" name="system">
                                     <option value="">Все</option>
@@ -85,12 +85,17 @@
                                     {% endfor %}
                                 </select>
                             </div>
-                            <div class="col-md-2" style="width: 200px;">
+                            <div class="col-md-2" style="width: 180px;">
+                                <label for="model" class="form-label">Модуль</label>
+                                <input type="text" class="form-control" id="model" name="model" 
+                                    placeholder="..." value="{{ search_model }}">
+                            </div>
+                            <div class="col-md-2" style="width: 180px;">
                                 <label for="position" class="form-label">Позиция</label>
                                 <input type="text" class="form-control" id="position" name="position" 
                                     placeholder="..." value="{{ search_position }}">
                             </div>
-                            <div class="col-md-2" style="width: 480px;">
+                            <div class="col-md-2" style="width: 400px;">
                                 <label for="description" class="form-label">Описание</label>
                                 <input type="text" class="form-control" id="description" name="description" 
                                     placeholder="..." value="{{ search_description }}">

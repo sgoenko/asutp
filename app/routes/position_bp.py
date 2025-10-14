@@ -20,6 +20,7 @@ def show():
     selected_department = request.args.get('department', type=int)
     selected_system = request.args.get('system', type=int)
     selected_device = request.args.get('device', type=int)
+    search_model = request.args.get('model', '').strip()
     search_position = request.args.get('position', '').strip()
     search_description = request.args.get('description', '').strip()
     page = request.args.get('page', 1, type=int)
@@ -31,7 +32,7 @@ def show():
     systems = get_systems(selected_department)
     
     # Получаем данные с пагинацией
-    result = position.get_list(selected_department, selected_system, search_position, search_description, page, per_page)
+    result = position.get_list(selected_department, selected_system, search_model, search_position, search_description, page, per_page)
     
     return render_template('position/list.html', 
                            list=result['positions'], 
@@ -40,6 +41,7 @@ def show():
                            systems=systems,
                            selected_system=selected_system,
                            selected_device=selected_device,
+                           search_model=search_model,
                            search_position=search_position,
                            search_description=search_description,
                            filters_hidden=filters_hidden,

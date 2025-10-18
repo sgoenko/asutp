@@ -74,7 +74,7 @@ def get_devices_ajax():
     for device in devices:
         device_list.append({
             'id': device['id'],
-            'text': f"{device['device']}, {device['rack']}, {device['slot']}"
+            'text': f"{device['rack']}, {device['slot']}, {device['device']}"
         })
     
     return jsonify(device_list)
@@ -104,7 +104,7 @@ def add():
         
         if selected_system:
             devices = system.get_connected_devices(selected_system)
-            form.device_id.choices = [(row['id'], f"{row['device']}, {row['rack']}, {row['slot']}") for row in devices]
+            form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     else:
         position.add(form)
         flash('Позиция успешно добавлена', 'success')
@@ -146,7 +146,7 @@ def edit(id):
                                     department=selected_department))
         form.populate_from_record(record)
         devices = system.get_connected_devices(form.system_id.data)
-        form.device_id.choices = [(row['id'], f"{row['device']}, {row['rack']}, {row['slot']}") for row in devices]
+        form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     else:
         position.update(form, id)
         flash('Позиция успешно обновлена', 'success')

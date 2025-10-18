@@ -635,11 +635,10 @@
         </div>
     </footer>
 
-    <!-- Bootstrap 5 JS Bundle -->
+    
     <script>
-        // Дополнительный JavaScript для улучшения UX
+        // JavaScript для улучшения UX
         document.addEventListener('DOMContentLoaded', function() {
-            
             // Инициализация карусели с паузой при наведении
             const carousel = document.getElementById('devicesCarousel');
             if (carousel) {
@@ -651,11 +650,7 @@
                 });
             }
         });
-    </script>
-
-
-    <!-- Скрипты для копирования информации в буфер обмена -->
-    <script>
+    
         // Функция для синхронизации ширины столбцов
         function syncColumnWidths() {
             const mainTable = document.getElementById('mainDevicesTable');
@@ -697,6 +692,7 @@
 
         window.addEventListener('resize', syncColumnWidths);
         
+        // Копированиt информации в буфер обмена
         function copyText(text) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
             return navigator.clipboard.writeText(text);

@@ -402,7 +402,7 @@ def get_connected_devices(id):
                 WHERE
                     system.id = %s AND device.rack IS NOT NULL AND device.slot IS NOT NULL
                 ORDER BY
-                    part.description ASC
+                    device.rack, device.slot, part.description ASC
             """, id)
             return cursor.fetchall()
         except Exception as e:

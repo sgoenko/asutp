@@ -23,7 +23,7 @@ def get(selected_department, description, phone_number, building, inv_number, co
                             room.phoneNumber,
                             building.title as building,
                             system.id,
-                            COUNT(system_to_device.device_id) AS number_of_devices 
+                            COUNT(DISTINCT system_to_device.device_id) AS number_of_devices 
                         FROM
                             system
                             JOIN subdep ON system.subdep_id = subdep.id

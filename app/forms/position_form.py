@@ -15,7 +15,7 @@ def NotEqualTo(fieldname, message=None):
 
 class PositionForm(FlaskForm):
     system_id = SelectField('Система', coerce=int, validators=[DataRequired()])
-    device_id = SelectField('Модуль, корзина, слот', coerce=int, validators=[Optional()])
+    device_id = SelectField('Корзина, слот, модуль', coerce=int, validators=[Optional()])
     channel = IntegerField('Канал', validators=[Optional()])
     name = StringField('Позиция', validators=[Optional()])
     description = StringField('Наименование', validators=[DataRequired()])

@@ -544,6 +544,8 @@
                                 <th>Назначение</th>
                                 <th>Серийный номер</th>
                                 <th>Инв. номер</th>
+                                <th>R</th>
+                                <th>S</th>
                                 <th>Обновление</th>
                                 <th>Проект</th>
                             </tr>
@@ -558,10 +560,10 @@
                                     <td>{{ model }}</td>
                                     <td>{{ manuf or '-' }}</td>
                                     <td>{{ purpose }}</td>
-                                    <td colspan="4"><span class="badge bg-primary">{{ items|length }} шт.</span></td>
+                                    <td colspan="6"><span class="badge bg-primary">{{ items|length }} шт.</span></td>
                                 </tr>
                                 <tr>
-                                    <td colspan="8" class="p-0">
+                                    <td colspan="10" class="p-0">
                                         <div id="grp{{ loop.index }}" class="collapse">
                                             <table class="table mb-0 inner-table">
                                                 <tbody>
@@ -573,6 +575,8 @@
                                                         <td></td>
                                                         <td>{{ device.serial_number or '-' }}</td>
                                                         <td>{{ device.inv_number or '-' }}</td>
+                                                        <td>{{ device.rack if device.rack is not none else '-' }}</td>
+                                                        <td>{{ device.slot if device.slot is not none else '-' }}</td>
                                                         <td>
                                                             {% if device.last_update %}
                                                             <span class="badge bg-success">{{ device.last_update }}</span>
@@ -597,6 +601,8 @@
                                     <td>{{ device.purpose }}</td>
                                     <td>{{ device.serial_number or '-' }}</td>
                                     <td>{{ device.inv_number or '-' }}</td>
+                                    <td>{{ device.rack if device.rack is not none else '-' }}</td>
+                                    <td>{{ device.slot if device.slot is not none else '-' }}</td>
                                     <td>
                                         {% if device.last_update %}
                                         <span class="badge bg-success">{{ device.last_update }}</span>
@@ -612,7 +618,7 @@
                     </table>
                 </div>
             </div>
-        </div>        
+        </div>      
     </div>
 
     <!-- Footer -->

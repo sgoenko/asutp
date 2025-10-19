@@ -289,9 +289,11 @@ def update(form, id):
 
             add_limits(form, cursor, id)
             connection.commit()
+            return True
         except Exception as e:
             print(e)
             connection.rollback()
+            return False
         finally:
             cursor.close()
 
@@ -341,9 +343,11 @@ def add(form):
 
             add_limits(form, cursor, id)
             connection.commit()
+            return True
         except Exception as e:
             print(e)
             connection.rollback()
+            return False
         finally:
             cursor.close()
 

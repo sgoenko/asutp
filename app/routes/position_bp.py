@@ -106,11 +106,17 @@ def add():
             devices = system.get_connected_devices(selected_system)
             form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     else:
-        position.add(form)
-        flash('Позиция успешно добавлена', 'success')
-        return redirect(url_for('position.show', 
-                                system=selected_system,
-                                department=selected_department))
+        if form.channel.data is None:
+            form.device_id.data = None
+        if position.add(form):
+            flash('Позиция успешно добавлена', 'success')
+            return redirect(url_for('position.show', 
+                                    system=selected_system,
+                                    department=selected_department))
+        else:
+            form.channel.errors += ('Канал занят',)
+            devices = system.get_connected_devices(form.system_id.data)
+            form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     
     return render_template('position/add_position.html', 
                            form=form,
@@ -148,11 +154,17 @@ def edit(id):
         devices = system.get_connected_devices(form.system_id.data)
         form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     else:
-        position.update(form, id)
-        flash('Позиция успешно обновлена', 'success')
-        return redirect(url_for('position.show', 
-                                system=selected_system,
-                                department=selected_department))
+        if form.channel.data is None:
+            form.device_id.data = None
+        if position.update(form, id):
+            flash('Позиция успешно обновлена', 'success')
+            return redirect(url_for('position.show', 
+                                    system=selected_system,
+                                    department=selected_department))
+        else:
+            form.channel.errors += ('Канал занят',)
+            devices = system.get_connected_devices(form.system_id.data)
+            form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     
     return render_template('position/edit_position.html', 
                            form=form, 

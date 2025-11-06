@@ -29,7 +29,6 @@ def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 def read_dbf_file(file_path):
-    """Чтение DBF файла с обработкой различных кодировок"""
     if not DBF_SUPPORT:
         raise ImportError("Библиотека dbfread не установлена. Установите: pip install dbfread")
     
@@ -91,7 +90,7 @@ def prepare_grafana_data(tags_df, archive_df, selected_tags=None, output_format=
 
 @trend_bp.route('/')
 def index():
-    return render_template('trend/index.html', dbf_support=DBF_SUPPORT)
+    return render_template('trend/prepare.html', dbf_support=DBF_SUPPORT)
 
 @trend_bp.route('/upload', methods=['POST'])
 def upload_files():
@@ -156,20 +155,6 @@ def upload_files():
         
     except Exception as e:
         return jsonify({'error': f'Ошибка обработки файлов: {str(e)}'}), 500
-
-@trend_bp.route('/export', methods=['POST'])
-def export_data():
-    try:
-        data = request.get_json()
-        selected_tags = data.get('selected_tags', [])
-        output_format = data.get('format', 'csv')
-        
-        # В реальном приложении здесь бы брали данные из сессии или БД
-        # Для демонстрации возвращаем ошибку
-        return jsonify({'error': 'Сначала загрузите файлы'}), 400
-        
-    except Exception as e:
-        return jsonify({'error': f'Ошибка экспорта: {str(e)}'}), 500
 
 @trend_bp.route('/process', methods=['POST'])
 def process_data():

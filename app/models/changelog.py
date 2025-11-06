@@ -24,7 +24,7 @@ def get_all(start_time, end_time, selected_department, selected_system, selected
                         SELECT
                             changelog.id,
                             changelog.date_time,
-                            SUBSTRING(changelog.reason, 1, 40) as reason,
+                            changelog.reason,
                             system.title as system,
                             project_type.type as project_type,
                             developer.`id` as developer_id,

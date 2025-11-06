@@ -150,14 +150,23 @@
                         
                             <tr>
                                 <td class="text-center">{{ entity.date_time }}</td>
-                                <td>{{ entity.reason }}</td>
+                                <td>
+                                    <span class="d-inline-block text-truncate" 
+                                        style="max-width: 200px;" 
+                                        data-bs-toggle="tooltip" 
+                                        data-bs-placement="top" 
+                                        data-bs-custom-class="wide-tooltip"  
+                                        title="{{ entity.reason }}">
+                                        {{ entity.reason}}
+                                    </span>
+                                </td>
                                 <td class="text-center">{{ entity.department }}</td>
                                 <td>{{ entity.system }}</td>
                                 <td class="text-center">{{ entity.project_type }}</td>
                                 <td>{{ entity.developer }}</td>
                                 <td>
                                     <span class="d-inline-block text-truncate" 
-                                        style="max-width: 150px;" 
+                                        style="max-width: 200px;" 
                                         data-bs-toggle="tooltip" 
                                         data-bs-placement="top" 
                                         data-bs-custom-class="wide-tooltip"  

@@ -1,0 +1,359 @@
+{% include 'main/header.html' %}
+{% include 'main/navbar.html' %}
+
+<head>
+<style>
+    .tags-container {
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    padding: 10px;
+}
+
+.form-check {
+    margin-bottom: 5px;
+}
+
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.navbar-brand {
+    font-weight: 600;
+}
+
+.btn {
+    border-radius: 0.375rem;
+}
+
+.alert {
+    border-radius: 0.375rem;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+}
+
+/* Стили для скроллбара */
+.tags-container::-webkit-scrollbar {
+    width: 8px;
+}
+
+.tags-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.tags-container::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+.tags-container::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+</style>    
+</head>
+
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <h5>Тренды</h5>    
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="mb-0"><i class="fas fa-upload"></i> Загрузка DBF файлов</h4>
+                        </div>
+                        <div class="card-body">
+                            {% if not dbf_support %}
+                            <div class="alert alert-warning">
+                                <strong>Внимание:</strong> Библиотека dbfread не установлена. 
+                                Установите: <code>pip install dbfread</code>
+                            </div>
+                            {% endif %}
+
+                            <form id="uploadForm" enctype="multipart/form-data">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="mb-3">
+                                    <label for="tags_file" class="form-label">Файл тегов (структура) *</label>
+                                    <input class="form-control" type="file" id="tags_file" name="tags_file" accept=".dbf" required>
+                                    <div class="form-text">DBF файл с полями: Tagname, TTagIndex</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="archive_file" class="form-label">Файл архивных данных *</label>
+                                    <input class="form-control" type="file" id="archive_file" name="archive_file" accept=".dbf" required>
+                                    <div class="form-text">DBF файл с полями: Date, Time, TagIndex, Value</div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary" id="uploadBtn">
+                                    <i class="fas fa-cloud-upload-alt"></i> Загрузить и анализировать
+                                </button>
+                            </form>
+
+                            <div id="loading" class="text-center mt-3" style="display: none;">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Загрузка...</span>
+                                </div>
+                                <p class="mt-2">Обработка файлов...</p>
+                            </div>
+
+                            <div id="tagsSection" style="display: none;" class="mt-4">
+                                <hr>
+                                <h5><i class="fas fa-tags"></i> Выбор тегов для экспорта</h5>
+                                
+                                <div class="mb-3">
+                                    <input type="text" class="form-control" id="tagSearch" placeholder="Поиск тегов...">
+                                </div>
+
+                                <div class="mb-3">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAllTags()">
+                                        <i class="fas fa-check-square"></i> Выбрать все
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="deselectAllTags()">
+                                        <i class="far fa-square"></i> Снять все
+                                    </button>
+                                </div>
+
+                                <div id="tagsContainer" class="tags-container"></div>
+
+                                <div class="mt-3">
+                                    <label class="form-label">Формат экспорта:</label>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="format" id="formatCsv" value="csv" checked>
+                                        <label class="form-check-label" for="formatCsv">CSV</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="format" id="formatJson" value="json">
+                                        <label class="form-check-label" for="formatJson">JSON</label>
+                                    </div>
+                                </div>
+
+                                <form id="exportForm" method="post" enctype="multipart/form-data" class="mt-3" onsubmit="return submitExportForm()">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="file" name="tags_file" id="tagsFileInput" style="display: none;">
+                                    <input type="file" name="archive_file" id="archiveFileInput" style="display: none;">
+                                    <button type="submit" class="btn btn-success" id="exportBtn">
+                                        <i class="fas fa-download"></i> Экспортировать выбранные теги
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div id="statsSection" style="display: none;" class="mt-3">
+                                <div class="alert alert-info">
+                                    <strong>Статистика:</strong>
+                                    <span id="statsText"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>  
+    </div>  
+</body>
+
+<script>
+let currentTags = [];
+let currentTagsFile = null;
+let currentArchiveFile = null;
+
+document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const tagsFile = document.getElementById('tags_file').files[0];
+    const archiveFile = document.getElementById('archive_file').files[0];
+    
+    if (!tagsFile || !archiveFile) {
+        alert('Пожалуйста, выберите оба файла');
+        return;
+    }
+    
+    // Сохраняем файлы для последующего использования
+    currentTagsFile = tagsFile;
+    currentArchiveFile = archiveFile;
+    
+    const formData = new FormData();
+    formData.append('tags_file', tagsFile);
+    formData.append('archive_file', archiveFile);
+    
+    // Добавляем CSRF-токен в FormData
+    const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+    formData.append('csrf_token', csrfToken);
+
+    const loading = document.getElementById('loading');
+    const uploadBtn = document.getElementById('uploadBtn');
+    
+    loading.style.display = 'block';
+    uploadBtn.disabled = true;
+    
+    try {
+        const response = await fetch('upload', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            currentTags = data.tags;
+            displayTags(data.tags);
+            displayStats(data.stats);
+            document.getElementById('tagsSection').style.display = 'block';
+        } else {
+            alert('Ошибка: ' + data.error);
+        }
+    } catch (error) {
+        alert('Ошибка загрузки: ' + error.message);
+    } finally {
+        loading.style.display = 'none';
+        uploadBtn.disabled = false;
+    }
+});
+
+document.getElementById('tagSearch').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const checkboxes = document.querySelectorAll('.tag-checkbox');
+    
+    checkboxes.forEach(checkbox => {
+        const label = checkbox.parentElement;
+        const tagName = label.textContent.toLowerCase();
+        
+        if (tagName.includes(searchTerm)) {
+            label.style.display = 'block';
+        } else {
+            label.style.display = 'none';
+        }
+    });
+});
+
+function displayTags(tags) {
+    const container = document.getElementById('tagsContainer');
+    container.innerHTML = '';
+    
+    tags.forEach(tag => {
+        const div = document.createElement('div');
+        div.className = 'form-check';
+        div.innerHTML = `
+            <input class="form-check-input tag-checkbox" type="checkbox" name="selected_tags[]" value="${tag}" id="tag_${tag}">
+            <label class="form-check-label" for="tag_${tag}">${tag}</label>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function displayStats(stats) {
+    const statsText = document.getElementById('statsText');
+    statsText.innerHTML = `
+        Тегов: ${stats.total_tags} | 
+        Записей: ${stats.total_records.toLocaleString()} |
+        Период: ${stats.date_range.min} - ${stats.date_range.max}
+    `;
+    document.getElementById('statsSection').style.display = 'block';
+}
+
+function selectAllTags() {
+    document.querySelectorAll('.tag-checkbox').forEach(checkbox => {
+        checkbox.checked = true;
+    });
+}
+
+function deselectAllTags() {
+    document.querySelectorAll('.tag-checkbox').forEach(checkbox => {
+        checkbox.checked = false;
+    });
+}
+
+// Обработка формы экспорта
+document.getElementById('exportForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const selectedTags = Array.from(document.querySelectorAll('.tag-checkbox:checked'))
+        .map(cb => cb.value);
+    
+    if (selectedTags.length === 0) {
+        alert('Выберите хотя бы один тег для экспорта');
+        return;
+    }
+    
+    // Получаем выбранный формат
+    const format = document.querySelector('input[name="format"]:checked').value;
+    console.log('Выбранный формат:', format);
+    
+    if (!currentTagsFile || !currentArchiveFile) {
+        alert('Файлы не загружены. Пожалуйста, загрузите файлы заново.');
+        return;
+    }
+    
+    const exportBtn = document.getElementById('exportBtn');
+    const originalText = exportBtn.innerHTML;
+    
+    exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Экспорт...';
+    exportBtn.disabled = true;
+    
+    try {
+        // Создаем FormData для отправки
+        const formData = new FormData();
+        formData.append('tags_file', currentTagsFile);
+        formData.append('archive_file', currentArchiveFile);
+        formData.append('format', format);
+        
+        // Добавляем CSRF-токен
+        const csrfToken = document.querySelector('#exportForm input[name="csrf_token"]').value;
+        formData.append('csrf_token', csrfToken);
+
+        // Добавляем выбранные теги
+        selectedTags.forEach(tag => {
+            formData.append('selected_tags[]', tag);
+        });
+        
+        // Отправляем запрос
+        const response = await fetch('/trend/process', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Ошибка сервера');
+        }
+        
+        // Создаем blob для скачивания
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        
+        // Определяем имя файла based on format
+        const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+        const extension = format === 'json' ? 'json' : 'csv';
+        a.download = `grafana_data_${timestamp}.${extension}`;
+        
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        
+    } catch (error) {
+        alert('Ошибка экспорта: ' + error.message);
+        console.error('Export error:', error);
+    } finally {
+        exportBtn.innerHTML = originalText;
+        exportBtn.disabled = false;
+    }
+});
+
+</script>

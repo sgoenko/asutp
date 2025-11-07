@@ -13,13 +13,6 @@ try:
 except ImportError:
     DBF_SUPPORT = False
 
-app = Flask(__name__)
-app.secret_key = 'your-secret-key-here'  
-app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max file size
-
-ALLOWED_EXTENSIONS = {'dbf'}
-UPLOAD_FOLDER = tempfile.gettempdir()
-
 trend_bp = Blueprint('trend', __name__)
 
 ALLOWED_EXTENSIONS = {'dbf'}
@@ -98,7 +91,6 @@ def upload_files():
         if not DBF_SUPPORT:
             return jsonify({'error': 'Библиотека dbfread не установлена. Установите: pip install dbfread'}), 400
         
-        # Получаем файлы
         tags_file = request.files.get('tags_file')
         archive_file = request.files.get('archive_file')
         
@@ -124,10 +116,10 @@ def upload_files():
         required_archive_columns = ['Date', 'Time', 'TagIndex', 'Value']
         
         if not all(col in tags_df.columns for col in required_tags_columns):
-            return jsonify({'error': f'Файл тегов должен содержать колонки: {required_tags_columns}'}), 400
+            return jsonify({'error': f'Файл тегов должен содержать поля: {required_tags_columns}'}), 400
         
         if not all(col in archive_df.columns for col in required_archive_columns):
-            return jsonify({'error': f'Файл архивных данных должен содержать колонки: {required_archive_columns}'}), 400
+            return jsonify({'error': f'Файл архивных данных должен содержать поля: {required_archive_columns}'}), 400
         
         # Получаем список тегов
         tags_list = tags_df['Tagname'].unique().tolist()
@@ -166,10 +158,7 @@ def process_data():
         tags_file = request.files.get('tags_file')
         archive_file = request.files.get('archive_file')
         selected_tags = request.form.getlist('selected_tags[]')
-        output_format = request.form.get('format', 'csv')  # Получаем формат из формы
-        
-        print(f"Выбранный формат: {output_format}")  # Для отладки
-        print(f"Выбранные теги: {selected_tags}")    # Для отладки
+        output_format = request.form.get('format', 'csv')  
         
         if not tags_file or not archive_file:
             return jsonify({'error': 'Необходимо загрузить оба файла'}), 400

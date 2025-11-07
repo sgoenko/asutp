@@ -146,9 +146,19 @@
                                     <input type="file" name="tags_file" id="tagsFileInput" style="display: none;">
                                     <input type="file" name="archive_file" id="archiveFileInput" style="display: none;">
                                     <button type="submit" class="btn btn-success" id="exportBtn">
-                                        <i class="fas fa-download"></i> Экспортировать выбранные теги
+                                        <i class="fas fa-download"></i> Экспортировать в файл
                                     </button>
                                 </form>
+
+                                <form id="databaseForm" enctype="multipart/form-data" class="mt-3">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="file" name="tags_file" id="dbTagsFileInput" style="display: none;">
+                                    <input type="file" name="archive_file" id="dbArchiveFileInput" style="display: none;">
+                                    <button type="submit" class="btn btn-info" id="databaseBtn">
+                                        <i class="fas fa-database"></i> Записать в базу данных
+                                    </button>
+                                </form>
+
                             </div>
 
                             <div id="statsSection" style="display: none;" class="mt-3">
@@ -356,4 +366,69 @@ document.getElementById('exportForm').addEventListener('submit', async function(
     }
 });
 
+// Обработка формы записи в базу данных
+document.getElementById('databaseForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const selectedTags = Array.from(document.querySelectorAll('.tag-checkbox:checked'))
+        .map(cb => cb.value);
+    
+    if (selectedTags.length === 0) {
+        alert('Выберите хотя бы один тег для записи в базу данных');
+        return;
+    }
+    
+    if (!currentTagsFile || !currentArchiveFile) {
+        alert('Файлы не загружены, загрузите файлы заново.');
+        return;
+    }
+    
+    const databaseBtn = document.getElementById('databaseBtn');
+    const originalText = databaseBtn.innerHTML;
+    
+    databaseBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Запись в БД...';
+    databaseBtn.disabled = true;
+    
+    try {
+        // Создаем FormData для отправки
+        const formData = new FormData();
+        formData.append('tags_file', currentTagsFile);
+        formData.append('archive_file', currentArchiveFile);
+        formData.append('action', 'save_to_db'); // Добавляем действие
+        
+        // Добавляем CSRF-токен
+        const csrfToken = document.querySelector('#databaseForm input[name="csrf_token"]').value;
+        formData.append('csrf_token', csrfToken);
+
+        // Добавляем выбранные теги
+        selectedTags.forEach(tag => {
+            formData.append('selected_tags[]', tag);
+        });
+        
+        // Отправляем запрос
+        const response = await fetch('/trend/process', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (!response.ok) {
+            throw new Error(result.error || 'Ошибка сервера');
+        }
+        
+        if (result.success) {
+            alert(`Данные успешно записаны в базу данных!\n\nСтатистика:\n- Тегов: ${result.stats.tags_count}\n- Записей: ${result.stats.records_count}\n- Временной диапазон: ${result.stats.time_range}`);
+        } else {
+            throw new Error(result.error || 'Неизвестная ошибка');
+        }
+        
+    } catch (error) {
+        alert('Ошибка записи в базу данных: ' + error.message);
+        console.error('Database save error:', error);
+    } finally {
+        databaseBtn.innerHTML = originalText;
+        databaseBtn.disabled = false;
+    }
+});
 </script>

@@ -6,6 +6,8 @@ import tempfile
 from datetime import datetime
 from werkzeug.utils import secure_filename
 import io
+import app.utils.db_connect as db_connect
+import pymysql
 
 try:
     import dbfread
@@ -20,6 +22,74 @@ UPLOAD_FOLDER = tempfile.gettempdir()
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+def save_to_database(grafana_data):
+    if not grafana_data:
+        return {'tags_count': 0, 'records_count': 0, 'time_range': 'нет данных'}
+    
+    connection = db_connect.get_connection()
+    try:
+        with connection.cursor() as cursor:
+            # Собираем уникальные теги
+            unique_tags = set()
+            min_time = None
+            max_time = None
+            
+            for record in grafana_data:
+                unique_tags.add((record['tag_index'], record['tag_name']))
+                
+                # Преобразуем timestamp обратно в datetime
+                record_time = datetime.fromtimestamp(record['timestamp'] / 1000)
+                
+                if min_time is None or record_time < min_time:
+                    min_time = record_time
+                if max_time is None or record_time > max_time:
+                    max_time = record_time
+            
+            # 1. Записываем теги в grafana_asutp_data_name
+            tags_count = 0
+            for tag_index, tag_name in unique_tags:
+                # Проверяем, существует ли уже тег
+                cursor.execute(
+                    "SELECT tag_index FROM grafana_asutp_data_name WHERE tag_index = %s",
+                    (tag_index,)
+                )
+                if not cursor.fetchone():
+                    # Вставляем новый тег
+                    cursor.execute(
+                        "INSERT INTO grafana_asutp_data_name (tag_index, name) VALUES (%s, %s)",
+                        (tag_index, tag_name)
+                    )
+                    tags_count += 1
+            
+            # 2. Записываем данные в grafana_asutp_data
+            records_count = 0
+            for record in grafana_data:
+                # Преобразуем timestamp обратно в datetime для базы данных
+                record_datetime = datetime.fromtimestamp(record['timestamp'] / 1000)
+                
+                # Вставляем запись данных
+                cursor.execute(
+                    """INSERT INTO grafana_asutp_data 
+                       (tag_index, date_and_time, value) 
+                       VALUES (%s, %s, %s)""",
+                    (record['tag_index'], record_datetime, record['value'])
+                )
+                records_count += 1
+            
+            connection.commit()
+            
+            return {
+                'tags_count': tags_count,
+                'records_count': records_count,
+                'time_range': f"{min_time.strftime('%Y-%m-%d %H:%M:%S')} - {max_time.strftime('%Y-%m-%d %H:%M:%S')}" if min_time and max_time else 'нет данных'
+            }
+            
+    except pymysql.MySQLError as e:
+        connection.rollback()
+        raise Exception(f"Ошибка базы данных: {str(e)}")
+    finally:
+        connection.close()
 
 def read_dbf_file(file_path):
     if not DBF_SUPPORT:
@@ -158,7 +228,8 @@ def process_data():
         tags_file = request.files.get('tags_file')
         archive_file = request.files.get('archive_file')
         selected_tags = request.form.getlist('selected_tags[]')
-        output_format = request.form.get('format', 'csv')  
+        output_format = request.form.get('format', 'csv')
+        action = request.form.get('action', 'export') 
         
         if not tags_file or not archive_file:
             return jsonify({'error': 'Необходимо загрузить оба файла'}), 400
@@ -182,28 +253,42 @@ def process_data():
         if not grafana_data:
             return jsonify({'error': 'Нет данных для выбранных тегов'}), 400
         
-        # Создаем выходной файл
-        if output_format == 'csv':
-            output_df = pd.DataFrame(grafana_data)
-            output = output_df.to_csv(index=False, encoding='utf-8')
-            mimetype = 'text/csv'
-            filename = f'grafana_data_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv'
-        else:  # json
-            output = json.dumps(grafana_data, indent=2, ensure_ascii=False)
-            mimetype = 'application/json'
-            filename = f'grafana_data_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
-        
-        # Очищаем временные файлы
-        os.unlink(tags_path)
-        os.unlink(archive_path)
-        
-        # Отправляем файл
-        return send_file(
-            io.BytesIO(output.encode('utf-8')),
-            mimetype=mimetype,
-            as_attachment=True,
-            download_name=filename
-        )
+        # Обрабатываем действие
+        if action == 'save_to_db':
+            # Записываем в базу данных
+            stats = save_to_database(grafana_data)
+            
+            # Очищаем временные файлы
+            os.unlink(tags_path)
+            os.unlink(archive_path)
+            
+            return jsonify({
+                'success': True,
+                'stats': stats
+            })
+        else:
+            # Экспорт в файл (оригинальная логика)
+            if output_format == 'csv':
+                output_df = pd.DataFrame(grafana_data)
+                output = output_df.to_csv(index=False, encoding='utf-8')
+                mimetype = 'text/csv'
+                filename = f'grafana_data_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv'
+            else:  # json
+                output = json.dumps(grafana_data, indent=2, ensure_ascii=False)
+                mimetype = 'application/json'
+                filename = f'grafana_data_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
+            
+            # Очищаем временные файлы
+            os.unlink(tags_path)
+            os.unlink(archive_path)
+            
+            # Отправляем файл
+            return send_file(
+                io.BytesIO(output.encode('utf-8')),
+                mimetype=mimetype,
+                as_attachment=True,
+                download_name=filename
+            )
         
     except Exception as e:
         return jsonify({'error': f'Ошибка обработки: {str(e)}'}), 500

@@ -70,7 +70,7 @@ def delete_data_set(set_id):
 
 def save(grafana_data, set_id):
     if not grafana_data:
-        return {'tags_count': 0, 'records_count': 0, 'time_range': 'нет данных'}
+        return 
     
     connection = db_connect.get_connection()
     try:
@@ -90,22 +90,10 @@ def save(grafana_data, set_id):
 
             # Собираем уникальные теги
             unique_tags = set()
-            min_time = None
-            max_time = None
-            
             for record in grafana_data:
                 unique_tags.add((record['tag_index'], record['tag_name']))
-                
-                # Преобразуем timestamp в datetime
-                record_time = datetime.fromtimestamp(record['timestamp'] / 1000)
-                
-                if min_time is None or record_time < min_time:
-                    min_time = record_time
-                if max_time is None or record_time > max_time:
-                    max_time = record_time
             
             # Записываем теги в grafana_asutp_data_name
-            tags_count = 0
             for tag_index, tag_name in unique_tags:
                 # Проверяем, существует ли уже тег в этом наборе
                 cursor.execute(
@@ -118,10 +106,8 @@ def save(grafana_data, set_id):
                         "INSERT INTO grafana_asutp_data_name (set_id, tag_index, name) VALUES (%s, %s, %s)",
                         (set_id, tag_index, tag_name)
                     )
-                    tags_count += 1
             
             # Записываем данные в grafana_asutp_data
-            records_count = 0
             for record in grafana_data:
                 # Преобразуем timestamp в datetime
                 record_datetime = datetime.fromtimestamp(record['timestamp'] / 1000)
@@ -133,16 +119,9 @@ def save(grafana_data, set_id):
                        VALUES (%s, %s, %s, %s)""",
                     (set_id, record['tag_index'], record_datetime, record['value'])
                 )
-                records_count += 1
             
             connection.commit()
-            
-            return {
-                'tags_count': tags_count,
-                'records_count': records_count,
-                'time_range': f"{min_time.strftime('%Y-%m-%d %H:%M:%S')} - {max_time.strftime('%Y-%m-%d %H:%M:%S')}" if min_time and max_time else 'нет данных',
-                'set_id': set_id
-            }
+            return 
             
     except pymysql.MySQLError as e:
         connection.rollback()

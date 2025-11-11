@@ -167,7 +167,7 @@ def process_data():
         tags_file = request.files.get('tags_file')
         archive_file = request.files.get('archive_file')
         selected_tags = request.form.getlist('selected_tags[]')
-        action = request.form.get('action', 'export')
+        action = request.form.get('action', 'save_to_db')
         set_id = request.form.get('set_id', type=int)
         
         if not tags_file or not archive_file:
@@ -197,15 +197,14 @@ def process_data():
             return jsonify({'error': 'Нет данных для выбранных тегов'}), 400
         
         if action == 'save_to_db':
-            stats = grafana.save(grafana_data, set_id)
+            grafana.save(grafana_data, set_id)
             
             # Очищаем временные файлы
             os.unlink(tags_path)
             os.unlink(archive_path)
             
             return jsonify({
-                'success': True,
-                'stats': stats
+                'success': True
             })
         
     except Exception as e:

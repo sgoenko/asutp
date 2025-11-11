@@ -231,22 +231,7 @@
                                         <!-- Список наборов данных будет загружен здесь -->
                                     </div>
 
-                                    <div class="alert alert-info mt-2">
-                                        <small>
-                                            <i class="fas fa-info-circle"></i> 
-                                            Выберите существующий набор данных или создайте новый для записи данных.
-                                        </small>
-                                    </div>
                                 </div>
-
-                                <form id="exportForm" enctype="multipart/form-data" class="mt-3">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <input type="file" name="tags_file" id="tagsFileInput" style="display: none;">
-                                    <input type="file" name="archive_file" id="archiveFileInput" style="display: none;">
-                                    <button type="submit" class="btn btn-success" id="exportBtn">
-                                        <i class="fas fa-download"></i> Экспортировать в файл
-                                    </button>
-                                </form>
 
                                 <form id="databaseForm" enctype="multipart/form-data" class="mt-3">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -254,10 +239,9 @@
                                     <input type="file" name="tags_file" id="dbTagsFileInput" style="display: none;">
                                     <input type="file" name="archive_file" id="dbArchiveFileInput" style="display: none;">
                                     <button type="submit" class="btn btn-info" id="databaseBtn" disabled>
-                                        <i class="fas fa-database"></i> Записать в базу данных
+                                        <i class="fas fa-database"></i> Добавить в выбранный набор
                                     </button>
                                 </form>
-
                             </div>
 
                             <div id="statsSection" style="display: none;" class="mt-3">
@@ -323,9 +307,6 @@ function displayDataSets(dataSets) {
                     <div><strong>${dataSet.description}</strong></div>
                     <div class="data-set-info">ID: ${dataSet.id} | Создан: ${new Date(dataSet.time).toLocaleDateString() + ' ' + new Date(dataSet.time).toLocaleTimeString()}</div>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="deleteDataSet(${dataSet.id}, event)">
-                    <i class="fas fa-times"></i>
-                </button>
             </div>
         `;
         
@@ -573,86 +554,6 @@ function deselectAllTags() {
         checkbox.checked = false;
     });
 }
-
-// Обработка формы экспорта
-document.getElementById('exportForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    
-    const selectedTags = Array.from(document.querySelectorAll('.tag-checkbox:checked'))
-        .map(cb => cb.value);
-    
-    if (selectedTags.length === 0) {
-        alert('Выберите хотя бы один тег для экспорта');
-        return;
-    }
-    
-    // Получаем выбранный формат
-    const format = document.querySelector('input[name="format"]:checked').value;
-    console.log('Выбранный формат:', format);
-    
-    if (!currentTagsFile || !currentArchiveFile) {
-        alert('Файлы не загружены, загрузите файлы заново.');
-        return;
-    }
-    
-    const exportBtn = document.getElementById('exportBtn');
-    const originalText = exportBtn.innerHTML;
-    
-    exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Экспорт...';
-    exportBtn.disabled = true;
-    
-    try {
-        // Создаем FormData для отправки
-        const formData = new FormData();
-        formData.append('tags_file', currentTagsFile);
-        formData.append('archive_file', currentArchiveFile);
-        formData.append('format', format);
-        
-        // Добавляем CSRF-токен
-        const csrfToken = document.querySelector('#exportForm input[name="csrf_token"]').value;
-        formData.append('csrf_token', csrfToken);
-
-        // Добавляем выбранные теги
-        selectedTags.forEach(tag => {
-            formData.append('selected_tags[]', tag);
-        });
-        
-        // Отправляем запрос
-        const response = await fetch('/trend/process', {
-            method: 'POST',
-            body: formData
-        });
-        
-        if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.error || 'Ошибка сервера');
-        }
-        
-        // Создаем blob для скачивания
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.style.display = 'none';
-        a.href = url;
-        
-        // Определяем имя файла based on format
-        const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-        const extension = format === 'json' ? 'json' : 'csv';
-        a.download = `grafana_data_${timestamp}.${extension}`;
-        
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
-        
-    } catch (error) {
-        alert('Ошибка экспорта: ' + error.message);
-        console.error('Export error:', error);
-    } finally {
-        exportBtn.innerHTML = originalText;
-        exportBtn.disabled = false;
-    }
-});
 
 // Обработка формы записи в базу данных
 document.getElementById('databaseForm').addEventListener('submit', async function(e) {

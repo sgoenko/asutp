@@ -167,7 +167,6 @@ def process_data():
         tags_file = request.files.get('tags_file')
         archive_file = request.files.get('archive_file')
         selected_tags = request.form.getlist('selected_tags[]')
-        output_format = request.form.get('format', 'csv')
         action = request.form.get('action', 'export')
         set_id = request.form.get('set_id', type=int)
         
@@ -192,13 +191,12 @@ def process_data():
         archive_df = read_dbf_file(archive_path)
         
         # Подготавливаем данные
-        grafana_data = grafana.prepare_data(tags_df, archive_df, selected_tags, output_format)
+        grafana_data = grafana.prepare_data(tags_df, archive_df, selected_tags)
         
         if not grafana_data:
             return jsonify({'error': 'Нет данных для выбранных тегов'}), 400
         
         if action == 'save_to_db':
-            # Записываем в базу данных
             stats = grafana.save(grafana_data, set_id)
             
             # Очищаем временные файлы
@@ -209,29 +207,6 @@ def process_data():
                 'success': True,
                 'stats': stats
             })
-        else:
-            # Экспорт в файл 
-            if output_format == 'csv':
-                output_df = pd.DataFrame(grafana_data)
-                output = output_df.to_csv(index=False, encoding='utf-8')
-                mimetype = 'text/csv'
-                filename = f'grafana_data_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv'
-            else:  # json
-                output = json.dumps(grafana_data, indent=2, ensure_ascii=False)
-                mimetype = 'application/json'
-                filename = f'grafana_data_{datetime.now().strftime("%Y%m%d_%H%M%S")}.json'
-            
-            # Очищаем временные файлы
-            os.unlink(tags_path)
-            os.unlink(archive_path)
-            
-            # Отправляем файл
-            return send_file(
-                io.BytesIO(output.encode('utf-8')),
-                mimetype=mimetype,
-                as_attachment=True,
-                download_name=filename
-            )
         
     except Exception as e:
         return jsonify({'error': f'Ошибка обработки: {str(e)}'}), 500

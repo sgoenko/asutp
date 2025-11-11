@@ -83,6 +83,11 @@ def save(grafana_data, set_id):
             if not cursor.fetchone():
                 raise Exception(f"Набор данных с ID {set_id} не существует")
             
+            cursor.execute("SELECT MAX(tag_index) as off FROM grafana_asutp_data_name WHERE set_id = %s", set_id)
+            offset = cursor.fetchone()['off']
+            if offset is None:
+                offset = 0
+
             # Собираем уникальные теги
             unique_tags = set()
             min_time = None
@@ -145,7 +150,7 @@ def save(grafana_data, set_id):
     finally:
         connection.close()
 
-def prepare_data(tags_df, archive_df, selected_tags=None, output_format='csv'):
+def prepare_data(tags_df, archive_df, selected_tags=None):
     # Создаем mapping тегов
     tag_mapping = dict(zip(tags_df['TTagIndex'], tags_df['Tagname']))
     

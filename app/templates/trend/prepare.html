@@ -321,7 +321,7 @@ function displayDataSets(dataSets) {
             <div class="d-flex justify-content-between align-items-start">
                 <div class="flex-grow-1">
                     <div><strong>${dataSet.description}</strong></div>
-                    <div class="data-set-info">ID: ${dataSet.id} | Создан: ${new Date(dataSet.time).toLocaleString()}</div>
+                    <div class="data-set-info">ID: ${dataSet.id} | Создан: ${new Date(dataSet.time).toLocaleDateString() + ' ' + new Date(dataSet.time).toLocaleTimeString()}</div>
                 </div>
                 <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="deleteDataSet(${dataSet.id}, event)">
                     <i class="fas fa-times"></i>

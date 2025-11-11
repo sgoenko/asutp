@@ -97,6 +97,27 @@
 .tags-container::-webkit-scrollbar-thumb:hover,
 .data-sets-container::-webkit-scrollbar-thumb:hover {
     background: #a8a8a8;
+
+.data-set-item .btn-sm {
+    padding: 0.15rem 0.3rem;
+    font-size: 0.75rem;
+}
+
+.data-set-item:hover .btn-outline-danger {
+    border-color: #dc3545;
+    color: #dc3545;
+}
+
+.data-set-item.selected .btn-outline-danger {
+    border-color: white;
+    color: white;
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.data-set-item.selected .btn-outline-danger:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
 }
 </style>    
 </head>
@@ -188,6 +209,9 @@
                                         </button>
                                         <button type="button" class="btn btn-outline-secondary btn-sm" onclick="refreshDataSets()">
                                             <i class="fas fa-sync-alt"></i> Обновить список
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteSelectedDataSet()" id="deleteDataSetBtn" disabled>
+                                            <i class="fas fa-trash"></i> Удалить выбранный набор
                                         </button>
                                     </div>
 
@@ -294,13 +318,90 @@ function displayDataSets(dataSets) {
         }
         
         div.innerHTML = `
-            <div><strong>${dataSet.description}</strong></div>
-            <div class="data-set-info">ID: ${dataSet.id} | Создан: ${new Date(dataSet.time).toLocaleString()}</div>
+            <div class="d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1">
+                    <div><strong>${dataSet.description}</strong></div>
+                    <div class="data-set-info">ID: ${dataSet.id} | Создан: ${new Date(dataSet.time).toLocaleString()}</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="deleteDataSet(${dataSet.id}, event)">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
         `;
         
-        div.onclick = () => selectDataSet(dataSet.id, div);
+        div.onclick = (e) => {
+            if (!e.target.closest('.btn')) {
+                selectDataSet(dataSet.id, div);
+            }
+        };
         container.appendChild(div);
     });
+}
+
+function deleteDataSet(setId, event) {
+    // Останавливаем всплытие события, чтобы не активировался выбор набора
+    if (event) {
+        event.stopPropagation();
+    }
+    
+    if (!confirm(`Вы уверены, что хотите удалить набор данных ID: ${setId}?\n\nЭто действие удалит все связанные теги и данные и не может быть отменено.`)) {
+        return;
+    }
+    
+    performDataSetDeletion(setId);
+}
+
+function deleteSelectedDataSet() {
+    if (!selectedSetId) {
+        alert('Выберите набор данных для удаления');
+        return;
+    }
+    
+    if (!confirm(`Вы уверены, что хотите удалить выбранный набор данных ID: ${selectedSetId}?\n\nЭто действие удалит все связанные теги и данные и не может быть отменено.`)) {
+        return;
+    }
+    
+    performDataSetDeletion(selectedSetId);
+}
+
+async function performDataSetDeletion(setId) {
+    try {
+        // Получаем CSRF-токен
+        const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+        
+        const response = await fetch('/trend/delete-data-set', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({ 
+                set_id: setId
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert(data.message);
+            
+            // Если удаляли выбранный набор, сбрасываем выбор
+            if (selectedSetId === setId) {
+                selectedSetId = null;
+                document.getElementById('selectedSetId').value = '';
+                document.getElementById('databaseBtn').disabled = true;
+                document.getElementById('deleteDataSetBtn').disabled = true;
+            }
+            
+            // Обновляем список наборов
+            refreshDataSets();
+        } else {
+            alert('Ошибка удаления набора данных: ' + data.error);
+        }
+    } catch (error) {
+        alert('Ошибка удаления набора данных: ' + error.message);
+        console.error('Delete data set error:', error);
+    }
 }
 
 function selectDataSet(setId, element) {
@@ -314,8 +415,9 @@ function selectDataSet(setId, element) {
     selectedSetId = setId;
     document.getElementById('selectedSetId').value = setId;
     
-    // Активируем кнопку записи в БД
+    // Активируем кнопки
     document.getElementById('databaseBtn').disabled = false;
+    document.getElementById('deleteDataSetBtn').disabled = false;
 }
 
 function showCreateDataSetForm() {

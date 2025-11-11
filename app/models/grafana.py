@@ -3,13 +3,86 @@ from datetime import datetime
 import pymysql
 import pandas as pd
 
-def save(grafana_data):
+def get_data_sets():
+    connection = db_connect.get_connection()
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT id, description, time FROM grafana_asutp_data_set ORDER BY time DESC"
+            )
+            result = cursor.fetchall()
+            return [{'id': row['id'], 'description': row['description'], 'time': row['time']} for row in result]
+    except pymysql.MySQLError as e:
+        raise Exception(f"Ошибка базы данных: {str(e)}")
+    finally:
+        connection.close()
+
+def create_data_set(description):
+    connection = db_connect.get_connection()
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO grafana_asutp_data_set (description, time) VALUES (%s, NOW())",
+                (description,)
+            )
+            connection.commit()
+            return cursor.lastrowid
+    except pymysql.MySQLError as e:
+        connection.rollback()
+        raise Exception(f"Ошибка базы данных: {str(e)}")
+    finally:
+        connection.close()
+
+def delete_data_set(set_id):
+    connection = db_connect.get_connection()
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT id FROM grafana_asutp_data_set WHERE id = %s",
+                (set_id,)
+            )
+            if not cursor.fetchone():
+                raise Exception(f"Набор данных с ID {set_id} не существует")
+            
+            cursor.execute(
+                "DELETE FROM grafana_asutp_data WHERE set_id = %s",
+                (set_id,)
+            )
+            
+            cursor.execute(
+                "DELETE FROM grafana_asutp_data_name WHERE set_id = %s",
+                (set_id,)
+            )
+            
+            cursor.execute(
+                "DELETE FROM grafana_asutp_data_set WHERE id = %s",
+                (set_id,)
+            )
+            
+            connection.commit()
+            return True
+            
+    except pymysql.MySQLError as e:
+        connection.rollback()
+        raise Exception(f"Ошибка базы данных: {str(e)}")
+    finally:
+        connection.close()
+
+def save(grafana_data, set_id):
     if not grafana_data:
         return {'tags_count': 0, 'records_count': 0, 'time_range': 'нет данных'}
     
     connection = db_connect.get_connection()
     try:
         with connection.cursor() as cursor:
+            # Проверяем существование set_id
+            cursor.execute(
+                "SELECT id FROM grafana_asutp_data_set WHERE id = %s",
+                (set_id,)
+            )
+            if not cursor.fetchone():
+                raise Exception(f"Набор данных с ID {set_id} не существует")
+            
             # Собираем уникальные теги
             unique_tags = set()
             min_time = None
@@ -29,16 +102,16 @@ def save(grafana_data):
             # Записываем теги в grafana_asutp_data_name
             tags_count = 0
             for tag_index, tag_name in unique_tags:
-                # Проверяем, существует ли уже тег
+                # Проверяем, существует ли уже тег в этом наборе
                 cursor.execute(
-                    "SELECT tag_index FROM grafana_asutp_data_name WHERE tag_index = %s",
-                    (tag_index,)
+                    "SELECT tag_index FROM grafana_asutp_data_name WHERE set_id = %s AND tag_index = %s",
+                    (set_id, tag_index)
                 )
                 if not cursor.fetchone():
                     # Вставляем новый тег
                     cursor.execute(
-                        "INSERT INTO grafana_asutp_data_name (tag_index, name) VALUES (%s, %s)",
-                        (tag_index, tag_name)
+                        "INSERT INTO grafana_asutp_data_name (set_id, tag_index, name) VALUES (%s, %s, %s)",
+                        (set_id, tag_index, tag_name)
                     )
                     tags_count += 1
             
@@ -51,9 +124,9 @@ def save(grafana_data):
                 # Вставляем запись данных
                 cursor.execute(
                     """INSERT INTO grafana_asutp_data 
-                       (tag_index, date_and_time, value) 
-                       VALUES (%s, %s, %s)""",
-                    (record['tag_index'], record_datetime, record['value'])
+                       (set_id, tag_index, date_and_time, value) 
+                       VALUES (%s, %s, %s, %s)""",
+                    (set_id, record['tag_index'], record_datetime, record['value'])
                 )
                 records_count += 1
             
@@ -62,7 +135,8 @@ def save(grafana_data):
             return {
                 'tags_count': tags_count,
                 'records_count': records_count,
-                'time_range': f"{min_time.strftime('%Y-%m-%d %H:%M:%S')} - {max_time.strftime('%Y-%m-%d %H:%M:%S')}" if min_time and max_time else 'нет данных'
+                'time_range': f"{min_time.strftime('%Y-%m-%d %H:%M:%S')} - {max_time.strftime('%Y-%m-%d %H:%M:%S')}" if min_time and max_time else 'нет данных',
+                'set_id': set_id
             }
             
     except pymysql.MySQLError as e:

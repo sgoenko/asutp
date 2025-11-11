@@ -45,8 +45,55 @@ def read_dbf_file(file_path):
 
 @trend_bp.route('/')
 def index():
-    return render_template('trend/prepare.html', dbf_support=DBF_SUPPORT)
+    # Получаем список существующих наборов данных
+    data_sets = []
+    try:
+        data_sets = grafana.get_data_sets()
+    except Exception as e:
+        print(f"Ошибка получения наборов данных: {e}")
+    
+    return render_template('trend/prepare.html', 
+                         dbf_support=DBF_SUPPORT,
+                         data_sets=data_sets)
 
+@trend_bp.route('/data-sets', methods=['GET'])
+def get_data_sets():
+    try:
+        data_sets = grafana.get_data_sets()
+        return jsonify({'success': True, 'data_sets': data_sets})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@trend_bp.route('/create-data-set', methods=['POST'])
+def create_data_set():
+    try:
+        data = request.get_json()
+        description = data.get('description', '').strip()
+        
+        if not description:
+            return jsonify({'success': False, 'error': 'Описание не может быть пустым'}), 400
+        
+        set_id = grafana.create_data_set(description)
+        return jsonify({'success': True, 'set_id': set_id, 'description': description})
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@trend_bp.route('/delete-data-set', methods=['POST'])
+def delete_data_set():
+    try:
+        data = request.get_json()
+        set_id = data.get('set_id')
+        
+        if not set_id:
+            return jsonify({'success': False, 'error': 'ID набора данных не указан'}), 400
+        
+        grafana.delete_data_set(set_id)
+        return jsonify({'success': True, 'message': f'Набор данных {set_id} успешно удален'})
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+    
 @trend_bp.route('/upload', methods=['POST'])
 def upload_files():
     try:
@@ -121,13 +168,18 @@ def process_data():
         archive_file = request.files.get('archive_file')
         selected_tags = request.form.getlist('selected_tags[]')
         output_format = request.form.get('format', 'csv')
-        action = request.form.get('action', 'export') 
+        action = request.form.get('action', 'export')
+        set_id = request.form.get('set_id', type=int)
         
         if not tags_file or not archive_file:
             return jsonify({'error': 'Необходимо загрузить оба файла'}), 400
         
         if not selected_tags:
             return jsonify({'error': 'Выберите хотя бы один тег'}), 400
+        
+        # Для записи в БД проверяем set_id
+        if action == 'save_to_db' and not set_id:
+            return jsonify({'error': 'Не выбран набор данных'}), 400
         
         # Сохраняем и читаем файлы
         tags_path = os.path.join(UPLOAD_FOLDER, secure_filename(tags_file.filename))
@@ -147,7 +199,7 @@ def process_data():
         
         if action == 'save_to_db':
             # Записываем в базу данных
-            stats = grafana.save(grafana_data)
+            stats = grafana.save(grafana_data, set_id)
             
             # Очищаем временные файлы
             os.unlink(tags_path)

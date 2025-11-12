@@ -1,11 +1,9 @@
-from flask import Blueprint, render_template, request, jsonify, send_file
+from flask import Blueprint, render_template, request, jsonify
+from flask_login import login_required
 import pandas as pd
-import json
 import os
 import tempfile
-from datetime import datetime
 from werkzeug.utils import secure_filename
-import io
 import app.models.grafana as grafana
 
 try:
@@ -45,6 +43,7 @@ def read_dbf_file(file_path):
     raise ValueError("Не удалось прочитать DBF файл с доступными кодировками")
 
 @trend_bp.route('/')
+@login_required
 def index():
     # Получаем список существующих наборов данных
     data_sets = []
@@ -97,6 +96,7 @@ def delete_data_set():
         return jsonify({'success': False, 'error': str(e)}), 500
     
 @trend_bp.route('/upload', methods=['POST'])
+@login_required
 def upload_files():
     try:
         if not DBF_SUPPORT:
@@ -196,6 +196,7 @@ def upload_files():
         return jsonify({'error': f'Ошибка обработки файлов: {str(e)}'}), 500
 
 @trend_bp.route('/process', methods=['POST'])
+@login_required
 def process_data():
     try:
         if not DBF_SUPPORT:

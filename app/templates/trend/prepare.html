@@ -119,7 +119,7 @@
     background-color: rgba(255, 255, 255, 0.3);
 }
 
-/* Новые стили для множественной загрузки */
+/* стили для множественной загрузки */
 .file-input-group {
     margin-bottom: 10px;
 }
@@ -130,6 +130,7 @@
     padding: 20px;
     text-align: center;
     background-color: #f8f9fa;
+    color:#813e3e;
     transition: border-color 0.3s;
 }
 
@@ -140,6 +141,7 @@
 
 .file-list {
     margin-top: 10px;
+    color: #770d0d;
 }
 
 .file-item {
@@ -160,6 +162,35 @@
     color: #dc3545;
     cursor: pointer;
     margin-left: 10px;
+}
+
+.file-remove {
+    background-color: #c7bbbc;
+    cursor: pointer;
+    margin-left: 10px;
+    padding: 5px;
+    border-radius: 3px;
+    transition: background-color 0.2s;
+}
+
+.file-remove:hover {
+    background-color: #3f080c;
+}
+
+.file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    margin-bottom: 5px;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    border: 1px solid #e9ecef;
+}
+
+.file-name {
+    flex-grow: 1;
+    font-size: 0.9rem;
 }
 
 .stats-container {
@@ -184,7 +215,7 @@
                 <div class="col-lg-10 mx-auto">
                     <div class="card">
                         <div class="card-header">
-                            <h4 class="mb-0"><i class="fas fa-upload"></i> Загрузка DBF файлов (до {{ max_files }} файлов каждого типа)</h4>
+                            <h5 class="mb-0"><i class="fas fa-upload"></i> Загрузка DBF файлов</h5>
                         </div>
                         <div class="card-body">
                             {% if not dbf_support %}
@@ -201,11 +232,10 @@
                                 <div class="mb-4">
                                     <label class="form-label">Файлы тегов (структура) *</label>
                                     <div class="file-input-container" id="tagsDropZone">
-                                        <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
-                                        <p class="text-muted">Перетащите до {{ max_files }} DBF файлов с полями: Tagname, TTagIndex</p>
-                                        <p class="text-muted">или</p>
+                                        <i class="fas fa-cloud-upload-alt fa-2x text-body mb-2"></i>
+                                        <p class="text-body">Перетащите сюда или</p>
                                         <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('tags_files').click()">
-                                            <i class="fas fa-folder-open"></i> Выбрать файлы
+                                            <i class="fas fa-folder-open"></i> выберите файлы
                                         </button>
                                         <input type="file" class="form-control d-none" id="tags_files" name="tags_files[]" 
                                                accept=".dbf" multiple onchange="handleTagsFileSelect(this.files)">
@@ -218,11 +248,10 @@
                                 <div class="mb-4">
                                     <label class="form-label">Файлы архивных данных *</label>
                                     <div class="file-input-container" id="archiveDropZone">
-                                        <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
-                                        <p class="text-muted">Перетащите до {{ max_files }} DBF файлов с полями: Date, Time, TagIndex, Value</p>
-                                        <p class="text-muted">или</p>
+                                        <i class="fas fa-cloud-upload-alt fa-2x text-body mb-2"></i>
+                                        <p class="text-body">Перетащите сюда или</p>
                                         <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('archive_files').click()">
-                                            <i class="fas fa-folder-open"></i> Выбрать файлы
+                                            <i class="fas fa-folder-open"></i> выберите файлы
                                         </button>
                                         <input type="file" class="form-control d-none" id="archive_files" name="archive_files[]" 
                                                accept=".dbf" multiple onchange="handleArchiveFileSelect(this.files)">
@@ -312,7 +341,7 @@
                                     <input type="hidden" name="temp_tags_path" id="tempTagsPath">
                                     <input type="hidden" name="temp_archive_path" id="tempArchivePath">
                                     <button type="submit" class="btn btn-success" id="databaseBtn" disabled>
-                                        <i class="fas fa-database"></i> Добавить все данные в выбранный набор
+                                        <i class="fas fa-database"></i> Добавить данные в выбранный набор
                                     </button>
                                 </form>
                             </div>
@@ -354,10 +383,15 @@ function updateFileList(listId, files, type) {
         fileItem.className = 'file-item';
         fileItem.innerHTML = `
             <span class="file-name"><i class="fas fa-file"></i> ${file.name}</span>
-            <span class="file-remove" onclick="removeFile('${type}', ${index})">
+            <span class="file-remove">
                 <i class="fas fa-times"></i>
             </span>
         `;
+        
+        // Добавляем обработчик события для кнопки удаления
+        const removeBtn = fileItem.querySelector('.file-remove');
+        removeBtn.addEventListener('click', () => removeFile(type, index));
+        
         fileList.appendChild(fileItem);
     });
 }

@@ -97,6 +97,7 @@
 .tags-container::-webkit-scrollbar-thumb:hover,
 .data-sets-container::-webkit-scrollbar-thumb:hover {
     background: #a8a8a8;
+}
 
 .data-set-item .btn-sm {
     padding: 0.15rem 0.3rem;
@@ -118,6 +119,58 @@
     background-color: rgba(255, 255, 255, 0.3);
 }
 
+/* Новые стили для множественной загрузки */
+.file-input-group {
+    margin-bottom: 10px;
+}
+
+.file-input-container {
+    border: 2px dashed #dee2e6;
+    border-radius: 0.375rem;
+    padding: 20px;
+    text-align: center;
+    background-color: #f8f9fa;
+    transition: border-color 0.3s;
+}
+
+.file-input-container.dragover {
+    border-color: #007bff;
+    background-color: #e7f3ff;
+}
+
+.file-list {
+    margin-top: 10px;
+}
+
+.file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 10px;
+    margin-bottom: 5px;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+}
+
+.file-item .file-name {
+    flex-grow: 1;
+}
+
+.file-item .file-remove {
+    color: #dc3545;
+    cursor: pointer;
+    margin-left: 10px;
+}
+
+.stats-container {
+    background-color: #f8f9fa;
+    border-radius: 0.375rem;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.stats-item {
+    margin-bottom: 5px;
 }
 </style>    
 </head>
@@ -131,7 +184,7 @@
                 <div class="col-lg-10 mx-auto">
                     <div class="card">
                         <div class="card-header">
-                            <h4 class="mb-0"><i class="fas fa-upload"></i> Загрузка DBF файлов</h4>
+                            <h4 class="mb-0"><i class="fas fa-upload"></i> Загрузка DBF файлов (до {{ max_files }} файлов каждого типа)</h4>
                         </div>
                         <div class="card-body">
                             {% if not dbf_support %}
@@ -143,20 +196,43 @@
 
                             <form id="uploadForm" enctype="multipart/form-data">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <div class="mb-3">
-                                    <label for="tags_file" class="form-label">Файл тегов (структура) *</label>
-                                    <input class="form-control" type="file" id="tags_file" name="tags_file" accept=".dbf" required>
-                                    <div class="form-text">DBF файл с полями: Tagname, TTagIndex</div>
+                                
+                                <!-- Файлы тегов -->
+                                <div class="mb-4">
+                                    <label class="form-label">Файлы тегов (структура) *</label>
+                                    <div class="file-input-container" id="tagsDropZone">
+                                        <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
+                                        <p class="text-muted">Перетащите до {{ max_files }} DBF файлов с полями: Tagname, TTagIndex</p>
+                                        <p class="text-muted">или</p>
+                                        <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('tags_files').click()">
+                                            <i class="fas fa-folder-open"></i> Выбрать файлы
+                                        </button>
+                                        <input type="file" class="form-control d-none" id="tags_files" name="tags_files[]" 
+                                               accept=".dbf" multiple onchange="handleTagsFileSelect(this.files)">
+                                    </div>
+                                    <div class="file-list" id="tagsFileList"></div>
+                                    <div class="form-text">DBF файлы с полями: Tagname, TTagIndex</div>
                                 </div>
 
-                                <div class="mb-3">
-                                    <label for="archive_file" class="form-label">Файл архивных данных *</label>
-                                    <input class="form-control" type="file" id="archive_file" name="archive_file" accept=".dbf" required>
-                                    <div class="form-text">DBF файл с полями: Date, Time, TagIndex, Value</div>
+                                <!-- Файлы архивных данных -->
+                                <div class="mb-4">
+                                    <label class="form-label">Файлы архивных данных *</label>
+                                    <div class="file-input-container" id="archiveDropZone">
+                                        <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
+                                        <p class="text-muted">Перетащите до {{ max_files }} DBF файлов с полями: Date, Time, TagIndex, Value</p>
+                                        <p class="text-muted">или</p>
+                                        <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('archive_files').click()">
+                                            <i class="fas fa-folder-open"></i> Выбрать файлы
+                                        </button>
+                                        <input type="file" class="form-control d-none" id="archive_files" name="archive_files[]" 
+                                               accept=".dbf" multiple onchange="handleArchiveFileSelect(this.files)">
+                                    </div>
+                                    <div class="file-list" id="archiveFileList"></div>
+                                    <div class="form-text">DBF файлы с полями: Date, Time, TagIndex, Value</div>
                                 </div>
 
                                 <button type="submit" class="btn btn-primary" id="uploadBtn">
-                                    <i class="fas fa-cloud-upload-alt"></i> Загрузить и анализировать
+                                    <i class="fas fa-cloud-upload-alt"></i> Загрузить и анализировать все файлы
                                 </button>
                             </form>
 
@@ -165,6 +241,15 @@
                                     <span class="visually-hidden">Загрузка...</span>
                                 </div>
                                 <p class="mt-2">Обработка файлов...</p>
+                            </div>
+
+                            <!-- Статистика -->
+                            <div id="statsSection" style="display: none;" class="mt-4">
+                                <hr>
+                                <h5><i class="fas fa-chart-bar"></i> Статистика обработки</h5>
+                                <div class="stats-container">
+                                    <div id="statsContent"></div>
+                                </div>
                             </div>
 
                             <div id="tagsSection" style="display: none;" class="mt-4">
@@ -224,10 +309,10 @@
                                 <form id="databaseForm" enctype="multipart/form-data" class="mt-3">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <input type="hidden" name="set_id" id="selectedSetId">
-                                    <input type="file" name="tags_file" id="dbTagsFileInput" style="display: none;">
-                                    <input type="file" name="archive_file" id="dbArchiveFileInput" style="display: none;">
-                                    <button type="submit" class="btn btn-info" id="databaseBtn" disabled>
-                                        <i class="fas fa-database"></i> Добавить в выбранный набор
+                                    <input type="hidden" name="temp_tags_path" id="tempTagsPath">
+                                    <input type="hidden" name="temp_archive_path" id="tempArchivePath">
+                                    <button type="submit" class="btn btn-success" id="databaseBtn" disabled>
+                                        <i class="fas fa-database"></i> Добавить все данные в выбранный набор
                                     </button>
                                 </form>
                             </div>
@@ -238,16 +323,83 @@
             </div>
         </div>  
     </div>  
-</body>
+</div>
 
 <script>
 let currentTags = [];
-let currentTagsFile = null;
-let currentArchiveFile = null;
+let currentTagsFiles = [];
+let currentArchiveFiles = [];
 let selectedSetId = null;
+let tempTagsPath = null;
+let tempArchivePath = null;
+const MAX_FILES = {{ max_files }};
+
+// Функции для работы с файлами
+function handleTagsFileSelect(files) {
+    currentTagsFiles = Array.from(files).slice(0, MAX_FILES);
+    updateFileList('tagsFileList', currentTagsFiles, 'tags');
+}
+
+function handleArchiveFileSelect(files) {
+    currentArchiveFiles = Array.from(files).slice(0, MAX_FILES);
+    updateFileList('archiveFileList', currentArchiveFiles, 'archive');
+}
+
+function updateFileList(listId, files, type) {
+    const fileList = document.getElementById(listId);
+    fileList.innerHTML = '';
+    
+    files.forEach((file, index) => {
+        const fileItem = document.createElement('div');
+        fileItem.className = 'file-item';
+        fileItem.innerHTML = `
+            <span class="file-name"><i class="fas fa-file"></i> ${file.name}</span>
+            <span class="file-remove" onclick="removeFile('${type}', ${index})">
+                <i class="fas fa-times"></i>
+            </span>
+        `;
+        fileList.appendChild(fileItem);
+    });
+}
+
+function removeFile(type, index) {
+    if (type === 'tags') {
+        currentTagsFiles.splice(index, 1);
+        updateFileList('tagsFileList', currentTagsFiles, 'tags');
+        document.getElementById('tags_files').value = '';
+    } else {
+        currentArchiveFiles.splice(index, 1);
+        updateFileList('archiveFileList', currentArchiveFiles, 'archive');
+        document.getElementById('archive_files').value = '';
+    }
+}
+
+// Drag and Drop функциональность
+function setupDropZone(dropZoneId, inputId, fileHandler) {
+    const dropZone = document.getElementById(dropZoneId);
+    const fileInput = document.getElementById(inputId);
+    
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+    
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('dragover');
+    });
+    
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        fileHandler(files);
+    });
+}
 
 // Загружаем наборы данных при загрузке страницы
 document.addEventListener('DOMContentLoaded', function() {
+    setupDropZone('tagsDropZone', 'tags_files', handleTagsFileSelect);
+    setupDropZone('archiveDropZone', 'archive_files', handleArchiveFileSelect);
     refreshDataSets();
 });
 
@@ -289,6 +441,9 @@ function displayDataSets(dataSets) {
                     <div><strong>${dataSet.description}</strong></div>
                     <div class="data-set-info">ID: ${dataSet.id} | Создан: ${new Date(dataSet.time).toLocaleDateString() + ' ' + new Date(dataSet.time).toLocaleTimeString()}</div>
                 </div>
+                <button class="btn btn-outline-danger btn-sm ms-2" onclick="deleteDataSet(${dataSet.id}, event)">
+                    <i class="fas fa-trash"></i>
+                </button>
             </div>
         `;
         
@@ -408,11 +563,10 @@ async function createDataSet() {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRFToken': csrfToken  // Добавляем токен в заголовки
+                'X-CSRFToken': csrfToken
             },
             body: JSON.stringify({ 
-                description: name,
-                csrf_token: csrfToken  // И в тело запроса для надежности
+                description: name
             })
         });
         
@@ -430,26 +584,28 @@ async function createDataSet() {
     }
 }
 
+// Обновленная функция отправки формы загрузки
 document.getElementById('uploadForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     
-    const tagsFile = document.getElementById('tags_file').files[0];
-    const archiveFile = document.getElementById('archive_file').files[0];
-    
-    if (!tagsFile || !archiveFile) {
-        alert('Пожалуйста, выберите оба файла');
+    if (currentTagsFiles.length === 0 || currentArchiveFiles.length === 0) {
+        alert('Пожалуйста, выберите хотя бы по одному файлу каждого типа');
         return;
     }
     
-    // Сохраняем файлы для последующего использования
-    currentTagsFile = tagsFile;
-    currentArchiveFile = archiveFile;
-    
     const formData = new FormData();
-    formData.append('tags_file', tagsFile);
-    formData.append('archive_file', archiveFile);
     
-    // Добавляем CSRF-токен в FormData
+    // Добавляем все файлы тегов
+    currentTagsFiles.forEach(file => {
+        formData.append('tags_files[]', file);
+    });
+    
+    // Добавляем все файлы архивных данных
+    currentArchiveFiles.forEach(file => {
+        formData.append('archive_files[]', file);
+    });
+    
+    // Добавляем CSRF-токен
     const csrfToken = document.querySelector('input[name="csrf_token"]').value;
     formData.append('csrf_token', csrfToken);
 
@@ -460,7 +616,7 @@ document.getElementById('uploadForm').addEventListener('submit', async function(
     uploadBtn.disabled = true;
     
     try {
-        const response = await fetch('upload', {
+        const response = await fetch('/trend/upload', {
             method: 'POST',
             body: formData
         });
@@ -470,6 +626,17 @@ document.getElementById('uploadForm').addEventListener('submit', async function(
         if (data.success) {
             currentTags = data.tags;
             displayTags(data.tags);
+            
+            // Сохраняем пути к временным файлам
+            tempTagsPath = data.temp_files.tags;
+            tempArchivePath = data.temp_files.archive;
+            
+            document.getElementById('tempTagsPath').value = tempTagsPath;
+            document.getElementById('tempArchivePath').value = tempArchivePath;
+            
+            // Показываем статистику
+            displayStats(data.stats);
+            document.getElementById('statsSection').style.display = 'block';
             document.getElementById('tagsSection').style.display = 'block';
             document.getElementById('dataSetSection').style.display = 'block';
         } else {
@@ -483,21 +650,15 @@ document.getElementById('uploadForm').addEventListener('submit', async function(
     }
 });
 
-document.getElementById('tagSearch').addEventListener('input', function(e) {
-    const searchTerm = e.target.value.toLowerCase();
-    const checkboxes = document.querySelectorAll('.tag-checkbox');
-    
-    checkboxes.forEach(checkbox => {
-        const label = checkbox.parentElement;
-        const tagName = label.textContent.toLowerCase();
-        
-        if (tagName.includes(searchTerm)) {
-            label.style.display = 'block';
-        } else {
-            label.style.display = 'none';
-        }
-    });
-});
+function displayStats(stats) {
+    const statsContent = document.getElementById('statsContent');
+    statsContent.innerHTML = `
+        <div class="stats-item"><strong>Обработано файлов:</strong> ${stats.files_processed.tags_files} тегов, ${stats.files_processed.archive_files} архивов</div>
+        <div class="stats-item"><strong>Всего тегов:</strong> ${stats.total_tags}</div>
+        <div class="stats-item"><strong>Всего записей:</strong> ${stats.total_records.toLocaleString()}</div>
+        <div class="stats-item"><strong>Диапазон дат:</strong> ${stats.date_range.min} - ${stats.date_range.max}</div>
+    `;
+}
 
 function displayTags(tags) {
     const container = document.getElementById('tagsContainer');
@@ -526,7 +687,23 @@ function deselectAllTags() {
     });
 }
 
-// Обработка формы записи в базу данных
+document.getElementById('tagSearch').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const checkboxes = document.querySelectorAll('.tag-checkbox');
+    
+    checkboxes.forEach(checkbox => {
+        const label = checkbox.parentElement;
+        const tagName = label.textContent.toLowerCase();
+        
+        if (tagName.includes(searchTerm)) {
+            label.style.display = 'block';
+        } else {
+            label.style.display = 'none';
+        }
+    });
+});
+
+// Обновленная функция отправки в базу данных
 document.getElementById('databaseForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     
@@ -543,24 +720,23 @@ document.getElementById('databaseForm').addEventListener('submit', async functio
         return;
     }
     
-    if (!currentTagsFile || !currentArchiveFile) {
-        alert('Файлы не загружены, загрузите файлы заново.');
+    if (!tempTagsPath || !tempArchivePath) {
+        alert('Данные не загружены, загрузите файлы заново.');
         return;
     }
     
     const databaseBtn = document.getElementById('databaseBtn');
     const originalText = databaseBtn.innerHTML;
     
-    databaseBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Запись в БД...';
+    databaseBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Запись всех данных в БД...';
     databaseBtn.disabled = true;
     
     try {
-        // Создаем FormData для отправки
         const formData = new FormData();
-        formData.append('tags_file', currentTagsFile);
-        formData.append('archive_file', currentArchiveFile);
         formData.append('action', 'save_to_db');
         formData.append('set_id', selectedSetId);
+        formData.append('temp_tags_path', tempTagsPath);
+        formData.append('temp_archive_path', tempArchivePath);
         
         // Добавляем CSRF-токен
         const csrfToken = document.querySelector('#databaseForm input[name="csrf_token"]').value;
@@ -571,7 +747,6 @@ document.getElementById('databaseForm').addEventListener('submit', async functio
             formData.append('selected_tags[]', tag);
         });
         
-        // Отправляем запрос
         const response = await fetch('/trend/process', {
             method: 'POST',
             body: formData
@@ -584,7 +759,16 @@ document.getElementById('databaseForm').addEventListener('submit', async functio
         }
         
         if (result.success) {
-            alert('Данные добавлены');
+            alert(result.message || 'Все данные успешно добавлены в базу данных');
+            
+            // Сбрасываем форму после успешной записи
+            document.getElementById('databaseForm').reset();
+            selectedSetId = null;
+            document.getElementById('databaseBtn').disabled = true;
+            document.getElementById('deleteDataSetBtn').disabled = true;
+            
+            // Обновляем список наборов данных
+            refreshDataSets();
         } else {
             throw new Error(result.error || 'Неизвестная ошибка');
         }
@@ -598,3 +782,4 @@ document.getElementById('databaseForm').addEventListener('submit', async functio
     }
 });
 </script>
+

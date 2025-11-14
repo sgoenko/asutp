@@ -6,6 +6,7 @@ from .routes.alarm_bp import alarm_bp
 from .routes.device_bp import device_bp
 from .routes.user_bp import user_bp
 from .routes.position_bp import position_bp
+from .routes.application_bp import application_bp
 from .routes.changelog_bp import changelog_bp
 from .routes.summary_bp import summary_bp
 from .routes.system_bp import system_bp
@@ -28,6 +29,7 @@ def create_app():
     app.register_blueprint(changelog_bp, url_prefix='/changelog')
     app.register_blueprint(position_bp, url_prefix='/position')
     app.register_blueprint(trend_bp, url_prefix='/trend')
+    app.register_blueprint(application_bp, url_prefix='/application')
     app.register_blueprint(user_bp, url_prefix='/user')
     
     app.secret_key = '4kJ1nHICNk20fbdjDl1Z21XQBRk8WU1WsfOYUHPjsFQ'

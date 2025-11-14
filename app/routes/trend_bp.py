@@ -178,7 +178,7 @@ def upload_files():
         temp_tags_path = os.path.join(UPLOAD_FOLDER, 'combined_tags.dbf')
         temp_archive_path = os.path.join(UPLOAD_FOLDER, 'combined_archive.dbf')
         
-        # В реальном проекте здесь должна быть запись в DBF, но для упрощения сохраним как CSV
+        # сохраним как CSV
         all_tags_df.to_csv(temp_tags_path.replace('.dbf', '.csv'), index=False)
         all_archive_df.to_csv(temp_archive_path.replace('.dbf', '.csv'), index=False)
         

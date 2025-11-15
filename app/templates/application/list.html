@@ -26,7 +26,7 @@
                     <button id="toggleFiltersBtn" class="btn btn-sm btn-outline-primary me-2" title="Фильтры">
                         <i class="bi bi-funnel"></i>
                     </button>
-                    <a href="{{ url_for('position.add', system=selected_system, department=selected_department) }}" class="btn btn-sm btn-outline-success" title="Добавить позицию">
+                    <a href="{{ url_for('application.add', system=selected_system, department=selected_department) }}" class="btn btn-sm btn-outline-success" title="Добавить заявку">
                         <i class="bi bi-plus-lg"></i>
                     </a>
                 </div>
@@ -38,7 +38,7 @@
                         <ul class="pagination pagination-sm mb-0">
                             {% if pagination.page > 1 %}
                             <li class="page-item">
-                                <a class="page-link" href="{{ url_for('position.show', page=pagination.page-1, department=selected_department, system=selected_system, model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}" title="Предыдущая">
+                                <a class="page-link" href="{{ url_for('application.show', page=pagination.page-1, department=selected_department, system=selected_system, description=search_description, filters_hidden=filters_hidden) }}" title="Предыдущая">
                                     <i class="bi bi-chevron-left"></i>
                                 </a>
                             </li>
@@ -47,14 +47,14 @@
                             {% for page_num in range(1, pagination.pages + 1) %}
                                 {% if page_num >= pagination.page - 2 and page_num <= pagination.page + 2 %}
                                 <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
-                                    <a class="page-link" href="{{ url_for('position.show', page=page_num, department=selected_department, system=selected_system, model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}">{{ page_num }}</a>
+                                    <a class="page-link" href="{{ url_for('application.show', page=page_num, department=selected_department, system=selected_system, description=search_description, filters_hidden=filters_hidden) }}">{{ page_num }}</a>
                                 </li>
                                 {% endif %}
                             {% endfor %}
                             
                             {% if pagination.page < pagination.pages %}
                             <li class="page-item">
-                                <a class="page-link" href="{{ url_for('position.show', page=pagination.page+1, department=selected_department, system=selected_system, model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}" title="Следующая">
+                                <a class="page-link" href="{{ url_for('application.show', page=pagination.page+1, department=selected_department, system=selected_system, description=search_description, filters_hidden=filters_hidden) }}" title="Следующая">
                                     <i class="bi bi-chevron-right"></i>
                                 </a>
                             </li>
@@ -116,7 +116,7 @@
                 <table class="table table-striped table-bordered">
                     <thead class="thead-dark sticky-top" style="top: 0; background: #212529; z-index: 10;">
                         <tr>
-                            <th class="text-center">Тип работы</th>
+                            <th class="text-center">Вид работы</th>
                             <th class="text-center">Заказчик</th>
                             <th class="text-center">Система</th>
                             <th class="text-center">Описание</th>
@@ -152,10 +152,10 @@
                                 <td class="text-center">{{ entity.metrologist }}</td>
                                 <td class="text-center">{{ entity.control_service }}</td>
                                 <td class="text-center">
-                                    <a href="{{ url_for('application.edit', id=entity.id)}}" class="btn btn-sm btn-primary mr-2" title="Редактировать позицию">
+                                    <a href="{{ url_for('application.edit', id=entity.id, system=selected_system, department=selected_department)}}" class="btn btn-sm btn-primary mr-2" title="Редактировать позицию">
                                         <i class="bi bi-pencil-square fs-6" opacity-50></i>
                                     </a>
-                                    <form action="{{ url_for('application.delete', id=entity.id) }}" method="POST" style="display: inline;">
+                                    <form action="{{ url_for('application.delete', id=entity.id, system=selected_system, department=selected_department) }}" method="POST" style="display: inline;">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                                         <button type="button" class="btn btn-sm btn-danger" title="Удалить заявку"
                                                 onclick="confirmDelete(this.form, 'заявку {{ entity.description }}')">

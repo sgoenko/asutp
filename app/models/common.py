@@ -139,6 +139,16 @@ def get_units():
             print(e)
             return "[]"
 
+def get_jobs():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT id, job_type FROM job ORDER BY job_type")
+            return cursor.fetchall()            
+        except Exception as e:
+            print(e)
+            return "[]"
+
 def get_communications():
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

@@ -48,7 +48,7 @@ def get_list(selected_department, selected_system, search_description, page=1, p
                 system.title as system
             FROM
                 application
-                INNER JOIN system ON application.systen_id = system.id
+                INNER JOIN system ON application.system_id = system.id
                 INNER JOIN job ON application.job_id = job.id
                 INNER JOIN subdep ON system.subdep_id = subdep.id
                 INNER JOIN department ON subdep.department_id = department.id
@@ -81,7 +81,7 @@ def get_list(selected_department, selected_system, search_description, page=1, p
             SELECT COUNT(*) as total
             FROM
                 application
-                INNER JOIN system ON application.systen_id = system.id
+                INNER JOIN system ON application.system_id = system.id
                 INNER JOIN job ON application.job_id = job.id
                 INNER JOIN subdep ON system.subdep_id = subdep.id
                 INNER JOIN department ON subdep.department_id = department.id
@@ -131,7 +131,7 @@ def get_by_id(id):
     with connection.cursor() as cursor:
         try:
             query = (f"""
-            SELECT id, job_id, customer, system_id, description, annex, reason, deadline, head_of_department, metrologist, control_service
+            SELECT id, job_id, customer, system_id, description, annex, reason, deadline, head_of_department, metrologist, control_service 
             FROM
 				application
             WHERE id = %s
@@ -153,27 +153,31 @@ def update(form, id):
     with connection.cursor() as cursor:
         try:
             cursor.execute("""
-                UPDATE teh_pos SET
-                    system_id = %s,
-                    device_id = %s,
-                    channel = %s,
-                    name = %s,
+                UPDATE application SET
+                    job_id = %s, 
+                    customer = %s,
+                    system_id = %s, 
                     description = %s,
-                    unit_id = %s
+                    annex = %s,
+                    reason = %s,
+                    deadline = %s,
+                    head_of_department = %s,
+                    metrologist = %s,
+                    control_service = %s 
                 WHERE id = %s
             """, (
+                form.job_id.data,
+                form.customer.data,
                 form.system_id.data,
-                form.device_id.data,
-                form.channel.data,
-                form.name.data, 
-                form.description.data,
-                form.unit_id.data,
+                form.description.data, 
+                form.annex.data,
+                form.reason.data,
+                form.deadline.data,
+                form.head_of_department.data,
+                form.metrologist.data,
+                form.control_service.data,
                 id
             ))
-
-            cursor.execute("""
-                DELETE FROM teh_pos_limit WHERE teh_pos_id = %s
-            """, id)
 
             connection.commit()
             return True

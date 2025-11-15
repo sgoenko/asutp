@@ -1,6 +1,19 @@
 {% include 'main/header.html' %}
 {% include 'main/navbar.html' %}
  
+<head>
+<style>
+    /* Кастомный стиль для широкого tooltip */
+    .tooltip-inner {
+        max-width: 400px !important; /* Ширина в 2 раза больше стандартной (200px) */
+        padding: 10px;
+        font-size: 14px;
+        text-align: left;
+        white-space: pre-wrap; /* Перенос строк сохраняется */
+    }
+</style>
+</head>
+
 <body>
 <div class="container-fluid">
     <div class="row">
@@ -67,6 +80,15 @@
                         <input type="hidden" name="filters_hidden" id="filtersHiddenInput" value="{{ '1' if filters_hidden else '0' }}">
                         <input type="hidden" name="page" value="1">
                         <div class="row g-3">
+                            <div class="col-md-2" style="width: 140px;">
+                                <label for="department" class="form-label">Цех</label>
+                                <select class="form-select" id="department" name="department">
+                                    <option value="">Все</option>
+                                    {% for dep in departments %}
+                                    <option value="{{ dep.id }}" {% if dep.id == selected_department %}selected{% endif %}>{{ dep.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
                             <div class="col-md-2" style="width: 400px;">
                                 <label for="system" class="form-label">Система</label>
                                 <select class="form-select" id="system" name="system">
@@ -104,6 +126,7 @@
                             <th class="text-center">Руководитель подразделения</th>
                             <th class="text-center">Главный метролог</th>
                             <th class="text-center">Служба КИП</th>
+                            <th class="text-center">Действия</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -111,14 +134,23 @@
                             <tr>
                                 <td class="text-center">{{ entity.job_type }}</td>
                                 <td class="text-center">{{ entity.customer }}</td>
-                                <td>{{ entity.system }}</td>
-                                <td>{{ entity.description }}</td>
+                                <td class="text-center">{{ entity.system }}</td>
+                                <td>
+                                    <span class="d-inline-block text-truncate" 
+                                        style="max-width: 200px;" 
+                                        data-bs-toggle="tooltip" 
+                                        data-bs-placement="top" 
+                                        data-bs-custom-class="wide-tooltip"  
+                                        title="{{ entity.description }}">
+                                        {{ entity.description if entity.description else '—' }}
+                                    </span>
+                                </td>
                                 <td>{{ entity.annex }}</td>
                                 <td>{{ entity.reason }}</td>
-                                <td>{{ entity.deadline }}</td>
-                                <td>{{ entity.head_of_department }}</td>
-                                <td>{{ entity.metrologist }}</td>
-                                <td>{{ entity.control_service }}</td>
+                                <td class="text-center">{{ entity.deadline }}</td>
+                                <td class="text-center">{{ entity.head_of_department }}</td>
+                                <td class="text-center">{{ entity.metrologist }}</td>
+                                <td class="text-center">{{ entity.control_service }}</td>
                                 <td class="text-center">
                                     <a href="{{ url_for('application.edit', id=entity.id)}}" class="btn btn-sm btn-primary mr-2" title="Редактировать позицию">
                                         <i class="bi bi-pencil-square fs-6" opacity-50></i>
@@ -159,5 +191,16 @@
         // Обработчик для изменения выбора цеха
 		document.getElementById('department').addEventListener('change', updateSystems);
 	});
-            
+
+    // Инициализация всплывающих подсказок Bootstrap
+    document.addEventListener('DOMContentLoaded', function() {
+    const tooltips = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    tooltips.forEach(el => {
+        new bootstrap.Tooltip(el, {
+            template: '<div class="tooltip wide-tooltip" role="tooltip">' +
+                      '<div class="tooltip-arrow"></div>' +
+                      '<div class="tooltip-inner"></div></div>'
+        });
+    });
+    });     
 </script>

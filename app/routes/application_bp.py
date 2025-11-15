@@ -6,8 +6,7 @@ from ..forms.position_form import PositionForm
 import app.models.application as application
 import app.models.system as system
 import app.models.user as developer
-from ..models.common import get_systems, get_units
-
+from ..models.common import get_systems, get_departments, get_units
 application_bp = Blueprint('application', __name__)
 
 @application_bp.route('/show')
@@ -17,6 +16,7 @@ def show():
     filters_hidden = request.args.get('filters_hidden', '0') == '1'
 
     # Получаем параметры фильтрации и пагинации
+    selected_department = request.args.get('department', type=int)
     selected_system = request.args.get('system', type=int)
     search_description = request.args.get('description', '').strip()
     page = request.args.get('page', 1, type=int)
@@ -24,11 +24,17 @@ def show():
     user = developer.get_by_id(current_user.id)
     per_page = user.per_page  
 
+    departments = get_departments()
+    systems = get_systems(selected_department)
+
     # Получаем данные с пагинацией
-    result = application.get_list(selected_system, search_description, page, per_page)
+    result = application.get_list(selected_department, selected_system, search_description, page, per_page)
     
     return render_template('application/list.html', 
                            list=result['applications'], 
+                           departments=departments,
+                           selected_department=selected_department,
+                           systems=systems,
                            selected_system=selected_system,
                            search_description=search_description,
                            filters_hidden=filters_hidden,

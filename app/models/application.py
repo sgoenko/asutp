@@ -28,7 +28,7 @@ class EditPosition:
     def to_dict(self):
         return self.__dict__
         
-def get_list(selected_system, search_description, page=1, per_page=100):
+def get_list(selected_department, selected_system, search_description, page=1, per_page=100):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -50,15 +50,20 @@ def get_list(selected_system, search_description, page=1, per_page=100):
                 application
                 INNER JOIN system ON application.systen_id = system.id
                 INNER JOIN job ON application.job_id = job.id
+                INNER JOIN subdep ON system.subdep_id = subdep.id
+                INNER JOIN department ON subdep.department_id = department.id
             WHERE 1=1
             """)
             params = []
             # Добавляем условия фильтрации
+            if selected_department:
+                query += " AND department.id = %s"
+                params.append(selected_department)
             if selected_system:
                 query += " AND system.id = %s"
                 params.append(selected_system)
             if search_description:
-                query += " AND teh_pos.description LIKE %s"
+                query += " AND application.description LIKE %s"
                 params.append(f"%{search_description}%")
 
             query += " ORDER BY system, description, deadline "
@@ -78,15 +83,20 @@ def get_list(selected_system, search_description, page=1, per_page=100):
                 application
                 INNER JOIN system ON application.systen_id = system.id
                 INNER JOIN job ON application.job_id = job.id
+                INNER JOIN subdep ON system.subdep_id = subdep.id
+                INNER JOIN department ON subdep.department_id = department.id
             WHERE 1=1
             """
             count_params = []
             
+            if selected_department:
+                count_query += " AND department.id = %s"
+                count_params.append(selected_department)
             if selected_system:
                 count_query += " AND system.id = %s"
                 count_params.append(selected_system)
             if search_description:
-                count_query += " AND teh_pos.description LIKE %s"
+                count_query += " AND application.description LIKE %s"
                 count_params.append(f"%{search_description}%")
                 
             cursor.execute(count_query, count_params)

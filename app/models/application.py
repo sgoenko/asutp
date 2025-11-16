@@ -193,29 +193,30 @@ def add(form):
     with connection.cursor() as cursor:
         try:
             cursor.execute("""
-                INSERT teh_pos (system_id, device_id, channel, name, description, unit_id)
-                VALUES(%s, %s, %s, %s, %s, %s)
+                INSERT application (job_id, customer, system_id, description, annex, reason, deadline, 
+                           head_of_department, metrologist, control_service )
+                VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """, (
+                form.job_id.data,
+                form.customer.data,
                 form.system_id.data,
-                form.device_id.data,
-                form.channel.data,
-                form.name.data,
-                form.description.data,
-                form.unit_id.data
+                form.description.data, 
+                form.annex.data,
+                form.reason.data,
+                form.deadline.data,
+                form.head_of_department.data,
+                form.metrologist.data,
+                form.control_service.data
             ))
             cursor.execute("SELECT LAST_INSERT_ID() AS id")
             id = cursor.fetchone()['id']
 
-            cursor.execute("""
-                DELETE FROM teh_pos_limit WHERE teh_pos_id = %s
-            """, id)
-
             connection.commit()
-            return True
+            return id
         except Exception as e:
             print(e)
             connection.rollback()
-            return False
+            return None
         finally:
             cursor.close()
 

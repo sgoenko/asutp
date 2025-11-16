@@ -55,26 +55,19 @@ def add():
     systems = get_systems()
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
-    form.device_id.choices = []
-
-    units = get_units()
-    form.unit_id.choices = [(row['id'], f"{row['abbreviation']}, {row['name']}") for row in units]
+    jobs = get_jobs()
+    form.job_id.choices = [(row['id'], f"{row['job_type']}") for row in jobs]
    
     if request.method == 'GET':
         form.select_system(selected_system)
-        
-        if selected_system:
-            devices = system.get_connected_devices(selected_system)
-            form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     else:
-        if form.channel.data is None:
-            form.device_id.data = None
-
-            form.channel.errors += ('Канал занят',)
-            devices = system.get_connected_devices(form.system_id.data)
-            form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
+        if application.add(form):
+            flash('Заявка успешно добавлена', 'success')
+            return redirect(url_for('application.show', 
+                                    system=selected_system,
+                                    department=selected_department))
     
-    return render_template('position/add_position.html', 
+    return render_template('application/add_application.html', 
                            form=form,
                            selected_system=selected_system,  
                            selected_department=selected_department)

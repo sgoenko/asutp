@@ -1,0 +1,171 @@
+{% include 'main/header.html' %}
+
+<script>
+</script>
+
+<style>
+    .form-row {
+        margin-bottom: 10px;
+    }
+    .form-group-inline {
+        display: inline-block;
+        margin-right: 5px;
+        vertical-align: top;
+        min-width: 80px;
+    }
+    .range-group {
+        padding: 5px;
+        width: 900px;
+    }
+    .range-title {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+</style>
+
+{% include 'main/navbar.html' %}
+
+<body>
+<div class="container mt-4">
+    <h2>Новая заявка</h2>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form method="POST" action="{{ url_for('application.add', system=selected_system, department=selected_department) }}">
+                {{ form.csrf_token }}
+                {{ form.hidden_tag() }}
+                
+                <input type="hidden" name="system" value="{{ selected_system }}">
+                <input type="hidden" name="department" value="{{ selected_department }}">
+                
+                <div class="form-group">
+                    {{ form.job_id.label(class="form-control-label") }}
+                    {{ form.job_id(class="form-control") }}
+                    {% if form.job_id.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.job_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.customer.label(class="form-control-label") }}
+                    {{ form.customer(class="form-control") }}
+                    {% if form.customer.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.customer.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.system_id.label(class="form-control-label") }}
+                    {{ form.system_id(class="form-control") }}
+                    {% if form.system_id.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.system_id.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.description.label(class="form-control-label") }}
+                    {{ form.description(class="form-control") }}
+                    {% if form.description.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.description.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.annex.label(class="form-control-label") }}
+                    {{ form.annex(class="form-control") }}
+                    {% if form.annex.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.annex.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.reason.label(class="form-control-label") }}
+                    {{ form.reason(class="form-control") }}
+                    {% if form.reason.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.reason.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.deadline.label(class="form-control-label") }}
+                    {{ form.deadline(class="form-control") }}
+                    {% if form.deadline.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.deadline.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.head_of_department.label(class="form-control-label") }}
+                    {{ form.head_of_department(class="form-control") }}
+                    {% if form.head_of_department.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.head_of_department.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.metrologist.label(class="form-control-label") }}
+                    {{ form.metrologist(class="form-control") }}
+                    {% if form.metrologist.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.metrologist.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.control_service.label(class="form-control-label") }}
+                    {{ form.control_service(class="form-control") }}
+                    {% if form.control_service.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.control_service.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <br>
+                <button type="submit" name="submit" value="redirect" class="btn btn-primary">Создать</button>
+                <a href="{{ url_for('application.show', system=selected_system, department=selected_department) }}" class="btn btn-secondary">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+
+<script>
+</script>

@@ -15,11 +15,16 @@
         .container {
             max-width: 800px;
             margin: 0 auto;
+            position: relative;
         }
         .header {
-            text-align: center;
+            text-align: left;
             margin-bottom: 30px;
             font-size: 12px;
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 300px;
         }
         .form-title {
             text-align: center;
@@ -80,6 +85,9 @@
             font-size: 12px;
             text-align: center;
         }
+        .content {
+            margin-top: 120px; /* Отступ для заголовка */
+        }
         @media print {
             .no-print {
                 display: none;
@@ -106,101 +114,102 @@
             завода «Полимир» ОАО «Нафтан»
         </div>
 
-        <div class="form-title">
-            Заявка на разработку программного обеспечения
-        </div>
-
-        <div class="checkbox-group">
-            <div class="checkbox-item">
-                <div class="checkbox {% if entity.job_id == 1 %}checked{% endif %}"></div>
-                разработка новой задачи
+        <div class="content">
+            <div class="form-title">
+                Заявка на разработку программного обеспечения
             </div>
-            <div class="checkbox-item">
-                <div class="checkbox {% if entity.job_id == 2 %}checked{% endif %}"></div>
-                изменение ПО
+
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <div class="checkbox {% if entity.job_id == 1 %}checked{% endif %}"></div>
+                    разработка новой задачи
+                </div>
+                <div class="checkbox-item">
+                    <div class="checkbox {% if entity.job_id == 2 %}checked{% endif %}"></div>
+                    изменение ПО
+                </div>
+                <div class="checkbox-item">
+                    <div class="checkbox {% if entity.job_id == 3 %}checked{% endif %}"></div>
+                    выходная форма(отчет)
+                </div>
             </div>
-            <div class="checkbox-item">
-                <div class="checkbox {% if entity.job_id == 3 %}checked{% endif %}"></div>
-                выходная форма(отчет)
+
+            <div class="form-field">
+                <div class="form-label">Заказчик:</div>
+                <div class="form-value">{{ entity.customer }}</div>
+            </div>
+
+            <div class="form-field">
+                <div class="form-label">Задача:</div>
+                <div class="form-value">{{ entity.system }}</div>
+            </div>
+
+            <div class="form-field">
+                <div class="form-label">Краткое описание:</div>
+                <div class="form-value">{{ entity.description }}</div>
+            </div>
+            {%if entity.annex%}
+            <div class="form-field">
+                <div class="form-label">Приложение:</div>
+                <div class="form-value">{{ entity.annex}}</div>
+            </div>
+            {%endif%}
+
+            <div class="form-field">
+                <div class="form-label">Основание для выполнения работ:</div>
+                <div class="form-value">{{ entity.reason }}</div>
+            </div>
+
+            <div class="form-field">
+                <div class="form-label">Срок исполнения:</div>
+                <div class="form-value">{{ entity.deadline }}</div>
+            </div>
+
+            <div class="signature-block">
+                <div>Руководитель подразделения-заказчика</div>
+                <div class="signature-line"></div>
+                <div class="signature-label">{{ entity.head_of_department }} дата</div>
+            </div>
+
+            <div class="form-title">СОГЛАСОВАНО</div>
+
+            <div class="signature-block">
+                <div>Главный метролог -- начальник отдела</div>
+                <div class="signature-line"></div>
+                <div class="signature-label">{{ entity.metrologist }} дата</div>
+            </div>
+
+            {%if entity.control_service%}
+            <div class="signature-block">
+                <div>{{ entity.control_service }}</div>
+                <div class="signature-line"></div>
+                <div class="signature-label">{{ entity.control_service_person }} подпись, дата</div>
+            </div>
+            {%endif%}
+
+            <div class="form-field">
+                <div class="form-label">Резолюция руководителя подразделения-разработчика</div>
+            </div>
+
+            <div class="form-field">
+                <div class="form-label">Ответственный исполнитель (Ф.И.О.):</div>
+            </div>
+
+            <div class="signature-block">
+                <div>Руководитель подразделения-разработчика</div>
+                <div class="signature-line"></div>
+                <div class="signature-label">подпись, Ф.И.О., дата</div>
+            </div>
+
+            <div class="form-field">
+                <div class="form-label">Отметка о выполнении/причина невыполнения</div>
+            </div>
+
+            <div class="signature-block">
+                <div class="signature-line"></div>
+                <div class="signature-label">подпись, Ф.И.О. отв. исполнителя, дата</div>
             </div>
         </div>
-
-        <div class="form-field">
-            <div class="form-label">Заказчик:</div>
-            <div class="form-value">{{ entity.customer }}</div>
-        </div>
-
-        <div class="form-field">
-            <div class="form-label">Задача:</div>
-            <div class="form-value">{{ entity.system }}</div>
-        </div>
-
-        <div class="form-field">
-            <div class="form-label">Краткое описание:</div>
-            <div class="form-value">{{ entity.description }}</div>
-        </div>
-        {%if entity.annex%}
-        <div class="form-field">
-            <div class="form-label">Приложение:</div>
-            <div class="form-value">{{ entity.annex}}</div>
-        </div>
-        {%endif%}
-
-        <div class="form-field">
-            <div class="form-label">Основание для выполнения работ:</div>
-            <div class="form-value">{{ entity.reason }}</div>
-        </div>
-
-        <div class="form-field">
-            <div class="form-label">Срок исполнения:</div>
-            <div class="form-value">{{ entity.deadline }}</div>
-        </div>
-
-        <div class="signature-block">
-            <div>Руководитель подразделения-заказчика</div>
-            <div class="signature-line"></div>
-            <div class="signature-label">{{ entity.head_of_department }} дата</div>
-        </div>
-
-        <div class="form-title">СОГЛАСОВАНО</div>
-
-        <div class="signature-block">
-            <div>Главный метролог -- начальник отдела</div>
-            <div class="signature-line"></div>
-            <div class="signature-label">{{ entity.metrologist }} дата</div>
-        </div>
-
-        {%if entity.control_service%}
-        <div class="signature-block">
-            <div>{{ entity.control_service }}</div>
-            <div class="signature-line"></div>
-            <div class="signature-label">{{ entity.control_service_person }} подпись, дата</div>
-        </div>
-        {%endif%}
-
-        <div class="form-field">
-            <div class="form-label">Резолюция руководителя подразделения-разработчика</div>
-        </div>
-
-        <div class="form-field">
-            <div class="form-label">Ответственный исполнитель (Ф.И.О.):</div>
-        </div>
-
-        <div class="signature-block">
-            <div>Руководитель подразделения-разработчика</div>
-            <div class="signature-line"></div>
-            <div class="signature-label">подпись, Ф.И.О., дата</div>
-        </div>
-
-        <div class="form-field">
-            <div class="form-label">Отметка о выполнении/причина невыполнения</div>
-        </div>
-
-        <div class="signature-block">
-            <div class="signature-line"></div>
-            <div class="signature-label">подпись, Ф.И.О. отв. исполнителя, дата</div>
-        </div>
-        
     </div>
 </body>
 </html>

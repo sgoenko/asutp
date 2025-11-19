@@ -148,6 +148,39 @@ def get_by_id(id):
             print(e)
             return None 
 
+def get_for_print(id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            query = (f"""
+            SELECT application.id, 
+                    application.job_id, 
+                    application.customer, 
+                    system.title as system, 
+                    application.description, 
+                    application.annex, 
+                    application.reason, 
+                    application.deadline, 
+                    application.head_of_department, 
+                    application.metrologist, 
+                    application.control_service 
+            FROM
+				application
+                INNER JOIN system ON application.system_id = system.id
+            WHERE application.id = %s
+            """)
+            params = []
+            params.append(id)
+            
+            cursor.execute(query, params)
+            application = cursor.fetchone()
+            connection.close()
+
+            return application
+        except Exception as e:
+            print(e)
+            return None 
+
 def update(form, id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

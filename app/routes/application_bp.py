@@ -111,6 +111,16 @@ def edit(id):
                            selected_system=selected_system,  
                            selected_department=selected_department)  
 
+@application_bp.route('/print/<int:id>')
+@login_required
+def print(id):
+    record = application.get_for_print(id)
+    if not record:
+        flash('Заявка не найдена', 'danger')
+        return redirect(url_for('application.show'))
+    
+    return render_template('application/print_application.html', entity=record)
+
 @application_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required
 def delete(id):

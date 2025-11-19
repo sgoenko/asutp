@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заявка на разработку ПО</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', serif;
+            font-size: 14px;
+            line-height: 1.4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 12px;
+        }
+        .form-title {
+            text-align: center;
+            font-weight: bold;
+            margin: 30px 0;
+            font-size: 16px;
+        }
+        .checkbox-group {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            padding: 0 50px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+        }
+        .checkbox {
+            width: 16px;
+            height: 16px;
+            border: 1px solid #000;
+            margin-right: 5px;
+            display: inline-block;
+        }
+        .checkbox.checked {
+            background-color: #000;
+        }
+        .form-field {
+            margin: 15px 0;
+        }
+        .form-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .form-value {
+            border-bottom: 1px solid #000;
+            padding: 3px 10px;
+            min-height: 20px;
+        }
+        .signature-block {
+            margin-top: 40px;
+        }
+        .signature-line {
+            border-bottom: 1px solid #000;
+            margin: 25px 0 5px 0;
+            min-width: 300px;
+        }
+        .signature-label {
+            font-size: 12px;
+            text-align: center;
+        }
+        .dotted-line {
+            border-bottom: 1px dotted #000;
+            flex-grow: 1;
+            margin: 0 10px;
+        }
+        .footer {
+            margin-top: 50px;
+            font-size: 12px;
+            text-align: center;
+        }
+        @media print {
+            .no-print {
+                display: none;
+            }
+            body {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="no-print" style="text-align: center; margin-bottom: 20px;">
+            <button onclick="window.print()" style="padding: 10px 20px; font-size: 16px;">Печать</button>
+            <button onclick="window.close()" style="padding: 10px 20px; font-size: 16px; margin-left: 10px;">Закрыть</button>
+        </div>
+
+        <div class="header">
+            Приложение 4<br>
+            к Положению о системе<br>
+            компьютерной безопасности и<br>
+            порядке использования<br>
+            информационной системы<br>
+            завода «Полимир» ОАО «Нафтан»
+        </div>
+
+        <div class="form-title">
+            Заявка на разработку программного обеспечения
+        </div>
+
+        <div class="checkbox-group">
+            <div class="checkbox-item">
+                <div class="checkbox {% if entity.job_id == 1 %}checked{% endif %}"></div>
+                разработка новой задачи
+            </div>
+            <div class="checkbox-item">
+                <div class="checkbox {% if entity.job_id == 2 %}checked{% endif %}"></div>
+                изменение ПО
+            </div>
+            <div class="checkbox-item">
+                <div class="checkbox {% if entity.job_id == 3 %}checked{% endif %}"></div>
+                выходная форма(отчет)
+            </div>
+        </div>
+
+        <div class="form-field">
+            <div class="form-label">Заказчик:</div>
+            <div class="form-value">{{ entity.customer or '&nbsp;' }}</div>
+        </div>
+
+        <div class="form-field">
+            <div class="form-label">Задача:</div>
+            <div class="form-value">{{ entity.system or '&nbsp;' }}</div>
+        </div>
+
+        <div class="form-field">
+            <div class="form-label">Краткое описание:</div>
+            <div class="form-value">{{ entity.description or '&nbsp;' }}</div>
+        </div>
+
+        <div class="form-field">
+            <div class="form-label">Приложение:</div>
+            <div class="form-value">{{ entity.annex or '&nbsp;' }}</div>
+        </div>
+
+        <div class="form-field">
+            <div class="form-label">Основание для выполнения работ:</div>
+            <div class="form-value">{{ entity.reason or '&nbsp;' }}</div>
+        </div>
+
+        <div class="form-field">
+            <div class="form-label">Срок исполнения:</div>
+            <div class="form-value">{{ entity.deadline or '&nbsp;' }}</div>
+        </div>
+
+        <div class="signature-block">
+            <div>Руководитель подразделения-заказчика</div>
+            <div class="signature-line"></div>
+            <div class="signature-label">{{ entity.head_of_department or '&nbsp;' }} дата</div>
+        </div>
+
+        <div class="form-title">СОГЛАСОВАНО</div>
+
+        <div class="signature-block">
+            <div>Главный метролог -- начальник отдела</div>
+            <div class="signature-line"></div>
+            <div class="signature-label">{{ entity.metrologist or '&nbsp;' }} </div>
+            <div class="signature-label">дата</div>
+        </div>
+
+        <div class="signature-block">
+            <div>{{ entity.control_service or '&nbsp;' }}</div>
+            <div class="signature-line"></div>
+            <div class="signature-label">{{ entity.control_service_person or '&nbsp;' }} </div>
+            <div class="signature-label">дата</div>
+        </div>
+
+        <div class="form-field">
+            <div class="form-label">Резолюция руководителя подразделения-разработчика</div>
+            <div class="form-value">&nbsp;</div>
+        </div>
+
+        <div class="form-field">
+            <div class="form-label">Ответственный исполнитель (Ф.И.О.):</div>
+            <div class="form-value">&nbsp;</div>
+        </div>
+
+        <div class="signature-block">
+            <div>Руководитель подразделения-разработчика</div>
+            <div class="signature-line"></div>
+            <div class="signature-label">&nbsp;</div>
+            <div class="signature-label">подпись Ф.И.О. дата</div>
+        </div>
+
+        <div class="form-field">
+            <div class="form-label">Отметка о выполнении/причина невыполнения</div>
+            <div class="form-value">&nbsp;</div>
+        </div>
+
+        <div class="signature-block">
+            <div class="signature-line"></div>
+            <div class="signature-label">&nbsp;</div>
+            <div class="signature-label">подпись Ф.И.О. отв. исполнителя дата</div>
+        </div>
+
+        <div class="footer">
+            Форма соответствует оригиналу документа
+        </div>
+    </div>
+</body>
+</html>

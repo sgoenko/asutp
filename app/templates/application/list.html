@@ -152,8 +152,11 @@
                                 <td class="text-center">{{ entity.metrologist }}</td>
                                 <td class="text-center">{{ entity.control_service }}</td>
                                 <td class="text-center">
-                                    <a href="{{ url_for('application.edit', id=entity.id, system=selected_system, department=selected_department)}}" class="btn btn-sm btn-primary mr-2" title="Редактировать позицию">
+                                    <a href="{{ url_for('application.edit', id=entity.id, system=selected_system, department=selected_department)}}" class="btn btn-sm btn-primary mr-2" title="Редактировать заявку">
                                         <i class="bi bi-pencil-square fs-6" opacity-50></i>
+                                    </a>
+                                    <a href="{{ url_for('application.print', id=entity.id) }}" target="_blank" class="btn btn-sm btn-secondary mr-2" title="Печать заявки">
+                                        <i class="bi bi-printer fs-6" opacity-50></i>
                                     </a>
                                     <form action="{{ url_for('application.delete', id=entity.id, system=selected_system, department=selected_department) }}" method="POST" style="display: inline;">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>

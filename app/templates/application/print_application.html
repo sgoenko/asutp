@@ -68,17 +68,28 @@
             min-height: 20px;
             flex-grow: 1;
         }
-        .signature-block {
-            margin-top: 40px;
+        .signature-field {
+            margin: 15px 0;
+            display: flex;
+            align-items: flex-end;
+        }
+        .signature-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-left: 10px;
+            flex-grow: 1;
         }
         .signature-line {
             border-bottom: 1px solid #000;
-            margin: 25px 0 5px 0;
-            min-width: 300px;
+            width: 100%;
+            min-height: 20px;
         }
         .signature-label {
-            font-size: 12px;
+            font-size: 10px;
             text-align: center;
+            margin-top: 3px;
+            white-space: nowrap;
         }
         .dotted-line {
             border-bottom: 1px dotted #000;
@@ -170,16 +181,24 @@
                 <div class="form-value">{{ entity.deadline.day }}.{{entity.deadline.month}}.{{entity.deadline.year}}</div>
             </div>
 
-            <div class="form-field">
+            <div class="signature-field">
                 <div class="form-label">Руководитель подразделения-заказчика:</div>
-                <div class="form-value">{{ entity.head_of_department }}</div>
+                <div class="form-value" style="flex-grow: 0; margin-right: 10px;">{{ entity.head_of_department }}</div>
+                <div class="signature-container">
+                    <div class="signature-line"></div>
+                    <div class="signature-label">подпись, дата</div>
+                </div>
             </div>
 
             <div class="form-title">СОГЛАСОВАНО</div>
 
-            <div class="form-field">
+            <div class="signature-field">
                 <div class="form-label">Главный метролог - начальник отдела:</div>
-                <div class="form-value">{{ entity.metrologist }}</div>
+                <div class="form-value" style="flex-grow: 0; margin-right: 10px;">{{ entity.metrologist }}</div>
+                <div class="signature-container">
+                    <div class="signature-line"></div>
+                    <div class="signature-label">подпись, дата</div>
+                </div>
             </div>
 
             {%if entity.control_service%}

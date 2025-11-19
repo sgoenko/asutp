@@ -788,7 +788,7 @@ document.getElementById('tagSearch').addEventListener('input', function(e) {
     });
 });
 
-// Обновленная функция отправки в базу данных
+// функция отправки в базу данных
 document.getElementById('databaseForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     
@@ -866,4 +866,35 @@ document.getElementById('databaseForm').addEventListener('submit', async functio
         databaseBtn.disabled = false;
     }
 });
+
+// Очистка временных файлов при уходе со страницы
+window.addEventListener('beforeunload', function(e) {
+    if (tempTagsPath || tempArchivePath) {
+        // Асинхронно отправляем запрос на очистку, но не блокируем переход
+        cleanupTempFiles();
+    }
+});
+
+// Тихая очистка без уведомлений
+async function cleanupTempFiles() {
+    if (!tempTagsPath && !tempArchivePath) return;
+    
+    try {
+        const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+        
+        await fetch('/trend/cleanup-temp-files', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrfToken
+            },
+            body: `temp_tags_path=${encodeURIComponent(tempTagsPath || '')}&temp_archive_path=${encodeURIComponent(tempArchivePath || '')}`,
+            // Не ждем ответа, чтобы не блокировать переход
+            keepalive: true
+        });
+    } catch (error) {
+        console.log('Ошибка очистки временных файлов:', error);
+    }
+}
+
 </script>

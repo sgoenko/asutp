@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, jsonify
-from flask_login import login_required
+from flask_login import login_required, current_user
 import pandas as pd
 import os
 import tempfile
@@ -102,6 +102,9 @@ def upload_files():
         if not DBF_SUPPORT:
             return jsonify({'error': 'Библиотека dbfread не установлена. Установите: pip install dbfread'}), 400
         
+        # Очищаем предыдущие временные файлы ТОЛЬКО этого пользователя
+        cleanup_previous_temp_files(current_user.id)
+        
         tags_files = request.files.getlist('tags_files[]')
         archive_files = request.files.getlist('archive_files[]')
         
@@ -120,7 +123,9 @@ def upload_files():
         # Обрабатываем все файлы тегов
         all_tags_df = pd.DataFrame()
         for i, tags_file in enumerate(tags_files):
-            tags_path = os.path.join(UPLOAD_FOLDER, secure_filename(f"tags_{i}_{tags_file.filename}"))
+            # Добавляем user_id к имени файла
+            user_prefix = f"user_{current_user.id}_"
+            tags_path = os.path.join(UPLOAD_FOLDER, secure_filename(f"{user_prefix}tags_{i}_{tags_file.filename}"))
             tags_file.save(tags_path)
             
             tags_df = read_dbf_file(tags_path)
@@ -138,7 +143,9 @@ def upload_files():
         # Обрабатываем все архивные файлы
         all_archive_df = pd.DataFrame()
         for i, archive_file in enumerate(archive_files):
-            archive_path = os.path.join(UPLOAD_FOLDER, secure_filename(f"archive_{i}_{archive_file.filename}"))
+            # Добавляем user_id к имени файла
+            user_prefix = f"user_{current_user.id}_"
+            archive_path = os.path.join(UPLOAD_FOLDER, secure_filename(f"{user_prefix}archive_{i}_{archive_file.filename}"))
             archive_file.save(archive_path)
             
             archive_df = read_dbf_file(archive_path)
@@ -174,27 +181,80 @@ def upload_files():
             }
         }
         
-        # Сохраняем объединенные данные во временные файлы для последующей обработки
-        temp_tags_path = os.path.join(UPLOAD_FOLDER, 'combined_tags.dbf')
-        temp_archive_path = os.path.join(UPLOAD_FOLDER, 'combined_archive.dbf')
+        # Сохраняем объединенные данные во временные файлы с user_id
+        user_prefix = f"user_{current_user.id}_"
+        temp_tags_path = os.path.join(UPLOAD_FOLDER, f'{user_prefix}combined_tags.csv')
+        temp_archive_path = os.path.join(UPLOAD_FOLDER, f'{user_prefix}combined_archive.csv')
         
         # сохраним как CSV
-        all_tags_df.to_csv(temp_tags_path.replace('.dbf', '.csv'), index=False)
-        all_archive_df.to_csv(temp_archive_path.replace('.dbf', '.csv'), index=False)
+        all_tags_df.to_csv(temp_tags_path, index=False)
+        all_archive_df.to_csv(temp_archive_path, index=False)
         
         return jsonify({
             'success': True,
             'tags': tags_list,
             'stats': stats,
             'temp_files': {
-                'tags': temp_tags_path.replace('.dbf', '.csv'),
-                'archive': temp_archive_path.replace('.dbf', '.csv')
+                'tags': temp_tags_path,
+                'archive': temp_archive_path
             }
         })
         
     except Exception as e:
         return jsonify({'error': f'Ошибка обработки файлов: {str(e)}'}), 500
 
+def cleanup_previous_temp_files(user_id=None):
+    try:
+        temp_dir = tempfile.gettempdir()
+        
+        # Определяем префикс для поиска файлов
+        if user_id:
+            prefix = f"user_{user_id}_"
+        else:
+            prefix = "user_"
+        
+        # Удаляем файлы, созданные для этого пользователя
+        for filename in os.listdir(temp_dir):
+            if filename.startswith(prefix) and (filename.endswith('.csv') or filename.endswith('.dbf')):
+                file_path = os.path.join(temp_dir, filename)
+                try:
+                    os.unlink(file_path)
+                    print(f"Удален временный файл пользователя {user_id}: {file_path}")
+                except Exception as e:
+                    print(f"Ошибка удаления файла {file_path}: {e}")
+                    
+    except Exception as e:
+        print(f"Ошибка при очистке временных файлов пользователя {user_id}: {e}")
+
+@trend_bp.route('/cleanup-temp-files', methods=['POST'])
+@login_required
+def cleanup_temp_files():
+    try:
+        temp_tags_path = request.form.get('temp_tags_path')
+        temp_archive_path = request.form.get('temp_archive_path')
+        
+        files_removed = 0
+        
+        # Удаляем конкретные файлы, если указаны
+        if temp_tags_path and os.path.exists(temp_tags_path):
+            os.unlink(temp_tags_path)
+            files_removed += 1
+            
+        if temp_archive_path and os.path.exists(temp_archive_path):
+            os.unlink(temp_archive_path)
+            files_removed += 1
+            
+        # Также очищаем все временные файлы этого пользователя (на всякий случай)
+        cleanup_previous_temp_files(current_user.id)
+            
+        return jsonify({
+            'success': True,
+            'message': f'Удалено {files_removed} временных файлов'
+        })
+        
+    except Exception as e:
+        return jsonify({'error': f'Ошибка очистки временных файлов: {str(e)}'}), 500
+    
 @trend_bp.route('/process', methods=['POST'])
 @login_required
 def process_data():
@@ -236,14 +296,6 @@ def process_data():
         
         if action == 'save_to_db':
             grafana.save(grafana_data, set_id)
-            
-            # Очищаем временные файлы
-            try:
-                os.unlink(temp_tags_path)
-                os.unlink(temp_archive_path)
-            except:
-                pass  # Игнорируем ошибки удаления временных файлов
-            
             return jsonify({
                 'success': True,
                 'message': f'Успешно добавлено {len(grafana_data)} записей в набор данных {set_id}'

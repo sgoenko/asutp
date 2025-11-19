@@ -74,6 +74,14 @@
     .card-body {
         padding: 1rem;
     }
+    
+    .file-upload-row {
+        flex-direction: column;
+    }
+    
+    .file-upload-col {
+        margin-bottom: 1rem;
+    }
 }
 
 /* Стили для скроллбара */
@@ -132,6 +140,7 @@
     background-color: #f8f9fa;
     color:#813e3e;
     transition: border-color 0.3s;
+    height: 100%;
 }
 
 .file-input-container.dragover {
@@ -203,6 +212,29 @@
 .stats-item {
     margin-bottom: 5px;
 }
+
+/* стили для расположения в строку */
+.file-upload-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-left: -10px;
+    margin-right: -10px;
+}
+
+.file-upload-col {
+    flex: 1 0 0%;
+    padding-left: 10px;
+    padding-right: 10px;
+    min-width: 300px;
+}
+
+.upload-section-title {
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    text-align: center;
+    color: #495057;
+    font-weight: 500;
+}
 </style>    
 </head>
 
@@ -228,41 +260,50 @@
                             <form id="uploadForm" enctype="multipart/form-data">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 
-                                <!-- Файлы тегов -->
-                                <div class="mb-4">
-                                    <label class="form-label">Файлы тегов (структура) *</label>
-                                    <div class="file-input-container" id="tagsDropZone">
-                                        <i class="fas fa-cloud-upload-alt fa-2x text-body mb-2"></i>
-                                        <p class="text-body">Перетащите сюда или</p>
-                                        <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('tags_files').click()">
-                                            <i class="fas fa-folder-open"></i> выберите файлы
-                                        </button>
-                                        <input type="file" class="form-control d-none" id="tags_files" name="tags_files[]" 
-                                               accept=".dbf" multiple onchange="handleTagsFileSelect(this.files)">
+                                <!-- Области загрузки файлов в одной строке -->
+                                <div class="file-upload-row">
+                                    <!-- Файлы тегов -->
+                                    <div class="file-upload-col">
+                                        <div class="mb-4">
+                                            <div class="upload-section-title">Файлы тегов (структура) *</div>
+                                            <div class="file-input-container" id="tagsDropZone">
+                                                <i class="fas fa-cloud-upload-alt fa-2x text-body mb-2"></i>
+                                                <p class="text-body">Перетащите сюда или</p>
+                                                <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('tags_files').click()">
+                                                    <i class="fas fa-folder-open"></i> выберите файлы
+                                                </button>
+                                                <input type="file" class="form-control d-none" id="tags_files" name="tags_files[]" 
+                                                       accept=".dbf" multiple onchange="handleTagsFileSelect(this.files)">
+                                            </div>
+                                            <div class="file-list" id="tagsFileList"></div>
+                                            <div class="form-text text-center">DBF файлы с полями: Tagname, TTagIndex</div>
+                                        </div>
                                     </div>
-                                    <div class="file-list" id="tagsFileList"></div>
-                                    <div class="form-text">DBF файлы с полями: Tagname, TTagIndex</div>
+
+                                    <!-- Файлы архивных данных -->
+                                    <div class="file-upload-col">
+                                        <div class="mb-4">
+                                            <div class="upload-section-title">Файлы архивных данных *</div>
+                                            <div class="file-input-container" id="archiveDropZone">
+                                                <i class="fas fa-cloud-upload-alt fa-2x text-body mb-2"></i>
+                                                <p class="text-body">Перетащите сюда или</p>
+                                                <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('archive_files').click()">
+                                                    <i class="fas fa-folder-open"></i> выберите файлы
+                                                </button>
+                                                <input type="file" class="form-control d-none" id="archive_files" name="archive_files[]" 
+                                                       accept=".dbf" multiple onchange="handleArchiveFileSelect(this.files)">
+                                            </div>
+                                            <div class="file-list" id="archiveFileList"></div>
+                                            <div class="form-text text-center">DBF файлы с полями: Date, Time, TagIndex, Value</div>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <!-- Файлы архивных данных -->
-                                <div class="mb-4">
-                                    <label class="form-label">Файлы архивных данных *</label>
-                                    <div class="file-input-container" id="archiveDropZone">
-                                        <i class="fas fa-cloud-upload-alt fa-2x text-body mb-2"></i>
-                                        <p class="text-body">Перетащите сюда или</p>
-                                        <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('archive_files').click()">
-                                            <i class="fas fa-folder-open"></i> выберите файлы
-                                        </button>
-                                        <input type="file" class="form-control d-none" id="archive_files" name="archive_files[]" 
-                                               accept=".dbf" multiple onchange="handleArchiveFileSelect(this.files)">
-                                    </div>
-                                    <div class="file-list" id="archiveFileList"></div>
-                                    <div class="form-text">DBF файлы с полями: Date, Time, TagIndex, Value</div>
+                                <div class="text-center mt-4">
+                                    <button type="submit" class="btn btn-primary" id="uploadBtn">
+                                        <i class="fas fa-cloud-upload-alt"></i> Загрузить и анализировать все файлы
+                                    </button>
                                 </div>
-
-                                <button type="submit" class="btn btn-primary" id="uploadBtn">
-                                    <i class="fas fa-cloud-upload-alt"></i> Загрузить и анализировать все файлы
-                                </button>
                             </form>
 
                             <div id="loading" class="text-center mt-3" style="display: none;">
@@ -710,8 +751,18 @@ function displayTags(tags) {
 }
 
 function selectAllTags() {
-    document.querySelectorAll('.tag-checkbox').forEach(checkbox => {
-        checkbox.checked = true;
+    const searchTerm = document.getElementById('tagSearch').value.toLowerCase();
+    const checkboxes = document.querySelectorAll('.tag-checkbox');
+    
+    checkboxes.forEach(checkbox => {
+        const label = checkbox.parentElement;
+        const tagName = label.textContent.toLowerCase();
+        
+        if (!searchTerm || tagName.includes(searchTerm)) {
+            if (label.style.display !== 'none') {
+                checkbox.checked = true;
+            }
+        }
     });
 }
 
@@ -816,4 +867,3 @@ document.getElementById('databaseForm').addEventListener('submit', async functio
     }
 });
 </script>
-

@@ -123,9 +123,6 @@
                             <th class="text-center">Приложение</th>
                             <th class="text-center">Основание</th>
                             <th class="text-center">Срок исполнения</th>
-                            <th class="text-center">Руководитель подразделения</th>
-                            <th class="text-center">Главный метролог</th>
-                            <th class="text-center">Служба КИП</th>
                             <th class="text-center">Действия</th>
                         </tr>
                     </thead>
@@ -146,11 +143,8 @@
                                     </span>
                                 </td>
                                 <td>{{ entity.annex }}</td>
-                                <td>{{ entity.reason }}</td>
+                                <td class="text-center">{{ entity.reason }}</td>
                                 <td class="text-center">{{ entity.deadline }}</td>
-                                <td class="text-center">{{ entity.head_of_department }}</td>
-                                <td class="text-center">{{ entity.metrologist }}</td>
-                                <td class="text-center">{{ entity.control_service }}</td>
                                 <td class="text-center">
                                     <a href="{{ url_for('application.edit', id=entity.id, system=selected_system, department=selected_department)}}" class="btn btn-sm btn-primary mr-2" title="Редактировать заявку">
                                         <i class="bi bi-pencil-square fs-6" opacity-50></i>

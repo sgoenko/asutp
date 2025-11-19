@@ -55,7 +55,6 @@
             margin-bottom: 5px;
         }
         .form-value {
-            border-bottom: 1px solid #000;
             padding: 3px 10px;
             min-height: 20px;
         }
@@ -128,38 +127,39 @@
 
         <div class="form-field">
             <div class="form-label">Заказчик:</div>
-            <div class="form-value">{{ entity.customer or '&nbsp;' }}</div>
+            <div class="form-value">{{ entity.customer }}</div>
         </div>
 
         <div class="form-field">
             <div class="form-label">Задача:</div>
-            <div class="form-value">{{ entity.system or '&nbsp;' }}</div>
+            <div class="form-value">{{ entity.system }}</div>
         </div>
 
         <div class="form-field">
             <div class="form-label">Краткое описание:</div>
-            <div class="form-value">{{ entity.description or '&nbsp;' }}</div>
+            <div class="form-value">{{ entity.description }}</div>
         </div>
-
+        {%if entity.annex%}
         <div class="form-field">
             <div class="form-label">Приложение:</div>
-            <div class="form-value">{{ entity.annex or '&nbsp;' }}</div>
+            <div class="form-value">{{ entity.annex}}</div>
         </div>
+        {%endif%}
 
         <div class="form-field">
             <div class="form-label">Основание для выполнения работ:</div>
-            <div class="form-value">{{ entity.reason or '&nbsp;' }}</div>
+            <div class="form-value">{{ entity.reason }}</div>
         </div>
 
         <div class="form-field">
             <div class="form-label">Срок исполнения:</div>
-            <div class="form-value">{{ entity.deadline or '&nbsp;' }}</div>
+            <div class="form-value">{{ entity.deadline }}</div>
         </div>
 
         <div class="signature-block">
             <div>Руководитель подразделения-заказчика</div>
             <div class="signature-line"></div>
-            <div class="signature-label">{{ entity.head_of_department or '&nbsp;' }} дата</div>
+            <div class="signature-label">{{ entity.head_of_department }} дата</div>
         </div>
 
         <div class="form-title">СОГЛАСОВАНО</div>
@@ -167,48 +167,40 @@
         <div class="signature-block">
             <div>Главный метролог -- начальник отдела</div>
             <div class="signature-line"></div>
-            <div class="signature-label">{{ entity.metrologist or '&nbsp;' }} </div>
-            <div class="signature-label">дата</div>
+            <div class="signature-label">{{ entity.metrologist }} дата</div>
         </div>
 
+        {%if entity.control_service%}
         <div class="signature-block">
-            <div>{{ entity.control_service or '&nbsp;' }}</div>
+            <div>{{ entity.control_service }}</div>
             <div class="signature-line"></div>
-            <div class="signature-label">{{ entity.control_service_person or '&nbsp;' }} </div>
-            <div class="signature-label">дата</div>
+            <div class="signature-label">{{ entity.control_service_person }} подпись, дата</div>
         </div>
+        {%endif%}
 
         <div class="form-field">
             <div class="form-label">Резолюция руководителя подразделения-разработчика</div>
-            <div class="form-value">&nbsp;</div>
         </div>
 
         <div class="form-field">
             <div class="form-label">Ответственный исполнитель (Ф.И.О.):</div>
-            <div class="form-value">&nbsp;</div>
         </div>
 
         <div class="signature-block">
             <div>Руководитель подразделения-разработчика</div>
             <div class="signature-line"></div>
-            <div class="signature-label">&nbsp;</div>
-            <div class="signature-label">подпись Ф.И.О. дата</div>
+            <div class="signature-label">подпись, Ф.И.О., дата</div>
         </div>
 
         <div class="form-field">
             <div class="form-label">Отметка о выполнении/причина невыполнения</div>
-            <div class="form-value">&nbsp;</div>
         </div>
 
         <div class="signature-block">
             <div class="signature-line"></div>
-            <div class="signature-label">&nbsp;</div>
-            <div class="signature-label">подпись Ф.И.О. отв. исполнителя дата</div>
+            <div class="signature-label">подпись, Ф.И.О. отв. исполнителя, дата</div>
         </div>
-
-        <div class="footer">
-            Форма соответствует оригиналу документа
-        </div>
+        
     </div>
 </body>
 </html>

@@ -54,14 +54,19 @@
         }
         .form-field {
             margin: 15px 0;
+            display: flex;
+            align-items: center;
         }
         .form-label {
             font-weight: bold;
-            margin-bottom: 5px;
+            margin-bottom: 0;
+            margin-right: 10px;
+            white-space: nowrap;
         }
         .form-value {
             padding: 3px 10px;
             min-height: 20px;
+            flex-grow: 1;
         }
         .signature-block {
             margin-top: 40px;
@@ -100,7 +105,7 @@
 </head>
 <body>
     <div class="container">
-        <div class="no-print" style="text-align: center; margin-bottom: 20px;">
+        <div class="no-print" style="text-align: left; margin-bottom: 20px;">
             <button onclick="window.print()" style="padding: 10px 20px; font-size: 16px;">Печать</button>
             <button onclick="window.close()" style="padding: 10px 20px; font-size: 16px; margin-left: 10px;">Закрыть</button>
         </div>
@@ -130,7 +135,7 @@
                 </div>
                 <div class="checkbox-item">
                     <div class="checkbox {% if entity.job_id == 3 %}checked{% endif %}"></div>
-                    выходная форма(отчет)
+                    выходная форма (отчет)
                 </div>
             </div>
 
@@ -162,28 +167,25 @@
 
             <div class="form-field">
                 <div class="form-label">Срок исполнения:</div>
-                <div class="form-value">{{ entity.deadline }}</div>
+                <div class="form-value">{{ entity.deadline.day }}.{{entity.deadline.month}}.{{entity.deadline.year}}</div>
             </div>
 
-            <div class="signature-block">
-                <div>Руководитель подразделения-заказчика</div>
-                <div class="signature-line"></div>
-                <div class="signature-label">{{ entity.head_of_department }} дата</div>
+            <div class="form-field">
+                <div class="form-label">Руководитель подразделения-заказчика:</div>
+                <div class="form-value">{{ entity.head_of_department }}</div>
             </div>
 
             <div class="form-title">СОГЛАСОВАНО</div>
 
-            <div class="signature-block">
-                <div>Главный метролог -- начальник отдела</div>
-                <div class="signature-line"></div>
-                <div class="signature-label">{{ entity.metrologist }} дата</div>
+            <div class="form-field">
+                <div class="form-label">Главный метролог - начальник отдела:</div>
+                <div class="form-value">{{ entity.metrologist }}</div>
             </div>
 
             {%if entity.control_service%}
-            <div class="signature-block">
-                <div>{{ entity.control_service }}</div>
-                <div class="signature-line"></div>
-                <div class="signature-label">{{ entity.control_service_person }} подпись, дата</div>
+            <div class="form-field">
+                <div class="form-label">{{ entity.control_service }}:</div>
+                <div class="form-value"></div>
             </div>
             {%endif%}
 
@@ -195,8 +197,10 @@
                 <div class="form-label">Ответственный исполнитель (Ф.И.О.):</div>
             </div>
 
+            <div class="form-field">
+                <div class="form-label">Руководитель подразделения-разработчика</div>
+            </div>
             <div class="signature-block">
-                <div>Руководитель подразделения-разработчика</div>
                 <div class="signature-line"></div>
                 <div class="signature-label">подпись, Ф.И.О., дата</div>
             </div>
@@ -204,7 +208,6 @@
             <div class="form-field">
                 <div class="form-label">Отметка о выполнении/причина невыполнения</div>
             </div>
-
             <div class="signature-block">
                 <div class="signature-line"></div>
                 <div class="signature-label">подпись, Ф.И.О. отв. исполнителя, дата</div>

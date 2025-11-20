@@ -78,6 +78,13 @@ def edit(id):
     if request.method == 'POST':
         selected_system = request.form.get('system', type=int)
         selected_department = request.form.get('department', type=int)
+        
+        # Проверяем, какая кнопка была нажата
+        submit_action = request.form.get('submit')
+        
+        if submit_action == 'create_new':
+            # Перенаправляем на создание новой заявки
+            return create_from_form()
     else:
         selected_system = request.args.get('system', type=int)
         selected_department = request.args.get('department', type=int)
@@ -109,7 +116,38 @@ def edit(id):
                            form=form, 
                            id=id, 
                            selected_system=selected_system,  
-                           selected_department=selected_department)  
+                           selected_department=selected_department)
+
+@application_bp.route('/create_from_form', methods=['POST'])
+@login_required
+def create_from_form():
+    selected_system = request.form.get('system', type=int)
+    selected_department = request.form.get('department', type=int)
+
+    form = ApplicationForm()
+
+    systems = get_systems()
+    form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
+
+    jobs = get_jobs()
+    form.job_id.choices = [(row['id'], f"{row['job_type']}") for row in jobs]
+
+    if form.validate_on_submit():
+        new_id = application.add(form)
+        if new_id:
+            flash('Новая заявка успешно создана', 'success')
+            return redirect(url_for('application.show', 
+                                    system=selected_system,
+                                    department=selected_department))
+        else:
+            flash('Ошибка при создании заявки', 'danger')
+    
+    # Если форма не валидна, показываем ошибки
+    return render_template('application/edit_application.html', 
+                           form=form, 
+                           id=None, 
+                           selected_system=selected_system,  
+                           selected_department=selected_department)
 
 @application_bp.route('/print/<int:id>')
 @login_required

@@ -16,17 +16,6 @@ class Application:
 
     def to_dict(self):
         return self.__dict__
-
-class EditPosition:
-    def __init__(self, response):
-        self.id = response['id']
-        self.system_id = response['system_id']
-        self.name = response['name']
-        self.description = response['description']
-        self.unit_id = response['unit_id']
-
-    def to_dict(self):
-        return self.__dict__
         
 def get_list(selected_department, selected_system, search_description, page=1, per_page=100):
     connection = db_connect.get_connection()
@@ -66,7 +55,7 @@ def get_list(selected_department, selected_system, search_description, page=1, p
                 query += " AND application.description LIKE %s"
                 params.append(f"%{search_description}%")
 
-            query += " ORDER BY system, description, deadline "
+            query += " ORDER BY id desc "
             
             # Добавляем пагинацию
             query += " LIMIT %s OFFSET %s"

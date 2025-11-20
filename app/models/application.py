@@ -91,8 +91,6 @@ def get_list(selected_department, selected_system, search_description, page=1, p
             cursor.execute(count_query, count_params)
             total_count = cursor.fetchone()['total']
             
-            connection.close()
-            
             applications = []
             for resp in response:
                 applications.append(Application(resp))
@@ -108,12 +106,15 @@ def get_list(selected_department, selected_system, search_description, page=1, p
         except Exception as e:
             print(e)
             return {
-                'positions': [],
+                'applications': [],
                 'total': 0,
                 'page': page,
                 'per_page': per_page,
                 'pages': 0
             }
+        finally:
+            cursor.close()
+            connection.close()
 
 def get_by_id(id):
     connection = db_connect.get_connection()
@@ -130,12 +131,14 @@ def get_by_id(id):
             
             cursor.execute(query, params)
             application = cursor.fetchone()
-            connection.close()
 
             return application
         except Exception as e:
             print(e)
             return None 
+        finally:
+            cursor.close()
+            connection.close()
 
 def get_for_print(id):
     connection = db_connect.get_connection()
@@ -163,12 +166,14 @@ def get_for_print(id):
             
             cursor.execute(query, params)
             application = cursor.fetchone()
-            connection.close()
 
             return application
         except Exception as e:
             print(e)
             return None 
+        finally:
+            cursor.close()
+            connection.close()
 
 def update(form, id):
     connection = db_connect.get_connection()
@@ -209,6 +214,7 @@ def update(form, id):
             return False
         finally:
             cursor.close()
+            connection.close()
 
 def add(form):
     connection = db_connect.get_connection()
@@ -241,6 +247,7 @@ def add(form):
             return None
         finally:
             cursor.close()
+            connection.close()
 
 def delete(id):
     connection = db_connect.get_connection()
@@ -259,5 +266,4 @@ def delete(id):
         finally:
             cursor.close()
             connection.close()
-            return 0
             

@@ -202,7 +202,7 @@
 
             <div class="form-field">
                 <div class="form-label">Срок исполнения:</div>
-                <div class="form-value">{{ entity.deadline.day }}.{{entity.deadline.month}}.{{entity.deadline.year}}</div>
+                <div class="form-value">{{entity.deadline.strftime("%d")}}.{{entity.deadline.strftime("%m")}}.{{entity.deadline.year}}</div>
             </div>
 
             <div class="signature-field">

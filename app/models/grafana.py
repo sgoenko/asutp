@@ -83,29 +83,40 @@ def save(grafana_data, set_id):
             if not cursor.fetchone():
                 raise Exception(f"Набор данных с ID {set_id} не существует")
             
-            cursor.execute("SELECT MAX(tag_index) as off FROM grafana_asutp_data_name WHERE set_id = %s", set_id)
-            offset = cursor.fetchone()['off']
-            if offset is None:
-                offset = 0
+            cursor.execute("SELECT MAX(tag_index) as max_index FROM grafana_asutp_data_name WHERE set_id = %s", set_id)
+            max_index = cursor.fetchone()['max_index']
+            if max_index is None:
+                max_index = 0
+            max_index = max_index + 1 # чтобы избежать ошибки для тега с индексом 0
 
             # Собираем уникальные теги
             unique_tags = set()
             for record in grafana_data:
                 unique_tags.add((record['tag_index'], record['tag_name']))
-            
-            # Записываем теги в grafana_asutp_data_name
+
+            # Записываем теги в grafana_asutp_data_name, формируем словарь соответствия индексов
+            index_dict = dict()            
             for tag_index, tag_name in unique_tags:
-                # Проверяем, существует ли уже тег в этом наборе
+                index_dict[tag_index] = tag_index
+                
                 cursor.execute(
-                    "SELECT tag_index FROM grafana_asutp_data_name WHERE set_id = %s AND tag_index = %s",
+                    "SELECT tag_index, name FROM grafana_asutp_data_name WHERE set_id = %s AND tag_index = %s",
                     (set_id, tag_index)
                 )
-                if not cursor.fetchone():
+                tag = cursor.fetchone()
+                if not tag: # тега с таким индексом в наборе нет, просто добавляем его
                     # Вставляем новый тег
                     cursor.execute(
                         "INSERT INTO grafana_asutp_data_name (set_id, tag_index, name) VALUES (%s, %s, %s)",
                         (set_id, tag_index, tag_name)
                     )
+                else: 
+                    if tag['name'] != tag_name:
+                        index_dict[tag_index] = tag_index + max_index
+                        cursor.execute(
+                            "INSERT INTO grafana_asutp_data_name (set_id, tag_index, name) VALUES (%s, %s, %s)",
+                            (set_id, index_dict[tag_index], tag_name)
+                        )
             
             # Записываем данные в grafana_asutp_data
             for record in grafana_data:
@@ -117,7 +128,7 @@ def save(grafana_data, set_id):
                     """INSERT INTO grafana_asutp_data 
                        (set_id, tag_index, date_and_time, value) 
                        VALUES (%s, %s, %s, %s)""",
-                    (set_id, record['tag_index'], record_datetime, record['value'])
+                    (set_id, index_dict[record['tag_index']], record_datetime, record['value'])
                 )
             
             connection.commit()

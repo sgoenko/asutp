@@ -171,6 +171,16 @@ def get_by_id(id):
             print(e)
             return None
 
+def get_title_by_id(id)->str:
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT title FROM system WHERE id = %s", id)
+            return cursor.fetchone()['title']            
+        except Exception as e:
+            print(e)
+            return None
+
 def create_device(form):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

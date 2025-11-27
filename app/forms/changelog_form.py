@@ -1,6 +1,7 @@
 from flask_wtf import FlaskForm
 from wtforms import DateTimeLocalField, SelectField, StringField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired
+from flask_wtf.file import FileField, FileAllowed
 
 class ChangelogForm(FlaskForm):
     date_time = DateTimeLocalField('Время', validators=[DataRequired()], format='%Y-%m-%dT%H:%M')  
@@ -12,6 +13,9 @@ class ChangelogForm(FlaskForm):
         'rows': 10,      # Высота в строках текста
         'style': 'resize: none;'  # Отключить изменение размера (опционально)
     })
+    file = FileField('Прикрепить файл', validators=[
+        FileAllowed(['zip', 'rar'], 'Разрешены только файлы: zip, rar')
+    ])
     submit = SubmitField('Сохранить')
     
     def populate_from_record(self, record):

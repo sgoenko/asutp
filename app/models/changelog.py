@@ -1,4 +1,7 @@
 import app.utils.db_connect as db_connect
+import os
+import uuid
+from werkzeug.utils import secure_filename
 
 class ChangeLog:
     def __init__(self, response):
@@ -11,10 +14,21 @@ class ChangeLog:
         self.developer = response['developer']
         self.developer_id = response['developer_id']
         self.description = response['description']
+        self.file_name = response.get('file_name', None)  
+        self.file_path = response.get('file_path', None)  
 
     def to_dict(self):
         return self.__dict__
-    
+
+# Добавляем конфигурацию для загрузки файлов
+UPLOAD_FOLDER = 'uploads/changelog'
+ALLOWED_EXTENSIONS = {'zip', 'rar'}
+MAX_FILE_SIZE = 16 * 1024 * 1024  # 16MB
+
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
 def get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_description, page=1, per_page=50):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -30,7 +44,8 @@ def get_all(start_time, end_time, selected_department, selected_system, selected
                             developer.`id` as developer_id,
                             developer.`name` as developer,
                             changelog.description,
-                            department.`name` as department
+                            department.`name` as department,
+                            changelog.file_name
                         FROM
                             changelog
                             INNER JOIN system ON changelog.system_id = system.id
@@ -136,7 +151,7 @@ def get_by_id(id):
     with connection.cursor() as cursor:
         try:
             cursor.execute("""
-                SELECT date_time, reason, system_id, project_type_id, developer_id, description 
+                SELECT date_time, reason, system_id, project_type_id, developer_id, description, file_name, file_uid
                 FROM changelog WHERE id = %s
             """, (id,))
             return cursor.fetchone()
@@ -186,7 +201,7 @@ def update(form, id):
         finally:
             cursor.close()
 
-def add(form):
+def add(form, file_name=None, file_uid=None):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -196,10 +211,11 @@ def add(form):
                 form.developer_id.data
             )
             cursor.execute("""
-                INSERT INTO changelog (date_time, reason, system_id, project_type_id, developer_id, description)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                INSERT INTO changelog (date_time, reason, system_id, project_type_id, developer_id, description, file_name, file_uid)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
             """, (form.date_time.data, form.reason.data, form.system_id.data, 
-                    form.project_type_id.data, form.developer_id.data, form.description.data))
+                    form.project_type_id.data, form.developer_id.data, form.description.data,
+                    file_name, file_uid))
             connection.commit()
         except Exception as e:
             print(e)

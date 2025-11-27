@@ -1,11 +1,14 @@
 import datetime
-from flask import render_template, request, flash, redirect, url_for
+from flask import render_template, request, flash, redirect, url_for, send_file
 from flask import Blueprint
 from flask_login import current_user, login_required
+import os
 
+from app.models.miniio_storage import upload_file_to_minio
 from ..forms.changelog_form import ChangelogForm
 import app.models.changelog as changelog
 import app.models.user as developer
+import app.models.system as system
 from ..models.common import get_departments, get_developers, get_developer_by_id, get_project_types, get_systems
 
 changelog_bp = Blueprint('changelog', __name__)
@@ -68,7 +71,22 @@ def add():
     
     if form.validate_on_submit():
         try:
-            changelog.add(form)
+            file = request.files.get('file')
+            if file.filename:
+                folder_path = system.get_title_by_id(form.system_id.data)
+                
+                file_uid = upload_file_to_minio(
+                    file=file,
+                    bucket_name="changelog",
+                    folder_path=folder_path
+                )
+                if file_uid:
+                    changelog.add(form, file.filename, file_uid)
+                else:
+                    changelog.add(form)
+            else:
+                changelog.add(form)
+
             flash('Данные успешно сохранены!', 'success')
             return redirect(url_for('changelog.show'))
         except Exception as e:
@@ -110,5 +128,17 @@ def delete(id):
         changelog.delete(id)
     return redirect(url_for('changelog.show'))
 
-
-
+@changelog_bp.route('/download/<int:id>')
+@login_required
+def download_file(id):
+    """Скачивание прикрепленного файла"""
+    record = changelog.get_by_id(id)
+    if not record or not record['file_path']:
+        flash('Файл не найден', 'danger')
+        return redirect(url_for('changelog.show'))
+    
+    if os.path.exists(record['file_path']):
+        return send_file(record['file_path'], as_attachment=True, download_name=record['file_name'])
+    else:
+        flash('Файл не найден на сервере', 'danger')
+        return redirect(url_for('changelog.show'))

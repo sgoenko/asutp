@@ -122,7 +122,7 @@ def export_data():
         if not dashboard_code:
             return jsonify({'error': 'Код дашборда не указан'}), 400
         
-        trend_url = GRAFANA_CONFIG["url"] + "/d/" + dashboard_code + "?orgId=1&timezone=browser&var-set_select=" + set_id
+        trend_url = GRAFANA_CONFIG["url"] + "/d/" + dashboard_code + "?kiosk&orgId=1&timezone=browser&var-set_select=" + set_id
 
         return jsonify({
             'success': True,

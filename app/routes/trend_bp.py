@@ -47,6 +47,11 @@ def read_dbf_file(file_path):
 def index():
     # Получаем список существующих наборов данных
     data_sets = []
+    grafana_dashboards = dict()
+    grafana_dashboards["bf1tj2ucjm70gb"] = "Индивидуальный тренд"
+    grafana_dashboards["ef20ks6ujo64gb"] = "Индивидуальные тренды для группы параметров"
+    grafana_dashboards["ff1zqt2t82ha8b"] = "Групповой тренд"
+
     try:
         data_sets = grafana.get_data_sets()
     except Exception as e:
@@ -55,6 +60,7 @@ def index():
     return render_template('trend/prepare.html', 
                          dbf_support=DBF_SUPPORT,
                          data_sets=data_sets,
+                         grafana_dashboards = grafana_dashboards,
                          max_files=MAX_FILES)
 
 @trend_bp.route('/data-sets', methods=['GET'])
@@ -94,7 +100,34 @@ def delete_data_set():
         
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
-    
+
+@trend_bp.route('/export-data', methods=['POST'])
+@login_required
+def export_data():
+    try:
+        data = request.get_json()
+        set_id = data.get('set_id')
+        dashboard_code = data.get('dashboard_code')
+        
+        if not set_id:
+            return jsonify({'error': 'ID набора данных не указан'}), 400
+        
+        if not dashboard_code:
+            return jsonify({'error': 'Код дашборда не указан'}), 400
+        
+        # TODO: Реализовать логику экспорта данных позже
+        print(f"Экспорт данных из набора {set_id} для дашборда {dashboard_code} - функциональность в разработке")
+        
+        return jsonify({
+            'success': True,
+            'message': 'Экспорт данных выполнен (функциональность в разработке)',
+            'set_id': set_id,
+            'dashboard_code': dashboard_code
+        })
+        
+    except Exception as e:
+        return jsonify({'error': f'Ошибка экспорта данных: {str(e)}'}), 500
+
 @trend_bp.route('/upload', methods=['POST'])
 @login_required
 def upload_files():

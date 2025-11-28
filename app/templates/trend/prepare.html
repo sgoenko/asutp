@@ -245,6 +245,43 @@
             <h5>Тренды</h5>    
             <div class="row">
                 <div class="col-lg-10 mx-auto">
+
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-download"></i>Тренды из набора данных</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="exportForm">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Набор данных</label>
+                                            <select class="form-select" id="exportDataSetSelect">
+                                                <option value="">Выберите набор данных...</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Дашборд Grafana</label>
+                                            <select class="form-select" id="grafanaDashboardSelect">
+                                                {% for code, name in grafana_dashboards.items() %}
+                                                <option value="{{ code }}">{{ name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary" id="exportBtn" disabled>
+                                    <i class="fas fa-file-export"></i> Показать
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <br>
                     <div class="card">
                         <div class="card-header">
                             <h5 class="mb-0"><i class="fas fa-upload"></i> Загрузка DBF файлов</h5>
@@ -400,6 +437,7 @@ let currentTags = [];
 let currentTagsFiles = [];
 let currentArchiveFiles = [];
 let selectedSetId = null;
+let selectedExportSetId = null;
 let tempTagsPath = null;
 let tempArchivePath = null;
 const MAX_FILES = {{ max_files }};
@@ -478,6 +516,84 @@ document.addEventListener('DOMContentLoaded', function() {
     refreshDataSets();
 });
 
+function populateExportDataSetSelect(dataSets) {
+    const select = document.getElementById('exportDataSetSelect');
+    
+    // Сохраняем первый вариант
+    const firstOption = select.options[0];
+    select.innerHTML = '';
+    select.appendChild(firstOption);
+    
+    if (dataSets.length === 0) {
+        return;
+    }
+    
+    dataSets.forEach(dataSet => {
+        const option = document.createElement('option');
+        option.value = dataSet.id;
+        option.textContent = `${dataSet.description}`;
+        select.appendChild(option);
+    });
+    
+    // Выбираем первый набор данных по умолчанию
+    if (dataSets.length > 0) {
+        select.value = dataSets[0].id;
+        selectedExportSetId = dataSets[0].id;
+        document.getElementById('exportBtn').disabled = false;
+    }
+}
+
+document.getElementById('exportForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    if (!selectedExportSetId) {
+        alert('Выберите набор данных для экспорта');
+        return;
+    }
+    
+    const dashboardCode = document.getElementById('grafanaDashboardSelect').value;
+    
+    const exportBtn = document.getElementById('exportBtn');
+    const originalText = exportBtn.innerHTML;
+    
+    exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Экспорт...';
+    exportBtn.disabled = true;
+    
+    try {
+        const csrfToken = document.querySelector('#exportForm input[name="csrf_token"]').value;
+        
+        const response = await fetch('/trend/export-data', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({ 
+                set_id: selectedExportSetId,
+                dashboard_code: dashboardCode
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (!response.ok) {
+            throw new Error(result.error || 'Ошибка сервера');
+        }
+        
+        // Временное сообщение - позже заменим на реальную логику
+        alert('Экспорт данных выполнен. Функциональность будет реализована позже.\n' +
+              `Набор данных: ${selectedExportSetId}\n` +
+              `Дашборд: ${dashboardCode}`);
+        
+    } catch (error) {
+        alert('Ошибка экспорта данных: ' + error.message);
+        console.error('Export error:', error);
+    } finally {
+        exportBtn.innerHTML = originalText;
+        exportBtn.disabled = false;
+    }
+});
+
 async function refreshDataSets() {
     try {
         const response = await fetch('/trend/data-sets');
@@ -485,6 +601,7 @@ async function refreshDataSets() {
         
         if (data.success) {
             displayDataSets(data.data_sets);
+            populateExportDataSetSelect(data.data_sets); // Используем только эту функцию
         } else {
             console.error('Ошибка загрузки наборов данных:', data.error);
         }
@@ -492,6 +609,12 @@ async function refreshDataSets() {
         console.error('Ошибка загрузки наборов данных:', error);
     }
 }
+
+// Обработчик изменения выбора набора данных
+document.getElementById('exportDataSetSelect').addEventListener('change', function(e) {
+    selectedExportSetId = e.target.value;
+    document.getElementById('exportBtn').disabled = !selectedExportSetId;
+});
 
 function displayDataSets(dataSets) {
     const container = document.getElementById('dataSetsContainer');

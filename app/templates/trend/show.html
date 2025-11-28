@@ -22,7 +22,6 @@
         }
         .dashboard-container {
             width: 100vw;
-            height: 100vh;
             border: none;
             display: block;
         }
@@ -81,15 +80,18 @@
             });
         }
 
-        // Простая регулировка размера
         function updateIframeSize() {
             const iframe = document.getElementById('grafanaFrame');
             const headerHeight = 40;
             iframe.style.height = (window.innerHeight - headerHeight) + 'px';
         }
-        
-        window.addEventListener('resize', updateIframeSize);
-        window.addEventListener('load', updateIframeSize);
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateIframeSize();
+            window.addEventListener('resize', updateIframeSize);
+            window.addEventListener('load', updateIframeSize);
+        });
         
     </script>
 </body>
+</html>

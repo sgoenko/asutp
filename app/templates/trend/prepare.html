@@ -248,7 +248,7 @@
 
                     <div class="card mt-4">
                         <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-download"></i>Тренды из набора данных</h5>
+                            <h6 class="mb-0"><i class="fas fa-download"></i>Тренды из набора данных</h6>
                         </div>
                         <div class="card-body">
                             <form id="exportForm">
@@ -284,7 +284,7 @@
                     <br>
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-upload"></i> Загрузка DBF файлов</h5>
+                            <h6 class="mb-0"><i class="fas fa-upload"></i> Загрузка DBF файлов</h6>
                         </div>
                         <div class="card-body">
                             {% if not dbf_support %}
@@ -534,15 +534,9 @@ function populateExportDataSetSelect(dataSets) {
         option.textContent = `${dataSet.description}`;
         select.appendChild(option);
     });
-    
-    // Выбираем первый набор данных по умолчанию
-    if (dataSets.length > 0) {
-        select.value = dataSets[0].id;
-        selectedExportSetId = dataSets[0].id;
-        document.getElementById('exportBtn').disabled = false;
-    }
 }
 
+// Обработчик формы экспорта
 document.getElementById('exportForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     
@@ -580,10 +574,12 @@ document.getElementById('exportForm').addEventListener('submit', async function(
             throw new Error(result.error || 'Ошибка сервера');
         }
         
-        // Временное сообщение - позже заменим на реальную логику
-        alert('Экспорт данных выполнен. Функциональность будет реализована позже.\n' +
-              `Набор данных: ${selectedExportSetId}\n` +
-              `Дашборд: ${dashboardCode}`);
+        if (result.success) {
+            // Перенаправляем на страницу с дашбордом
+            window.open(`/trend/show?trend_url=${encodeURIComponent(result.trend_url)}&set_id=${result.set_id}`, '_blank');
+        } else {
+            throw new Error(result.error || 'Неизвестная ошибка');
+        }
         
     } catch (error) {
         alert('Ошибка экспорта данных: ' + error.message);

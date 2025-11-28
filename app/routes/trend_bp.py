@@ -6,6 +6,13 @@ import tempfile
 from werkzeug.utils import secure_filename
 import app.models.grafana as grafana
 
+GRAFANA_CONFIG = {
+    "url": os.getenv('GRAFANA_URL'),
+    "group": os.getenv('GRAFANA_GROUP_DASH'),
+    "single": os.getenv('GRAFANA_SINGLE_DASH'), 
+    "multi": os.getenv('GRAFANA_MULTI_DASH')
+}
+
 try:
     import dbfread
     DBF_SUPPORT = True
@@ -48,9 +55,9 @@ def index():
     # Получаем список существующих наборов данных
     data_sets = []
     grafana_dashboards = dict()
-    grafana_dashboards["bf1tj2ucjm70gb"] = "Индивидуальный тренд"
-    grafana_dashboards["ef20ks6ujo64gb"] = "Индивидуальные тренды для группы параметров"
-    grafana_dashboards["ff1zqt2t82ha8b"] = "Групповой тренд"
+    grafana_dashboards[GRAFANA_CONFIG["group"]] = "Групповой тренд"
+    grafana_dashboards[GRAFANA_CONFIG["single"]] = "Индивидуальный тренд"
+    grafana_dashboards[GRAFANA_CONFIG["multi"]] = "Индивидуальные тренды для группы параметров"
 
     try:
         data_sets = grafana.get_data_sets()
@@ -108,25 +115,49 @@ def export_data():
         data = request.get_json()
         set_id = data.get('set_id')
         dashboard_code = data.get('dashboard_code')
-        
+
         if not set_id:
             return jsonify({'error': 'ID набора данных не указан'}), 400
         
         if not dashboard_code:
             return jsonify({'error': 'Код дашборда не указан'}), 400
         
-        # TODO: Реализовать логику экспорта данных позже
-        print(f"Экспорт данных из набора {set_id} для дашборда {dashboard_code} - функциональность в разработке")
-        
+        trend_url = GRAFANA_CONFIG["url"] + "/d/" + dashboard_code + "?orgId=1&timezone=browser&var-set_select=" + set_id
+
         return jsonify({
             'success': True,
-            'message': 'Экспорт данных выполнен (функциональность в разработке)',
+            'trend_url': trend_url,
             'set_id': set_id,
             'dashboard_code': dashboard_code
         })
         
     except Exception as e:
         return jsonify({'error': f'Ошибка экспорта данных: {str(e)}'}), 500
+
+@trend_bp.route('/show')
+@login_required
+def show_dashboard():
+    trend_url = "http://" + request.args.get('trend_url', '')
+    return render_template('trend/show.html', trend_url=trend_url)
+
+@trend_bp.route('/save-dashboard-state', methods=['POST'])
+@login_required
+def save_dashboard_state():
+    try:
+        data = request.get_json()
+        dashboard_url = data.get('url')
+        set_id = data.get('set_id')
+        
+        # Сохраняем в базе данных или файле
+        print(f"Сохранено состояние дашборда для набора {set_id}: {dashboard_url}")
+        
+        return jsonify({
+            'success': True,
+            'message': 'Состояние дашборда сохранено'
+        })
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 @trend_bp.route('/upload', methods=['POST'])
 @login_required

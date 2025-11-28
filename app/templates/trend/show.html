@@ -1,0 +1,99 @@
+{% include 'main/header.html' %}
+{% include 'main/navbar.html' %}
+
+<head>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+        }
+        .dashboard-container {
+            width: 100%;
+            height: 100vh;
+            border: none;
+        }
+        .header-bar {
+            background-color: #f8f9fa;
+            padding: 10px 20px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .back-button {
+            margin-right: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header-bar">
+        <div>
+            <a href="{{ url_for('trend.index') }}" class="btn btn-secondary back-button">
+                <i class="fas fa-arrow-left"></i> Назад
+            </a>
+            <button class="btn btn-info ms-2" onclick="saveCurrentDashboardState()">
+                <i class="fas fa-save"></i> Сохранить состояние дашборда
+            </button>
+        </div>
+        <div>
+            <small class="text-muted">Набор данных: {{ request.args.get('set_id', '') }}</small>
+        </div>
+    </div>
+    
+    <iframe 
+        src="{{ trend_url }}" 
+        class="dashboard-container"
+        frameborder="0"
+        allowfullscreen>
+    </iframe>
+
+<script>
+function saveCurrentDashboardState() {
+    const iframe = document.querySelector('.dashboard-container');
+    const currentUrl = iframe.src;
+    
+    console.log('Сохраняем URL дашборда:', currentUrl);
+    
+    // Сохраняем в localStorage
+    localStorage.setItem('savedDashboardUrl', currentUrl);
+    
+    // Отправляем на сервер
+    fetch('/trend/save-dashboard-state', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token() }}'
+        },
+        body: JSON.stringify({
+            url: currentUrl,
+            set_id: '{{ request.args.get("set_id", "") }}',
+            timestamp: new Date().toISOString()
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Состояние дашборда сохранено!');
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка сохранения:', error);
+        alert('Состояние сохранено локально');
+    });
+}
+
+// Автоматическое обновление высоты iframe при изменении размера окна
+window.addEventListener('resize', function() {
+    const iframe = document.querySelector('.dashboard-container');
+    iframe.style.height = window.innerHeight - document.querySelector('.header-bar').offsetHeight + 'px';
+});
+
+// Установка начальной высоты
+window.dispatchEvent(new Event('resize'));
+
+</script>
+</body>
+</html>

@@ -11,15 +11,6 @@
             height: 100%;
             overflow: hidden;
         }
-        .header-bar {
-            background: #f8f9fa;
-            padding: 5px 10px;
-            border-bottom: 1px solid #ddd;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            height: 40px;
-        }
         .dashboard-container {
             width: 100vw;
             border: none;
@@ -33,14 +24,6 @@
 </head>
 
 <body>
-    <div class="header-bar">
-        <div>
-            <button class="btn btn-info btn-sm ms-1" onclick="saveCurrentDashboardState()">
-                <i class="fas fa-save"></i> Сохранить
-            </button>
-        </div>
-    </div>
-        
     <iframe 
         src="{{ trend_url }}" 
         class="dashboard-container"
@@ -50,39 +33,9 @@
     </iframe>
 
     <script>
-        function saveCurrentDashboardState() {
-            const iframe = document.getElementById('grafanaFrame');
-            const currentUrl = iframe.src;
-            
-            console.log('Сохраняем URL дашборда:', currentUrl);
-            
-            // Отправляем на сервер
-            fetch('/trend/save-dashboard-state', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': '{{ csrf_token() }}'
-                },
-                body: JSON.stringify({
-                    url: currentUrl,
-                    set_id: '{{ request.args.get("set_id", "") }}',
-                    timestamp: new Date().toISOString()
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    console.log('Состояние дашборда сохранено!');
-                }
-            })
-            .catch(error => {
-                console.error('Ошибка сохранения:', error);
-            });
-        }
-
         function updateIframeSize() {
             const iframe = document.getElementById('grafanaFrame');
-            const headerHeight = 40;
+            const headerHeight = 0;
             iframe.style.height = (window.innerHeight - headerHeight) + 'px';
         }
 

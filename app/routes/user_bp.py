@@ -51,9 +51,6 @@ def login():
         password = request.form.get('password')
         next_page = request.args.get('next')
 
-        # Попытка залогиниться в Redmine. Пока не работает, поэтому следующая строка закомментирована
-        # authenticate_via_redmine_api(login, password)
-
         user = developer.get_by_login(login)
         try:
             if user and bcrypt.check_password_hash(user.password, password):  
@@ -67,29 +64,6 @@ def login():
             return redirect(url_for('user.register', next=next_page))
         
     return render_template('user/login.html', form = form)
-
-def authenticate_via_redmine_api(username, password):
-    try:
-        # Получаем API key для пользователя
-        response = requests.get(
-            'http://172.17.134.58:3000/users/current.json',
-            auth=(username, password),
-            headers={'Content-Type': 'application/json'}
-        )
-        
-        if response.status_code == 200:
-            user_data = response.json()
-            api_key = user_data['user'].get('api_key')
-            print(f'Redmine API key: {api_key}')
-
-            create_redmine_session(api_key)
-            
-            return True
-            
-    except Exception as e:
-        print(f'Redmine API auth failed: {e}')
-    
-    return False
 
 def create_redmine_session(api_key):
     try:

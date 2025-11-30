@@ -22,7 +22,7 @@ class ChangeLog:
 
 # Добавляем конфигурацию для загрузки файлов
 UPLOAD_FOLDER = 'uploads/changelog'
-ALLOWED_EXTENSIONS = {'zip', 'rar'}
+ALLOWED_EXTENSIONS = {'zip', 'rar', 'rss', 'acd', 'rsp', 'apa', 'mer', 'pva'}
 MAX_FILE_SIZE = 16 * 1024 * 1024  # 16MB
 
 def allowed_file(filename):

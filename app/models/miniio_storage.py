@@ -12,7 +12,7 @@ MINIO_CONFIG = {
     "secure": False
 }
 
-def upload_file_to_minio(file, bucket_name, folder_path)->str:
+def upload_file(file, bucket_name, folder_path)->str:
     try:
         client = Minio(
             MINIO_CONFIG["url"],
@@ -74,3 +74,49 @@ def upload_file_to_minio(file, bucket_name, folder_path)->str:
     except Exception as e:
         print(f"❌ Ошибка: {e}")
         return None
+
+def download_file_by_uid(target_uid, bucket_name="changelog"):
+    try:
+        client = Minio(
+            MINIO_CONFIG["url"],
+            access_key=MINIO_CONFIG["access_key"],
+            secret_key=MINIO_CONFIG["secret_key"],
+            secure=MINIO_CONFIG.get("secure", False)
+        )
+
+        # Ищем файл по тегу в указанном бакете
+        try:
+            objects = client.list_objects(bucket_name, recursive=True)
+            for obj in objects:
+                try:
+                    tags = client.get_object_tags(bucket_name, obj.object_name)
+                    if tags and tags.get("file_uid") == target_uid:
+                        print(f"✅ Найден файл: {bucket_name}/{obj.object_name}")
+                        
+                        # Получаем файл как поток данных
+                        response = client.get_object(bucket_name, obj.object_name)
+                        file_data = response.read()
+                        file_size = len(file_data)
+                        
+                        # Получаем оригинальное имя файла из тегов
+                        original_filename = tags.get("original_filename", f"file_{target_uid}")
+                        content_type = tags.get("content_type", "application/octet-stream")
+                        
+                        print(f"✅ Файл подготовлен для скачивания: {original_filename}")
+                        print(f"🔑 UID: {target_uid}, Размер: {file_size} байт")
+                        
+                        return file_data, original_filename, content_type
+                except:
+                    continue
+        except Exception as e:
+            print(f"❌ Ошибка при поиске файла: {e}")
+        
+        print(f"❌ Файл с UID '{target_uid}' не найден в бакете {bucket_name}")
+        return None, None, None
+            
+    except S3Error as e:
+        print(f"❌ Ошибка MinIO: {e}")
+        return None, None, None
+    except Exception as e:
+        print(f"❌ Ошибка: {e}")
+        return None, None, None        

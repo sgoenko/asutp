@@ -14,7 +14,7 @@ class ChangelogForm(FlaskForm):
         'style': 'resize: none;'  # Отключить изменение размера (опционально)
     })
     file = FileField('Прикрепить файл', validators=[
-        FileAllowed(['zip', 'rar'], 'Разрешены только файлы: zip, rar')
+        FileAllowed(['zip', 'rar', 'rss', 'acd', 'rsp', 'apa', 'mer', 'pva'], 'Разрешены только файлы: zip, rar, rss, acd, rsp, apa, mer, pva')
     ])
     submit = SubmitField('Сохранить')
     

@@ -4,7 +4,7 @@ from flask import Blueprint
 from flask_login import current_user, login_required
 import os
 
-from app.models.miniio_storage import upload_file_to_minio
+from app.models.miniio_storage import download_file_by_uid, upload_file
 from ..forms.changelog_form import ChangelogForm
 import app.models.changelog as changelog
 import app.models.user as developer
@@ -75,7 +75,7 @@ def add():
             if file.filename:
                 folder_path = system.get_title_by_id(form.system_id.data)
                 
-                file_uid = upload_file_to_minio(
+                file_uid = upload_file(
                     file=file,
                     bucket_name="changelog",
                     folder_path=folder_path
@@ -131,14 +131,26 @@ def delete(id):
 @changelog_bp.route('/download/<int:id>')
 @login_required
 def download_file(id):
-    """Скачивание прикрепленного файла"""
     record = changelog.get_by_id(id)
-    if not record or not record['file_path']:
+    if not record or not record['file_uid']:
         flash('Файл не найден', 'danger')
         return redirect(url_for('changelog.show'))
     
-    if os.path.exists(record['file_path']):
-        return send_file(record['file_path'], as_attachment=True, download_name=record['file_name'])
-    else:
-        flash('Файл не найден на сервере', 'danger')
+    file_data, original_filename, content_type = download_file_by_uid(record['file_uid'])
+    
+    if file_data is None:
+        flash('Файл не найден в хранилище', 'danger')
         return redirect(url_for('changelog.show'))
+    
+    # Создаем response с файлом для скачивания
+    from flask import Response
+    from io import BytesIO
+    
+    return Response(
+        BytesIO(file_data),
+        mimetype=content_type,
+        headers={
+            'Content-Disposition': f'attachment; filename="{original_filename}"',
+            'Content-Length': str(len(file_data))
+        }
+    )

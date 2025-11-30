@@ -11,6 +11,12 @@
         text-align: left;
         white-space: pre-wrap; /* Перенос строк сохраняется */
     }
+    /* Стили для ссылок скачивания файлов */
+    .file-download-link:hover {
+        background-color: #e7f3ff;
+        color: #0a58ca !important;
+        text-decoration: none !important;
+    }
 </style>
 </head>
 
@@ -177,11 +183,17 @@
                                 </td>
                                 <td class="text-center">
                                     {% if entity.file_name is not none %}
-                                        <a href="#" class="file-download-link" data-id="{{ entity.id }}" title="Скачать {{ entity.file_name }}">
-                                            {{ entity.file_name }}
+                                        <a href="#" class="file-download-link d-inline-flex align-items-center text-decoration-none text-primary" 
+                                        data-id="{{ entity.id }}" 
+                                        title="Скачать соответствующую версию файла"
+                                        style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
+                                            <i class="bi bi-file-earmark-arrow-down fs-6"></i>
+                                            <span class="text-truncate" style="max-width: 150px;">
+                                                {{ entity.file_name }}
+                                            </span>
                                         </a>
                                     {% endif %}
-                                </td>
+                                </td>                                
                                 <td class="text-center">
                                     {% if current_user.id==entity.developer_id%}
                                     <a href="{{ url_for('changelog.edit', id=entity.id) }}" class="btn btn-sm btn-primary mr-2" title="Редактировать запсиь">

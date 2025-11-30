@@ -140,25 +140,6 @@ def show_dashboard():
     trend_url = "http://" + request.args.get('trend_url', '')
     return render_template('trend/show.html', trend_url=trend_url)
 
-@trend_bp.route('/save-dashboard-state', methods=['POST'])
-@login_required
-def save_dashboard_state():
-    try:
-        data = request.get_json()
-        dashboard_url = data.get('url')
-        set_id = data.get('set_id')
-        
-        # Сохраняем в базе данных или файле
-        print(f"Сохранено состояние дашборда для набора {set_id}: {dashboard_url}")
-        
-        return jsonify({
-            'success': True,
-            'message': 'Состояние дашборда сохранено'
-        })
-        
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
-
 @trend_bp.route('/upload', methods=['POST'])
 @login_required
 def upload_files():

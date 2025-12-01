@@ -21,6 +21,38 @@
 </head>
 
 <body>
+
+<!-- Модальное окно для подтверждения удаления -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Подтверждение удаления</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteMessage"></p>
+                <div id="fileDeleteContainer" style="display: none;">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="deleteFileCheckbox">
+                        <label class="form-check-label" for="deleteFileCheckbox">
+                            Удалить вложенный файл из MinIO
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <input type="hidden" id="deleteFileFlag" name="delete_file" value="0">
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="container-fluid">
     <div class="row">
         <div class="col-sm-12">
@@ -185,7 +217,7 @@
                                     {% if entity.file_name is not none %}
                                         <a href="#" class="file-download-link d-inline-flex align-items-center text-decoration-none text-primary" 
                                         data-id="{{ entity.id }}" 
-                                        title="Скачать соответствующую версию файла"
+                                        title="Скачать {{ entity.file_name }}"
                                         style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
                                             <i class="bi bi-file-earmark-arrow-down fs-6"></i>
                                             <span class="text-truncate" style="max-width: 150px;">
@@ -196,16 +228,16 @@
                                 </td>                                
                                 <td class="text-center">
                                     {% if current_user.id==entity.developer_id%}
-                                    <a href="{{ url_for('changelog.edit', id=entity.id) }}" class="btn btn-sm btn-primary mr-2" title="Редактировать запсиь">
+                                    <a href="{{ url_for('changelog.edit', id=entity.id) }}" class="btn btn-sm btn-primary mr-2" title="Редактировать запись">
                                         <i class="bi bi-pencil-square fs-6" opacity-50></i>
                                     </a>
-                                    <form action="{{ url_for('changelog.delete', id=entity.id) }}" method="POST" style="display: inline;">
-                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                                        <button type="button" class="btn btn-sm btn-danger" title="Удалить запись"
-                                                onclick="confirmDelete(this.form, 'запись за {{ entity.date_time }}')">
-                                            <i class="bi bi-trash fs-6" opacity-50></i>
-                                        </button>
-                                    </form>
+                                    <button type="button" class="btn btn-sm btn-danger delete-btn" 
+                                            title="Удалить запись"
+                                            data-id="{{ entity.id }}"
+                                            data-datetime="{{ entity.date_time }}"
+                                            data-has-file="{% if entity.file_name is not none %}true{% else %}false{% endif %}">
+                                        <i class="bi bi-trash fs-6" opacity-50></i>
+                                    </button>
                                     {% endif %}
                                 </td>
 
@@ -262,6 +294,55 @@
 <script src="{{ url_for('static', filename='js/filters.js') }}"></script>
 
 <script type="text/javascript"> 
+    // Обработчик для кнопок удаления
+    document.addEventListener('DOMContentLoaded', function() {
+        const deleteButtons = document.querySelectorAll('.delete-btn');
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        const deleteForm = document.getElementById('deleteForm');
+        const deleteMessage = document.getElementById('deleteMessage');
+        const fileDeleteContainer = document.getElementById('fileDeleteContainer');
+        const deleteFileCheckbox = document.getElementById('deleteFileCheckbox');
+        const deleteFileFlag = document.getElementById('deleteFileFlag');
+        
+        deleteButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const recordId = this.getAttribute('data-id');
+                const recordDateTime = this.getAttribute('data-datetime');
+                const hasFile = this.getAttribute('data-has-file') === 'true';
+                
+                // Устанавливаем текст сообщения
+                deleteMessage.textContent = `Удалить запись за ${recordDateTime}?`;
+                
+                // Показываем или скрываем чекбокс для удаления файла
+                if (hasFile) {
+                    fileDeleteContainer.style.display = 'block';
+                    deleteFileCheckbox.checked = false;
+                    deleteFileFlag.value = '0';
+                } else {
+                    fileDeleteContainer.style.display = 'none';
+                }
+                
+                // Устанавливаем action формы удаления
+                deleteForm.action = `/changelog/delete/${recordId}`;
+                
+                // Показываем модальное окно
+                deleteModal.show();
+            });
+        });
+        
+        // Обработчик изменения чекбокса
+        deleteFileCheckbox.addEventListener('change', function() {
+            deleteFileFlag.value = this.checked ? '1' : '0';
+        });
+        
+        // Сброс состояния при закрытии модального окна
+        document.getElementById('deleteModal').addEventListener('hidden.bs.modal', function() {
+            fileDeleteContainer.style.display = 'none';
+            deleteFileCheckbox.checked = false;
+            deleteFileFlag.value = '0';
+        });
+    });
+    
     // Обработчик для скачивания файла 
     document.addEventListener('DOMContentLoaded', function() {
         const downloadLinks = document.querySelectorAll('.file-download-link');

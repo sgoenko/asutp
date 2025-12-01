@@ -12,7 +12,7 @@ MINIO_CONFIG = {
     "secure": False
 }
 
-def upload_file(file, bucket_name, folder_path)->str:
+def upload_file(file, bucket_name, folder_path, time)->str:
     try:
         client = Minio(
             MINIO_CONFIG["url"],
@@ -30,14 +30,16 @@ def upload_file(file, bucket_name, folder_path)->str:
         return None
     
     try:
-        if not client.bucket_exists(bucket_name):
-            client.make_bucket(bucket_name)
+        safe_bucket_name = make_it_safe(bucket_name)
+        
+        if not client.bucket_exists(safe_bucket_name):
+            client.make_bucket(safe_bucket_name)
         
         original_filename = file.filename
         
-        # Формируем путь в MinIO
         if folder_path:
-            object_name = f"{folder_path.strip('/')}/{original_filename}"
+            safe_folder_path = make_it_safe( folder_path.strip('/') )
+            object_name = f"{safe_folder_path}/{original_filename}"
         else:
             object_name = original_filename
         
@@ -50,7 +52,7 @@ def upload_file(file, bucket_name, folder_path)->str:
         
         # Загружаем файл в MinIO
         client.put_object(
-            bucket_name, 
+            safe_bucket_name, 
             object_name, 
             file_stream,
             length=file_size,
@@ -62,9 +64,12 @@ def upload_file(file, bucket_name, folder_path)->str:
         tags["file_uid"] = file_uid
         tags["original_filename"] = original_filename
         tags["file_size"] = str(file_size)
-        tags["content_type"] = file.content_type or "application/octet-stream"
+        tags["creation_time"] = str(time)
         
-        client.set_object_tags(bucket_name, object_name, tags)
+        client.set_object_tags(safe_bucket_name, object_name, tags)
+        
+        print(f"✅ Файл успешно загружен в MinIO: {safe_bucket_name}/{object_name}")
+        print(f"🔑 UID файла: {file_uid}")
         
         return file_uid
         
@@ -75,7 +80,7 @@ def upload_file(file, bucket_name, folder_path)->str:
         print(f"❌ Ошибка: {e}")
         return None
 
-def download_file_by_uid(target_uid, bucket_name="changelog"):
+def download_file_by_uid(target_uid, original_bucket_name="changelog"):
     try:
         client = Minio(
             MINIO_CONFIG["url"],
@@ -84,17 +89,19 @@ def download_file_by_uid(target_uid, bucket_name="changelog"):
             secure=MINIO_CONFIG.get("secure", False)
         )
 
+        safe_bucket_name = make_it_safe(original_bucket_name)
+
         # Ищем файл по тегу в указанном бакете
         try:
-            objects = client.list_objects(bucket_name, recursive=True)
+            objects = client.list_objects(safe_bucket_name, recursive=True)
             for obj in objects:
                 try:
-                    tags = client.get_object_tags(bucket_name, obj.object_name)
+                    tags = client.get_object_tags(safe_bucket_name, obj.object_name)
                     if tags and tags.get("file_uid") == target_uid:
-                        print(f"✅ Найден файл: {bucket_name}/{obj.object_name}")
+                        print(f"✅ Найден файл: {safe_bucket_name}/{obj.object_name}")
                         
                         # Получаем файл как поток данных
-                        response = client.get_object(bucket_name, obj.object_name)
+                        response = client.get_object(safe_bucket_name, obj.object_name)
                         file_data = response.read()
                         file_size = len(file_data)
                         
@@ -106,12 +113,13 @@ def download_file_by_uid(target_uid, bucket_name="changelog"):
                         print(f"🔑 UID: {target_uid}, Размер: {file_size} байт")
                         
                         return file_data, original_filename, content_type
-                except:
+                except Exception as tag_error:
+                    print(f"⚠️ Ошибка при чтении тегов объекта {obj.object_name}: {tag_error}")
                     continue
         except Exception as e:
             print(f"❌ Ошибка при поиске файла: {e}")
         
-        print(f"❌ Файл с UID '{target_uid}' не найден в бакете {bucket_name}")
+        print(f"❌ Файл с UID '{target_uid}' не найден в бакете {safe_bucket_name}")
         return None, None, None
             
     except S3Error as e:
@@ -119,4 +127,44 @@ def download_file_by_uid(target_uid, bucket_name="changelog"):
         return None, None, None
     except Exception as e:
         print(f"❌ Ошибка: {e}")
-        return None, None, None        
+        return None, None, None
+
+def delete_file_by_uid(target_uid, original_bucket_name="changelog"):
+    """Удаляет файл из MinIO по UID"""
+    try:
+        client = Minio(
+            MINIO_CONFIG["url"],
+            access_key=MINIO_CONFIG["access_key"],
+            secret_key=MINIO_CONFIG["secret_key"],
+            secure=MINIO_CONFIG.get("secure", False)
+        )
+
+        safe_bucket_name = make_it_safe(original_bucket_name)
+
+        # Ищем файл по тегу
+        objects = client.list_objects(safe_bucket_name, recursive=True)
+        for obj in objects:
+            try:
+                tags = client.get_object_tags(safe_bucket_name, obj.object_name)
+                if tags and tags.get("file_uid") == target_uid:
+                    # Удаляем файл
+                    client.remove_object(safe_bucket_name, obj.object_name)
+                    print(f"✅ Файл удален из MinIO: {safe_bucket_name}/{obj.object_name}")
+                    return True
+            except Exception as tag_error:
+                print(f"⚠️ Ошибка при чтении тегов объекта {obj.object_name}: {tag_error}")
+                continue
+        
+        print(f"❌ Файл с UID '{target_uid}' не найден для удаления")
+        return False
+            
+    except S3Error as e:
+        print(f"❌ Ошибка MinIO при удалении: {e}")
+        return False
+    except Exception as e:
+        print(f"❌ Ошибка при удалении: {e}")
+        return False
+
+def make_it_safe(original_name):
+    safe_name = original_name.replace('/', '-')
+    return safe_name

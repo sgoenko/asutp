@@ -4,7 +4,7 @@ from flask import Blueprint
 from flask_login import current_user, login_required
 import os
 
-from app.models.miniio_storage import download_file_by_uid, upload_file
+from app.models.minio_mgr import download_file_by_uid, upload_file
 from ..forms.changelog_form import ChangelogForm
 import app.models.changelog as changelog
 import app.models.user as developer
@@ -78,7 +78,8 @@ def add():
                 file_uid = upload_file(
                     file=file,
                     bucket_name="changelog",
-                    folder_path=folder_path
+                    folder_path=folder_path,
+                    time=form.date_time.data
                 )
                 if file_uid:
                     changelog.add(form, file.filename, file_uid)
@@ -125,7 +126,18 @@ def edit(id):
 @login_required
 def delete(id):
     if request.method == 'POST':
+        # Проверяем флаг удаления файла
+        delete_file = request.form.get('delete_file') == '1'
+        
+        record = changelog.get_by_id(id)
+        
+        if delete_file and record and record.get('file_uid'):
+            from app.models.minio_mgr import delete_file_by_uid
+            delete_file_by_uid(record['file_uid'])
+        
         changelog.delete(id)
+        
+        flash('Запись успешно удалена', 'success')
     return redirect(url_for('changelog.show'))
 
 @changelog_bp.route('/download/<int:id>')

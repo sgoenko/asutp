@@ -4,7 +4,7 @@ import pandas as pd
 import os
 import tempfile
 from werkzeug.utils import secure_filename
-import app.models.grafana as grafana
+import app.models.grafana_mgr as grafana_mgr
 
 GRAFANA_CONFIG = {
     "url": os.getenv('GRAFANA_URL'),
@@ -60,7 +60,7 @@ def index():
     grafana_dashboards[GRAFANA_CONFIG["multi"]] = "Индивидуальные тренды для группы параметров"
 
     try:
-        data_sets = grafana.get_data_sets()
+        data_sets = grafana_mgr.get_data_sets()
     except Exception as e:
         print(f"Ошибка получения наборов данных: {e}")
     
@@ -73,7 +73,7 @@ def index():
 @trend_bp.route('/data-sets', methods=['GET'])
 def get_data_sets():
     try:
-        data_sets = grafana.get_data_sets()
+        data_sets = grafana_mgr.get_data_sets()
         return jsonify({'success': True, 'data_sets': data_sets})
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
@@ -87,7 +87,7 @@ def create_data_set():
         if not description:
             return jsonify({'success': False, 'error': 'Описание не может быть пустым'}), 400
         
-        set_id = grafana.create_data_set(description)
+        set_id = grafana_mgr.create_data_set(description)
         return jsonify({'success': True, 'set_id': set_id, 'description': description})
         
     except Exception as e:
@@ -102,7 +102,7 @@ def delete_data_set():
         if not set_id:
             return jsonify({'success': False, 'error': 'ID набора данных не указан'}), 400
         
-        grafana.delete_data_set(set_id)
+        grafana_mgr.delete_data_set(set_id)
         return jsonify({'success': True, 'message': f'Набор данных {set_id} успешно удален'})
         
     except Exception as e:
@@ -334,13 +334,13 @@ def process_data():
             return jsonify({'error': f'Ошибка чтения временных файлов: {str(e)}'}), 500
         
         # Подготавливаем данные
-        grafana_data = grafana.prepare_data(tags_df, archive_df, selected_tags)
+        grafana_data = grafana_mgr.prepare_data(tags_df, archive_df, selected_tags)
         
         if not grafana_data:
             return jsonify({'error': 'Нет данных для выбранных тегов'}), 400
         
         if action == 'save_to_db':
-            grafana.save(grafana_data, set_id)
+            grafana_mgr.save(grafana_data, set_id)
             return jsonify({
                 'success': True,
                 'message': f'Успешно добавлено {len(grafana_data)} записей в набор данных {set_id}'

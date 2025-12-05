@@ -1,4 +1,5 @@
 {% include 'main/header.html' %}
+<script src="{{ url_for('static', filename='js/filters.js') }}"></script>
 {% include 'main/navbar.html' %}
 
 <body>
@@ -12,15 +13,28 @@
                 {{ form.hidden_tag() }}
                 
                 <div class="form-group">
-                    {{ form.system_id.label(class="form-control-label") }}
-                    {{ form.system_id(class="form-control") }}
-                    {% if form.system_id.errors %}
-                        <div class="invalid-feedback d-block">
-                            {% for error in form.system_id.errors %}
-                                {{ error }}
-                            {% endfor %}
+                    <div class="row">
+                        <div class="col-9">
+                            {{ form.system_id.label(class="form-control-label") }}
+                            {{ form.system_id(class="form-control") }}
+                            {% if form.system_id.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.system_id.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </div>
-                    {% endif %}
+                        <div class="col-3">
+                            <label class="form-control-label" for="systemFilter">Фильтр</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="systemFilter" 
+                                   placeholder="Поиск..."
+                                   value="{{ system_filter }}"
+                                   oninput="filterSystems()">
+                        </div>
+                    </div>
                 </div>
 
                 <br>

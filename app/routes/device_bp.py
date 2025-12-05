@@ -5,7 +5,7 @@ from flask_login import login_required
 import app.models.common
 
 from ..forms.device_form import DeviceActivationForm, DeviceForm
-from ..models.common import get_communications, get_parts, get_purposes, get_software_list, get_systems
+from ..models.common import get_communications, get_parts, get_purposes, get_software_list, get_systems, get_systems_filtered
 import app.models.device as device
 import app.models.system as system
 
@@ -38,7 +38,12 @@ def to_storage(system_id, device_id):
 def from_storage(system_id, device_id):
     form = DeviceActivationForm()
     if request.method == 'GET':
-        systems = get_systems()
+        system_filter = request.args.get('system_filter', '').strip()
+        if system_filter and len(system_filter) >= 3:
+            systems = get_systems_filtered(system_filter)
+        else:
+            systems = get_systems()
+
         form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
     
         return render_template('device/activate_device.html', 

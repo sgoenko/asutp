@@ -95,7 +95,11 @@
 
                 <br>
                 <button type="submit" name="submit" value="redirect" class="btn btn-primary">Добавить</button>
-                <a href="{{ url_for('changelog.show') }}" class="btn btn-secondary">Отмена</a>
+                {% if system_id %}
+                    <a href="{{ url_for('system.show', id=system_id) }}" class="btn btn-secondary">Отмена</a>
+                {% else %}
+                    <a href="{{ url_for('changelog.show') }}" class="btn btn-secondary">Отмена</a>
+                {% endif %}
             </form>
         </div>
     </div>

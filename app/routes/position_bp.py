@@ -6,7 +6,7 @@ from ..forms.position_form import PositionForm
 import app.models.position as position
 import app.models.system as system
 import app.models.user as developer
-from ..models.common import get_departments, get_systems, get_units
+from ..models.common import get_departments, get_systems, get_systems_filtered, get_units
 
 position_bp = Blueprint('position', __name__)
 
@@ -91,7 +91,12 @@ def add():
 
     form = PositionForm()
 
-    systems = get_systems()
+    system_filter = request.args.get('system_filter', '').strip()
+    if system_filter and len(system_filter) >= 3:
+        systems = get_systems_filtered(system_filter)
+    else:
+        systems = get_systems()					
+
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
     form.device_id.choices = []
@@ -121,7 +126,8 @@ def add():
     return render_template('position/add_position.html', 
                            form=form,
                            selected_system=selected_system,  
-                           selected_department=selected_department)
+                           selected_department=selected_department,
+                           system_filter=system_filter)
 
 @position_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
@@ -135,7 +141,12 @@ def edit(id):
 
     form = PositionForm()
 
-    systems = get_systems()
+    system_filter = request.args.get('system_filter', '').strip()
+    if system_filter and len(system_filter) >= 3:
+        systems = get_systems_filtered(system_filter)
+    else:
+        systems = get_systems()					
+
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
     form.device_id.choices = []
@@ -170,7 +181,8 @@ def edit(id):
                            form=form, 
                            id=id, 
                            selected_system=selected_system,  
-                           selected_department=selected_department)  
+                           selected_department=selected_department,
+                           system_filter=system_filter)  
 
 @position_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required

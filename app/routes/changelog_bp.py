@@ -56,18 +56,23 @@ def show():
 def add():
     form = ChangelogForm()
     system_id = request.args.get('system_id')
-    
-    if request.method == "GET":
-        now = datetime.datetime.now()
-        form.date_time.data = now
 
-    systems = get_systems()
+    system_filter = request.args.get('system_filter', '').strip()
+    
+    if system_filter and len(system_filter) >= 3:
+        systems = get_systems_filtered(system_filter)
+    else:
+        systems = get_systems()
+
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
     project_types = get_project_types()
     form.project_type_id.choices = [(row['id'], row['type']) for row in project_types]
 
     if request.method == 'GET':
+        now = datetime.datetime.now()
+        form.date_time.data = now
+
         if system_id:
             form.system_id.data = int(system_id)
     elif form.validate_on_submit():
@@ -97,7 +102,7 @@ def add():
         except Exception as e:
             flash(f'Ошибка при сохранении данных: {str(e)}', 'danger')
     
-    return render_template('changelog/add_log.html', form=form, system_id=system_id)
+    return render_template('changelog/add_log.html', form=form, system_id=system_id, system_filter=system_filter)
 
 @changelog_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required

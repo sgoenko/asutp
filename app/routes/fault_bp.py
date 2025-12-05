@@ -8,7 +8,7 @@ import app.models.common
 from ..forms.fault_form import FaultForm
 import app.models.system as system
 import app.models.fault as fault
-from ..models.common import get_departments, get_developers, get_systems, get_developer_by_id
+from ..models.common import get_departments, get_developers, get_systems, get_developer_by_id, get_systems_filtered
 
 fault_bp = Blueprint('fault', __name__)
 
@@ -49,8 +49,13 @@ def show():
 def edit():
     form = FaultForm()
     id = request.args.get('id', type=int)
+    
+    system_filter = request.args.get('system_filter', '').strip()
+    if system_filter and len(system_filter) >= 3:
+        systems = get_systems_filtered(system_filter)
+    else:
+        systems = get_systems()
 
-    systems = get_systems()
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
     if form.system_id.data is not None:
@@ -106,7 +111,7 @@ def edit():
         except Exception as e:
             flash(f'Ошибка при сохранении данных: {str(e)}', 'danger')
     
-    return render_template('fault/edit_fault.html', form=form, id=id)
+    return render_template('fault/edit_fault.html', form=form, id=id, system_filter=system_filter)
 
 @fault_bp.route('/get_devices/<int:system_id>')
 @login_required

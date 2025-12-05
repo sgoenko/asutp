@@ -89,7 +89,7 @@
                 <br>
                 <div class="form-group">
                     {{ form.developer_id.label(class="form-control-label") }}
-                    {{ form.developer_id(class="form-control", disabled=True) }}
+                    {{ form.developer_id(class="form-control") }}
                     {% if form.developer_id.errors %}
                         <div class="invalid-feedback d-block">
                             {% for error in form.developer_id.errors %}

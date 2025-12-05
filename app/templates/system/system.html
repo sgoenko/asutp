@@ -215,6 +215,10 @@
                             <div class="card-header">
                                 <h5 class="card-title mb-0">
                                     <i class="bi bi-device-ssd" style="color: rgb(13, 110, 253);"></i> Изменение контроллера
+                                    <a href="{{ url_for('changelog.add', system_id=system.id) }}" 
+                                        class="btn btn-sm btn-success mr-2" title="Добавить изменение">
+                                        <i class="bi bi-plus-lg fs-6" opacity-50></i>
+                                    </a>
                                 </h5>
                             </div>
                             <div class="card-body">
@@ -232,6 +236,10 @@
                             <div class="card-header">
                                 <h5 class="card-title mb-0">
                                     <i class="bi bi-display" style="color: rgb(25, 135, 84);"></i> Изменение SCADA
+                                    <a href="{{ url_for('changelog.add', system_id=system.id) }}" 
+                                        class="btn btn-sm btn-success mr-2" title="Добавить изменение">
+                                        <i class="bi bi-plus-lg fs-6" opacity-50></i>
+                                    </a>
                                 </h5>
                             </div>
                             <div class="card-body">
@@ -243,7 +251,6 @@
                     </div>
                     {% endif %}
                 </div>
-
                 
             </div>
 

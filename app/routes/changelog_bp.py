@@ -55,6 +55,7 @@ def show():
 @login_required
 def add():
     form = ChangelogForm()
+    system_id = request.args.get('system_id')
     
     if request.method == "GET":
         now = datetime.datetime.now()
@@ -68,8 +69,11 @@ def add():
 
     developer = get_developer_by_id(current_user.id)
     form.developer_id.choices = [(developer['id'], developer['name'])]
-    
-    if form.validate_on_submit():
+
+    if request.method == 'GET':
+        if system_id:
+            form.system_id.data = int(system_id)
+    elif form.validate_on_submit():
         try:
             file = request.files.get('file')
             if file.filename:
@@ -89,11 +93,14 @@ def add():
                 changelog.add(form)
 
             flash('Данные успешно сохранены!', 'success')
-            return redirect(url_for('changelog.show'))
+            if system_id:
+                return redirect(url_for('system.show', id=system_id))
+            else:
+                return redirect(url_for('changelog.show'))
         except Exception as e:
             flash(f'Ошибка при сохранении данных: {str(e)}', 'danger')
     
-    return render_template('changelog/add_log.html', form=form)
+    return render_template('changelog/add_log.html', form=form, system_id=system_id)
 
 @changelog_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required

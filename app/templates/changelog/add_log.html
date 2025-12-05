@@ -8,7 +8,7 @@
 
     <div class="row">
         <div class="col-md-8">
-            <form method="POST" action="{{ url_for('changelog.add') }}" enctype="multipart/form-data">
+            <form method="POST" action="{{ url_for('changelog.add', system_id=system_id) }}" enctype="multipart/form-data">
                 {{ form.hidden_tag() }}
                 
                 <div class="form-group">
@@ -61,7 +61,7 @@
 
                 <div class="form-group">
                     {{ form.developer_id.label(class="form-control-label") }}
-                    {{ form.developer_id(class="form-control", disabled=True) }}
+                    {{ form.developer_id(class="form-control")}}
                     {% if form.developer_id.errors %}
                         <div class="invalid-feedback d-block">
                             {% for error in form.developer_id.errors %}

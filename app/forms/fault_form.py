@@ -10,7 +10,6 @@ class FaultForm(FlaskForm):
     new_defect = StringField('Новая причина', validators=[Optional()])  
     time_of_complaint = DateTimeLocalField('Время обращения', validators=[DataRequired()], format='%Y-%m-%dT%H:%M')  
     time_of_fixing = DateTimeLocalField('Время исправления', validators=[Optional()], format='%Y-%m-%dT%H:%M')  
-    developer_id = SelectField('Разработчик', coerce=int, validators=[DataRequired()])
     work_description = TextAreaField('Произведенные действия', validators=[DataRequired()], render_kw={
         'rows': 10,
         'style': 'resize: none;'
@@ -23,5 +22,4 @@ class FaultForm(FlaskForm):
         self.defect_id.data = record['defect_id']
         self.time_of_complaint.data = record['time_of_complaint']
         self.time_of_fixing.data = record['time_of_fixing']
-        self.developer_id.data = record['developer_id']
         self.work_description.data = record['work_description']

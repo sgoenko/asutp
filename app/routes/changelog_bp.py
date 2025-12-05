@@ -67,9 +67,6 @@ def add():
     project_types = get_project_types()
     form.project_type_id.choices = [(row['id'], row['type']) for row in project_types]
 
-    developer = get_developer_by_id(current_user.id)
-    form.developer_id.choices = [(developer['id'], developer['name'])]
-
     if request.method == 'GET':
         if system_id:
             form.system_id.data = int(system_id)
@@ -119,9 +116,6 @@ def edit(id):
     project_types = get_project_types()
     form.project_type_id.choices = [(row['id'], row['type']) for row in project_types]
 
-    developer = get_developer_by_id(current_user.id)
-    form.developer_id.choices = [(developer['id'], developer['name'])]
-    
     if request.method == 'GET':
         record = changelog.get_by_id(id)
         if not record:

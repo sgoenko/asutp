@@ -1,7 +1,5 @@
+from flask_login import current_user
 import app.utils.db_connect as db_connect
-import os
-import uuid
-from werkzeug.utils import secure_filename
 
 class ChangeLog:
     def __init__(self, response):
@@ -190,7 +188,7 @@ def update(form, id):
                 form.reason.data,
                 form.system_id.data,
                 form.project_type_id.data,
-                form.developer_id.data,
+                current_user.id,
                 form.description.data,
                 id
             ))
@@ -208,13 +206,13 @@ def add(form, file_name=None, file_uid=None):
             validate(
                 form.system_id.data,
                 form.project_type_id.data,
-                form.developer_id.data
+                current_user.id
             )
             cursor.execute("""
                 INSERT INTO changelog (date_time, reason, system_id, project_type_id, developer_id, description, file_name, file_uid)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
             """, (form.date_time.data, form.reason.data, form.system_id.data, 
-                    form.project_type_id.data, form.developer_id.data, form.description.data,
+                    form.project_type_id.data, current_user.id, form.description.data,
                     file_name, file_uid))
             connection.commit()
         except Exception as e:

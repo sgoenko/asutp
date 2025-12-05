@@ -67,8 +67,6 @@ def edit():
     defects = app.models.common.get_defects()
     form.defect_id.choices = [(row['id'], f"{row['description']}") for row in defects]
 
-    developer = get_developer_by_id(current_user.id)
-    form.developer_id.choices = [(developer['id'], developer['name'])]
     if request.method == "GET":
         if id is not None:
             record = fault.get_by_id(id)
@@ -96,7 +94,7 @@ def edit():
                 'defect_id': defect_id,
                 'time_of_complaint': form.time_of_complaint.data,
                 'time_of_fixing': form.time_of_fixing.data,
-                'developer_id': form.developer_id.data,
+                'developer_id': current_user.id,
                 'work_description': form.work_description.data
             }
             if id is not None:

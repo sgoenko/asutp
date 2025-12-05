@@ -69,6 +69,7 @@ class System:
                                     SELECT
                                         changelog.date_time,
                                         changelog.reason,
+                                        changelog.description,
                                         developer.login,
                                         developer.name
                                     FROM
@@ -82,12 +83,14 @@ class System:
                 if response:
                     self.contr_date = response['date_time']
                     self.contr_reason = response['reason']
+                    self.contr_description = response['description']
                     self.contr_developer = response['name']
 
                 cursor.execute(f"""
                                     SELECT
                                         changelog.date_time,
                                         changelog.reason,
+                                        changelog.description,
                                         developer.login,
                                         developer.name
                                     FROM
@@ -101,6 +104,7 @@ class System:
                 if response:
                     self.scada_date = response['date_time']
                     self.scada_reason = response['reason']
+                    self.scada_description = response['description']
                     self.scada_developer = response['name']
 
                 connection.close()

@@ -141,6 +141,15 @@
             overflow-wrap: break-word;
             vertical-align: top;
         }
+
+        /* Кастомный стиль для широкого tooltip */
+        .tooltip-inner {
+            max-width: 400px !important; /* Ширина в 2 раза больше стандартной (200px) */
+            padding: 10px;
+            font-size: 14px;
+            text-align: left;
+            white-space: pre-wrap; /* Перенос строк сохраняется */
+        }
     </style>
 </head>
 <body>
@@ -207,8 +216,8 @@
                     </div>
                 </div>
 
-                <!-- Controller and SCADA Information -->
                 <div class="row">
+                    <!-- Controller Information -->
                     {% if system.contr_date %}
                     <div class="col-md-6">
                         <div class="card contract-info">
@@ -222,7 +231,13 @@
                                 </h5>
                             </div>
                             <div class="card-body">
-                                <p><strong>Дата:</strong> {{ system.contr_date }}</p>
+                                <p><strong>Дата:</strong> 
+                                    <span data-bs-toggle="tooltip" 
+                                        data-bs-placement="top" 
+                                        data-bs-title="{{ system.contr_description if system.contr_description else 'Описание отсутствует' }}">
+                                        {{ system.contr_date }}
+                                    </span>
+                                </p>
                                 <p><strong>Причина:</strong> {{ system.contr_reason }}</p>
                                 <p><strong>Разработчик:</strong> {{ system.contr_developer }}</p>
                             </div>
@@ -230,6 +245,7 @@
                     </div>
                     {% endif %}
 
+                    <!-- SCADA Information -->
                     {% if system.scada_date %}
                     <div class="col-md-6">
                         <div class="card scada-info">
@@ -243,7 +259,13 @@
                                 </h5>
                             </div>
                             <div class="card-body">
-                                <p><strong>Дата:</strong> {{ system.scada_date }}</p>
+                                <p><strong>Дата:</strong> 
+                                    <span data-bs-toggle="tooltip" 
+                                        data-bs-placement="top" 
+                                        data-bs-title="{{ system.scada_description if system.scada_description else 'Описание отсутствует' }}">
+                                        {{ system.scada_date }}
+                                    </span>
+                                </p>
                                 <p><strong>Причина:</strong> {{ system.scada_reason }}</p>
                                 <p><strong>Разработчик:</strong> {{ system.scada_developer }}</p>
                             </div>
@@ -646,6 +668,10 @@
     <script>
         // JavaScript для улучшения UX
         document.addEventListener('DOMContentLoaded', function() {
+            // Инициализация всплывающих подсказок
+            const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+            const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+            
             // Инициализация карусели с паузой при наведении
             const carousel = document.getElementById('devicesCarousel');
             if (carousel) {

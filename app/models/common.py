@@ -129,6 +129,19 @@ def get_systems(selected_department=None):
             print(e)
             return "[]"
 
+def get_systems_filtered(filter_text):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT s.id, s.title, d.name as department
+            FROM system s
+            INNER JOIN subdep sd ON s.subdep_id = sd.id
+            INNER JOIN department d ON sd.department_id = d.id
+            WHERE s.title LIKE %s
+            ORDER BY d.name, s.title
+        """, (f"%{filter_text}%",))
+        return cursor.fetchall()
+    
 def get_units():
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

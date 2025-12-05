@@ -9,7 +9,7 @@ from ..forms.changelog_form import ChangelogForm
 import app.models.changelog as changelog
 import app.models.user as developer
 import app.models.system as system
-from ..models.common import get_departments, get_developers, get_developer_by_id, get_project_types, get_systems
+from ..models.common import get_departments, get_developers, get_developer_by_id, get_project_types, get_systems, get_systems_filtered
 
 changelog_bp = Blueprint('changelog', __name__)
 
@@ -100,7 +100,13 @@ def add():
 def edit(id):
     form = ChangelogForm()
 
-    systems = get_systems()
+    system_filter = request.args.get('system_filter', '').strip()
+    
+    if system_filter and len(system_filter) >= 3:
+        systems = get_systems_filtered(system_filter)
+    else:
+        systems = get_systems()
+    
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
     project_types = get_project_types()
@@ -120,7 +126,7 @@ def edit(id):
         flash('Запись успешно обновлена', 'success')
         return redirect(url_for('changelog.show'))
     
-    return render_template('changelog/edit_log.html', form=form, id=id)
+    return render_template('changelog/edit_log.html', form=form, id=id, system_filter=system_filter)
 
 @changelog_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required

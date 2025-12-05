@@ -49,7 +49,8 @@ def from_storage(system_id, device_id):
         return render_template('device/activate_device.html', 
                          form=form,
                          device_id=device_id,
-                         system_id=system_id)
+                         system_id=system_id,
+                         system_filter=system_filter)
     elif request.method == 'POST':
         system_id = form.system_id.data
         device.move_to_system(device_id, system_id)

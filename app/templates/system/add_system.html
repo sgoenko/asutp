@@ -1,6 +1,82 @@
 {% include 'main/header.html' %}
 
 <script>
+let filterTimeout;
+
+// фильтрация подразделений по наименованию
+function filterSubdeps() {
+    const filterInput = document.getElementById('subdepFilter');
+    const filterValue = filterInput.value;
+    
+    // Очищаем предыдущий таймаут
+    clearTimeout(filterTimeout);
+    
+    // Устанавливаем новый таймаут на 500 мс
+    filterTimeout = setTimeout(() => {
+        // Фильтруем только после ввода 3 символов
+        if (filterValue.length >= 3) {
+            // Обновляем URL с параметром фильтра
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.set('subdep_filter', filterValue);
+            window.location.href = currentUrl.toString();
+        } else if (filterValue.length === 0) {
+            // Если поле очищено, удаляем параметр фильтра
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.delete('subdep_filter');
+            window.location.href = currentUrl.toString();
+        }
+    }, 500); // 500 мс = 0.5 секунды
+}
+
+// фильтрация помещений по наименованию
+function filterRooms() {
+    const filterInput = document.getElementById('roomFilter');
+    const filterValue = filterInput.value;
+    
+    // Очищаем предыдущий таймаут
+    clearTimeout(filterTimeout);
+    
+    // Устанавливаем новый таймаут на 500 мс
+    filterTimeout = setTimeout(() => {
+        // Фильтруем только после ввода 3 символов
+        if (filterValue.length >= 3) {
+            // Обновляем URL с параметром фильтра
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.set('room_filter', filterValue);
+            window.location.href = currentUrl.toString();
+        } else if (filterValue.length === 0) {
+            // Если поле очищено, удаляем параметр фильтра
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.delete('room_filter');
+            window.location.href = currentUrl.toString();
+        }
+    }, 500); // 500 мс = 0.5 секунды
+}
+
+// фильтрация инструкций по коду
+function filterManuals() {
+    const filterInput = document.getElementById('manualFilter');
+    const filterValue = filterInput.value;
+    
+    // Очищаем предыдущий таймаут
+    clearTimeout(filterTimeout);
+    
+    // Устанавливаем новый таймаут на 500 мс
+    filterTimeout = setTimeout(() => {
+        // Фильтруем только после ввода 3 символов
+        if (filterValue.length >= 3) {
+            // Обновляем URL с параметром фильтра
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.set('manual_filter', filterValue);
+            window.location.href = currentUrl.toString();
+        } else if (filterValue.length === 0) {
+            // Если поле очищено, удаляем параметр фильтра
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.delete('manual_filter');
+            window.location.href = currentUrl.toString();
+        }
+    }, 500); // 500 мс = 0.5 секунды
+}
 
 </script>
 
@@ -41,27 +117,53 @@
                 </div>
                 
                 <div class="form-group">
-                    {{ form.subdep_id.label(class="form-control-label") }}
-                    {{ form.subdep_id(class="form-control") }}
-                    {% if form.subdep_id.errors %}
-                        <div class="invalid-feedback d-block">
-                            {% for error in form.subdep_id.errors %}
-                                {{ error }}
-                            {% endfor %}
+                    <div class="row">
+                        <div class="col-9">
+                            {{ form.subdep_id.label(class="form-control-label") }}
+                            {{ form.subdep_id(class="form-control") }}
+                            {% if form.subdep_id.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.subdep_id.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </div>
-                    {% endif %}
+                        <div class="col-3">
+                            <label class="form-control-label" for="subdepFilter">фильтр (цех)</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="subdepFilter" 
+                                   placeholder="Поиск..."
+                                   value="{{ subdep_filter }}"
+                                   oninput="filterSubdeps()">
+                        </div>
+                    </div>
                 </div>
                 
                 <div class="form-group">
-                    {{ form.room_id.label(class="form-control-label") }}
-                    {{ form.room_id(class="form-control") }}
-                    {% if form.room_id.errors %}
-                        <div class="invalid-feedback d-block">
-                            {% for error in form.room_id.errors %}
-                                {{ error }}
-                            {% endfor %}
+                    <div class="row">
+                        <div class="col-9">
+                            {{ form.room_id.label(class="form-control-label") }}
+                            {{ form.room_id(class="form-control") }}
+                            {% if form.room_id.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.room_id.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </div>
-                    {% endif %}
+                        <div class="col-3">
+                            <label class="form-control-label" for="roomFilter">фильтр (корпус)</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="roomFilter" 
+                                   placeholder="Поиск..."
+                                   value="{{ room_filter }}"
+                                   oninput="filterRooms()">
+                        </div>
+                    </div>
                 </div>
                 
                 <div class="form-group">
@@ -115,15 +217,28 @@
                 </div>
                 
                 <div class="form-group">
-                    {{ form.user_manual_id.label(class="form-control-label") }}
-                    {{ form.user_manual_id(class="form-control") }}
-                    {% if form.user_manual_id.errors %}
-                        <div class="invalid-feedback d-block">
-                            {% for error in form.user_manual_id.errors %}
-                                {{ error }}
-                            {% endfor %}
+                    <div class="row">
+                        <div class="col-9">
+                            {{ form.user_manual_id.label(class="form-control-label") }}
+                            {{ form.user_manual_id(class="form-control") }}
+                            {% if form.user_manual_id.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.user_manual_id.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </div>
-                    {% endif %}
+                        <div class="col-3">
+                            <label class="form-control-label" for="manualFilter">фильтр (код)</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="manualFilter" 
+                                   placeholder="Поиск..."
+                                   value="{{ manual_filter }}"
+                                   oninput="filterManuals()">
+                        </div>
+                    </div>
                 </div>
 
                 <div class="form-group">

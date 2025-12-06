@@ -8,7 +8,7 @@ from flask_login import login_required
 import app.models.common
 
 from ..forms.system_form import SystemForm
-from ..models.common import get_manuals, get_rooms, get_subdeps
+from ..models.common import get_manuals, get_manuals_filtered, get_rooms, get_rooms_filtered, get_subdeps, get_subdeps_filtered
 import app.models.system as system
 from ..models.system import System
 from ..utils.encoder import CustomEncoder
@@ -49,14 +49,27 @@ def get():
 def edit(id):
     form = SystemForm()
 
-    subdeps = get_subdeps()
+    subdep_filter = request.args.get('subdep_filter', '').strip()
+    if subdep_filter and len(subdep_filter) >= 3:
+        subdeps = get_subdeps_filtered(subdep_filter)
+    else:
+        subdeps = get_subdeps()
     form.subdep_id.choices = [(row['id'], f"{row['department']}, {row['name']}") for row in subdeps]
 
-    rooms = get_rooms()
+    room_filter = request.args.get('room_filter', '').strip()
+    if room_filter and len(room_filter) >= 3:
+        rooms = get_rooms_filtered(room_filter)
+    else:
+        rooms = get_rooms()
     form.room_id.choices = [(row['id'], f"Корпус {row['title']}, этаж {row['floor']}, {row['description']}") for row in rooms]
 
-    manuals = get_manuals()
+    manual_filter = request.args.get('manual_filter', '').strip()
+    if manual_filter and len(manual_filter) >= 3:
+        manuals = get_manuals_filtered(manual_filter)
+    else:
+        manuals = get_manuals()
     form.user_manual_id.choices = [(row['id'], f"{row['uid']}, {row['title']}") for row in manuals]
+
     
     if request.method == 'GET':
         record = system.get_by_id(id)
@@ -69,20 +82,32 @@ def edit(id):
         flash('Система обновлена', 'success')
         return redirect(url_for('system.show', id=id))
     
-    return render_template('system/edit_system.html', form=form, id=id)
+    return render_template('system/edit_system.html', form=form, id=id, subdep_filter=subdep_filter, room_filter=room_filter, manual_filter=manual_filter)
 
 @system_bp.route('/add', methods=['GET', 'POST'])
 @login_required
 def add():
     form = SystemForm()
 
-    subdeps = get_subdeps()
+    subdep_filter = request.args.get('subdep_filter', '').strip()
+    if subdep_filter and len(subdep_filter) >= 3:
+        subdeps = get_subdeps_filtered(subdep_filter)
+    else:
+        subdeps = get_subdeps()
     form.subdep_id.choices = [(row['id'], f"{row['department']}, {row['name']}") for row in subdeps]
 
-    rooms = get_rooms()
+    room_filter = request.args.get('room_filter', '').strip()
+    if room_filter and len(room_filter) >= 3:
+        rooms = get_rooms_filtered(room_filter)
+    else:
+        rooms = get_rooms()
     form.room_id.choices = [(row['id'], f"Корпус {row['title']}, этаж {row['floor']}, {row['description']}") for row in rooms]
 
-    manuals = get_manuals()
+    manual_filter = request.args.get('manual_filter', '').strip()
+    if manual_filter and len(manual_filter) >= 3:
+        manuals = get_manuals_filtered(manual_filter)
+    else:
+        manuals = get_manuals()
     form.user_manual_id.choices = [(row['id'], f"{row['uid']}, {row['title']}") for row in manuals]
     
     if form.validate_on_submit():
@@ -90,7 +115,7 @@ def add():
         flash('Система добавлена', 'success')
         return redirect(url_for('system.show', id=id))
     
-    return render_template('system/add_system.html', form=form)
+    return render_template('system/add_system.html', form=form, subdep_filter=subdep_filter, room_filter=room_filter, manual_filter=manual_filter)
 
 @system_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required

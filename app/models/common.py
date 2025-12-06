@@ -29,23 +29,67 @@ def get_subdeps():
             print(e)
             return "[]"
 
+def get_subdeps_filtered(filter_text):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                SELECT
+                    subdep.id,
+                    subdep.name,
+                    department.name as department
+                FROM
+                    subdep
+                    INNER JOIN department ON subdep.department_id = department.id
+                WHERE department.name LIKE %s
+                ORDER BY department
+            """, (f"%{filter_text}%",))  
+            return cursor.fetchall()
+        except Exception as e:
+            print(f"Error in get_subdeps_filtered: {e}")
+            connection.rollback()
+            return []
+        
+def get_rooms_filtered(filter_text):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                    SELECT
+                        building.title,
+                        room.id,
+                        room.description,
+                        room.floor,
+                        room.phoneNumber
+                    FROM
+                        room
+                        INNER JOIN building ON room.building_id = building.id
+                    WHERE building.title LIKE %s
+                    ORDER BY
+                    building.title, description                           
+            """, (f"%{filter_text}%",))
+            return cursor.fetchall()            
+        except Exception as e:
+            print(e)
+            return "[]"
+
 def get_rooms():
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
             cursor.execute("""
-                            SELECT
-                                building.title,
-                                room.id,
-                                room.description,
-                                room.floor,
-                                room.phoneNumber
-                            FROM
-                                room
-                                INNER JOIN building ON room.building_id = building.id
-                            ORDER BY
-                            building.title, description                           
-                        """)
+                    SELECT
+                        building.title,
+                        room.id,
+                        room.description,
+                        room.floor,
+                        room.phoneNumber
+                    FROM
+                        room
+                        INNER JOIN building ON room.building_id = building.id
+                    ORDER BY
+                    building.title, description                           
+            """)
             return cursor.fetchall()            
         except Exception as e:
             print(e)
@@ -66,6 +110,16 @@ def get_manuals():
     with connection.cursor() as cursor:
         try:
             cursor.execute("SELECT id, uid, title FROM user_manual ORDER BY uid")
+            return cursor.fetchall()            
+        except Exception as e:
+            print(e)
+            return "[]"
+
+def get_manuals_filtered(filter_text):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT id, uid, title FROM user_manual WHERE uid LIKE %s ORDER BY uid", (f"%{filter_text}%",))
             return cursor.fetchall()            
         except Exception as e:
             print(e)

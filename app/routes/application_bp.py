@@ -6,7 +6,7 @@ from ..forms.application_form import ApplicationForm
 import app.models.application as application
 import app.models.system as system
 import app.models.user as developer
-from ..models.common import get_systems, get_jobs, get_departments, get_units
+from ..models.common import get_systems, get_jobs, get_departments, get_systems_filtered, get_units
 application_bp = Blueprint('application', __name__)
 
 @application_bp.route('/show')
@@ -52,7 +52,12 @@ def add():
 
     form = ApplicationForm()
 
-    systems = get_systems()
+    system_filter = request.args.get('system_filter', '').strip()
+    if system_filter and len(system_filter) >= 3:
+        systems = get_systems_filtered(system_filter)
+    else:
+        systems = get_systems()	
+        		
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
     jobs = get_jobs()
@@ -70,7 +75,8 @@ def add():
     return render_template('application/add_application.html', 
                            form=form,
                            selected_system=selected_system,  
-                           selected_department=selected_department)
+                           selected_department=selected_department,
+                           system_filter=system_filter)
 
 @application_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
@@ -91,7 +97,12 @@ def edit(id):
 
     form = ApplicationForm()
 
-    systems = get_systems()
+    system_filter = request.args.get('system_filter', '').strip()
+    if system_filter and len(system_filter) >= 3:
+        systems = get_systems_filtered(system_filter)
+    else:
+        systems = get_systems()	
+
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
     jobs = get_jobs()
@@ -116,7 +127,8 @@ def edit(id):
                            form=form, 
                            id=id, 
                            selected_system=selected_system,  
-                           selected_department=selected_department)
+                           selected_department=selected_department,
+                           system_filter=system_filter)
 
 @application_bp.route('/create_from_form', methods=['POST'])
 @login_required
@@ -126,7 +138,12 @@ def create_from_form():
 
     form = ApplicationForm()
 
-    systems = get_systems()
+    system_filter = request.args.get('system_filter', '').strip()
+    if system_filter and len(system_filter) >= 3:
+        systems = get_systems_filtered(system_filter)
+    else:
+        systems = get_systems()
+
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
 
     jobs = get_jobs()
@@ -147,7 +164,8 @@ def create_from_form():
                            form=form, 
                            id=None, 
                            selected_system=selected_system,  
-                           selected_department=selected_department)
+                           selected_department=selected_department,
+                           system_filter=system_filter)
 
 @application_bp.route('/print/<int:id>')
 @login_required

@@ -1,0 +1,187 @@
+import app.utils.db_connect as db_connect
+
+class Manual:
+    def __init__(self, response):
+        self.id = response['id']
+        self.uid = response['uid']
+        self.title = response['title']
+        self.revision = response['revision']
+        self.expire = response['expire']
+        self.order_id = response['order_id']
+        self.checksum = response['checksum']
+        self.file_name = response.get('file_name', None)  
+        self.file_path = response.get('file_path', None)  
+        self.pdf_name = response.get('pdf_name', None)  
+        self.pdf_path = response.get('pdf_path', None)  
+
+    def to_dict(self):
+        return self.__dict__
+
+ALLOWED_EXTENSIONS = {'doc', 'docx', 'pdf'}
+MAX_FILE_SIZE = 16 * 1024 * 1024  # 16MB
+
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+def get_all(start_time, end_time, search_uid, search_title, page=1, per_page=50):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            query = (f"""
+                        SELECT id, uid, title, revision, expire, order_id, checksum, file_name, file_uid, pdf_name, pdf_uid
+                        FROM user_manual
+                        WHERE 1=1
+                    """)
+            params = []
+            if start_time:
+                query += " AND expire > %s"
+                params.append(start_time)
+            if end_time:
+                query += " AND expire < %s"
+                params.append(end_time)
+            if search_uid:
+                query += " AND uid LIKE %s"
+                params.append(f"%{search_uid}%")
+            if search_title:
+                query += " AND title LIKE %s"
+                params.append(f"%{search_title}%")
+            query += " ORDER BY uid "
+            
+            # Добавляем пагинацию
+            offset = (page - 1) * per_page
+            query += " LIMIT %s OFFSET %s"
+            params.extend([per_page, offset])
+            
+            cursor.execute(query, params)
+            response = cursor.fetchall()
+            
+            # Получаем общее количество записей для пагинации
+            count_query = """
+                SELECT COUNT(*) as total
+                FROM user_manual
+                WHERE 1=1
+            """
+            count_params = []
+            
+            if start_time:
+                count_query += " AND changelog.date_time > %s"
+                count_params.append(start_time)
+            if end_time:
+                count_query += " AND changelog.date_time < %s"
+                count_params.append(end_time)
+            if search_uid:
+                query += " AND uid LIKE %s"
+                params.append(f"%{search_uid}%")
+            if search_title:
+                query += " AND title LIKE %s"
+                params.append(f"%{search_title}%")
+                
+            cursor.execute(count_query, count_params)
+            total_count = cursor.fetchone()['total']
+            
+            connection.close()
+            
+            manuals = []
+            for resp in response:
+                manuals.append(Manual(resp))
+                
+            return {
+                'items': manuals,
+                'total': total_count,
+                'page': page,
+                'per_page': per_page,
+                'pages': (total_count + per_page - 1) // per_page  # Округление вверх
+            }
+        except Exception as e:
+            print(e)
+            return {
+                'items': [],
+                'total': 0,
+                'page': page,
+                'per_page': per_page,
+                'pages': 0
+            }
+        finally:
+            cursor.close()
+            
+def get_by_id(id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                SELECT id, uid, title, revision, expire, order_id, checksum, file_name, file_uid, pdf_name, pdf_uid
+                FROM user_manual
+                WHERE id = %s
+            """, (id,))
+            return cursor.fetchone()
+        except Exception as e:
+            print(e)
+            return None      
+        finally:
+            cursor.close()
+
+def delete(id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("DELETE FROM user_manual WHERE id = %s", (id,))
+            connection.commit()
+        except Exception as e:
+            connection.rollback()
+        finally:
+            cursor.close()
+        
+def update(form, id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                UPDATE user_manual SET
+                    uid = %s, 
+                    title = %s, 
+                    revision = %s,
+                    expire = %s, 
+                    order_id = %s,
+                    checksum = %s, 
+                    file_name = %s, 
+                    file_uid = %s, 
+                    pdf_name = %s, 
+                    pdf_uid = %s
+                WHERE id = %s
+            """, (
+                form.uid.data,
+                form.title.data,
+                form.revision.data,
+                form.expire.data,
+                form.order_id.id,
+                form.checksum.data,
+                form.file_name.data,
+                form.file_uid.data,
+                form.pdf_name.data,
+                form.pdf_uid.data,
+                id
+            ))
+            connection.commit()
+        except Exception as e:
+            print(e)
+            connection.rollback()
+        finally:
+            cursor.close()
+
+def add(form, file_name=None, file_uid=None, pdf_name=None, pdf_uid=None):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                INSERT INTO user_manual (uid, title, revision, expire, order_id, checksum, file_name, file_uid, pdf_name, pdf_uid)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """, (form.uid.data, form.title.data, form.revision.data, form.expire.data,form.order_id.data,
+                    form.checksum.data, file_name, file_uid, pdf_name, pdf_uid))
+            connection.commit()
+        except Exception as e:
+            print(e)
+            connection.rollback()
+        finally:
+            cursor.close()
+

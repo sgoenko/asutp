@@ -1,0 +1,392 @@
+{% include 'main/header.html' %}
+{% include 'main/navbar.html' %}
+ 
+<head>
+<style>
+    /* Кастомный стиль для широкого tooltip */
+    .tooltip-inner {
+        max-width: 400px !important; /* Ширина в 2 раза больше стандартной (200px) */
+        padding: 10px;
+        font-size: 14px;
+        text-align: left;
+        white-space: pre-wrap; /* Перенос строк сохраняется */
+    }
+    /* Стили для ссылок скачивания файлов */
+    .file-download-link:hover {
+        background-color: #e7f3ff;
+        color: #0a58ca !important;
+        text-decoration: none !important;
+    }
+</style>
+</head>
+
+<body>
+
+<!-- Модальное окно для подтверждения удаления -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Подтверждение удаления</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteMessage"></p>
+                <div id="fileDeleteContainer" style="display: none;">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="deleteFileCheckbox">
+                        <label class="form-check-label" for="deleteFileCheckbox">
+                            Удалить вложенные файлы из MinIO
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <input type="hidden" id="deleteFileFlag" name="delete_file" value="0">
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+       		<h5>Журнал изменений</h5>
+
+       		<!-- Кнопки -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <button id="toggleFiltersBtn" class="btn btn-sm btn-outline-primary me-2" title="Фильтры">
+                        <i class="bi bi-funnel"></i>
+                    </button>
+                    <a href="{{ url_for('manual.add') }}" class="btn btn-sm btn-outline-success" title="Добавить инструкцию">
+                        <i class="bi bi-plus-lg"></i>
+                    </a>
+                </div>
+
+                <!-- Пагинация вверху -->
+                {% if pagination.pages > 1 %}
+                <div class="d-flex align-items-center">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination pagination-sm mb-0">
+                            {% if pagination.page > 1 %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('manual.show', page=pagination.page-1, start_time=start_time, end_time=end_time, search_uid=search_uid, search_title=search_title, filters_hidden=filters_hidden) }}" title="Предыдущая">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for page_num in range(1, pagination.pages + 1) %}
+                                {% if page_num >= pagination.page - 2 and page_num <= pagination.page + 2 %}
+                                <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                    <a class="page-link" href="{{ url_for('manual.show', page=page_num, start_time=start_time, end_time=end_time, search_uid=search_uid, search_title=search_title, filters_hidden=filters_hidden) }}">{{ page_num }}</a>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if pagination.page < pagination.pages %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('manual.show', page=pagination.page+1, start_time=start_time, end_time=end_time, search_uid=search_uid, search_title=search_title, filters_hidden=filters_hidden) }}" title="Следующая">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+                
+                <div class="text-muted small">
+                    Записей: {{ pagination.total }}
+                </div>
+            </div>
+
+            <!-- Форма фильтрации -->
+            <div id="filtersCard" class="card mb-4" {% if filters_hidden %}style="display: none;"{else}style="display: block;"{% endif %}>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Фильтры</h5>
+                    <button type="button" class="btn-close" aria-label="Закрыть" onclick="toggleFilters()"></button>
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="{{ url_for('manual.show') }}" id="filtersForm">
+                        <input type="hidden" name="filters_hidden" id="filtersHiddenInput" value="{{ '1' if filters_hidden else '0' }}">
+                        <div class="row g-3">
+                            <div class="col-md-2" style="width: 200px;">
+                                <label for="start_time" class="form-label">C</label>
+                                <input type="datetime-local" class="form-control" id="start_time" name="start_time" 
+                                    value="{{ start_time }}">
+                            </div>
+                            <div class="col-md-2" style="width: 200px;">
+                                <label for="end_time" class="form-label">По</label>
+                                <input type="datetime-local" class="form-control" id="end_time" name="end_time" 
+                                    value="{{ end_time }}">
+                            </div>
+                            <div class="col-md-2" style="width: 200px;">
+                                <label for="search_uid" class="form-label">UID</label>
+                                <input type="text" class="form-control" id="search_uid" name="search_uid" 
+                                    placeholder="..." value="{{ search_uid }}">
+                            </div>
+                            <div class="col-md-2" style="width: 300px;">
+                                <label for="search_title" class="form-label">Наименование</label>
+                                <input type="text" class="form-control" id="search_title" name="search_title" 
+                                    placeholder="..." value="{{ search_title }}">
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary me-2">Применить</button>
+                                <a href="{{ url_for('manual.show') }}" class="btn btn-secondary">Сбросить</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="list-group">
+                
+                <table class="table table-striped table-bordered">
+                    <thead class="thead-dark">
+                        <tr >
+                            <th class="text-center">UID</th>
+                            <th class="text-center">Наименование</th>
+                            <th class="text-center">Дата утверждения</th>
+                            <th class="text-center">Срок действия</th>
+                            <th class="text-center">Приказ</th>
+                            <th class="text-center">Контрольная сумма</th>
+                            <th class="text-center">DOC</th>
+                            <th class="text-center">PDF</th>
+        					<th class="text-center">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entity in list %}
+                        
+                            <tr>
+                                <td class="text-center">{{ entity.uid }}</td>
+                                <td>
+                                    <span class="d-inline-block text-truncate" 
+                                        style="max-width: 200px;" 
+                                        data-bs-toggle="tooltip" 
+                                        data-bs-placement="top" 
+                                        data-bs-custom-class="wide-tooltip"  
+                                        title="{{ entity.title }}">
+                                        {{ entity.title}}
+                                    </span>
+                                </td>
+                                <td class="text-center">{{ entity.revision }}</td>
+                                <td class="text-center">{{ entity.expire }}</td>
+                                <td class="text-center">{{ entity.order_id }}</td>
+                                <td class="text-center">
+                                    {% if entity.file_name is not none %}
+                                        <a href="#" class="file-download-link d-inline-flex align-items-center text-decoration-none text-primary" 
+                                        data-id="{{ entity.id }}" 
+                                        title="Скачать {{ entity.file_name }}"
+                                        style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
+                                            <i class="bi bi-file-earmark-arrow-down fs-6"></i>
+                                            <span class="text-truncate" style="max-width: 150px;">
+                                                {{ entity.file_name }}
+                                            </span>
+                                        </a>
+                                    {% endif %}
+                                </td>                                
+                                <td class="text-center">
+                                    {% if entity.pdf_name is not none %}
+                                        <a href="#" class="file-download-link d-inline-flex align-items-center text-decoration-none text-primary" 
+                                        data-id="{{ entity.id }}" 
+                                        title="Скачать {{ entity.pdf_name }}"
+                                        style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
+                                            <i class="bi bi-file-earmark-arrow-down fs-6"></i>
+                                            <span class="text-truncate" style="max-width: 150px;">
+                                                {{ entity.pdf_name }}
+                                            </span>
+                                        </a>
+                                    {% endif %}
+                                </td>                                
+                                <td class="text-center">
+                                    {% if current_user.id==entity.developer_id%}
+                                    <a href="{{ url_for('manual.edit', id=entity.id) }}" class="btn btn-sm btn-primary mr-2" title="Редактировать инструкцию">
+                                        <i class="bi bi-pencil-square fs-6" opacity-50></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-danger delete-btn" 
+                                            title="Удалить инструкцию"
+                                            data-id="{{ entity.id }}"
+                                            data-datetime="{{ entity.expire }}"
+                                            data-has-file="{% if entity.file_name is not none %}true{% else %}false{% endif %}">
+                                        <i class="bi bi-trash fs-6" opacity-50></i>
+                                    </button>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <!-- Пагинация внизу (дублирующая) -->
+                {% if pagination.pages > 1 %}
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div class="text-muted small">
+                        Показано {{ list|length }} из {{ pagination.total }} записей
+                    </div>
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination pagination-sm mb-0">
+                            {% if pagination.page > 1 %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('manual.show', page=pagination.page-1, start_time=start_time, end_time=end_time, search_uid=search_uid, search_title=search_title, filters_hidden=filters_hidden) }}" title="Предыдущая">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for page_num in range(1, pagination.pages + 1) %}
+                                {% if page_num >= pagination.page - 2 and page_num <= pagination.page + 2 %}
+                                <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                    <a class="page-link" href="{{ url_for('manual.show', page=page_num, start_time=start_time, end_time=end_time, search_uid=search_uid, search_title=search_title, filters_hidden=filters_hidden) }}">{{ page_num }}</a>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if pagination.page < pagination.pages %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('manual.show', page=pagination.page+1, start_time=start_time, end_time=end_time, search_uid=search_uid, search_title=search_title, filters_hidden=filters_hidden) }}" title="Следующая">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    <div class="text-muted small">
+                        Страница {{ pagination.page }} из {{ pagination.pages }}
+                    </div>
+                </div>
+                {% endif %}
+                
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+
+<script src="{{ url_for('static', filename='js/filters.js') }}"></script>
+
+<script type="text/javascript"> 
+    // Обработчик для кнопок удаления
+    document.addEventListener('DOMContentLoaded', function() {
+        const deleteButtons = document.querySelectorAll('.delete-btn');
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        const deleteForm = document.getElementById('deleteForm');
+        const deleteMessage = document.getElementById('deleteMessage');
+        const fileDeleteContainer = document.getElementById('fileDeleteContainer');
+        const deleteFileCheckbox = document.getElementById('deleteFileCheckbox');
+        const deleteFileFlag = document.getElementById('deleteFileFlag');
+        
+        deleteButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const recordId = this.getAttribute('data-id');
+                const recordDateTime = this.getAttribute('data-datetime');
+                const hasFile = this.getAttribute('data-has-file') === 'true';
+                
+                // Устанавливаем текст сообщения
+                deleteMessage.textContent = `Удалить инструкцию, действующую до ${recordDateTime}?`;
+                
+                // Показываем или скрываем чекбокс для удаления файла
+                if (hasFile) {
+                    fileDeleteContainer.style.display = 'block';
+                    deleteFileCheckbox.checked = false;
+                    deleteFileFlag.value = '0';
+                } else {
+                    fileDeleteContainer.style.display = 'none';
+                }
+                
+                // Устанавливаем action формы удаления
+                deleteForm.action = `/manual/delete/${recordId}`;
+                
+                // Показываем модальное окно
+                deleteModal.show();
+            });
+        });
+        
+        // Обработчик изменения чекбокса
+        deleteFileCheckbox.addEventListener('change', function() {
+            deleteFileFlag.value = this.checked ? '1' : '0';
+        });
+        
+        // Сброс состояния при закрытии модального окна
+        document.getElementById('deleteModal').addEventListener('hidden.bs.modal', function() {
+            fileDeleteContainer.style.display = 'none';
+            deleteFileCheckbox.checked = false;
+            deleteFileFlag.value = '0';
+        });
+    });
+    
+    // Обработчик для скачивания файла 
+    document.addEventListener('DOMContentLoaded', function() {
+        const downloadLinks = document.querySelectorAll('.file-download-link');
+        
+        downloadLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const recordId = this.getAttribute('data-id');
+                
+                // Отправляем fetch-запрос
+                fetch(`/manual/download/${recordId}`)
+                    .then(response => {
+                        if (response.ok) {
+                            return response.blob();
+                        }
+                        throw new Error('Файл не найден');
+                    })
+                    .then(blob => {
+                        // Создаем временную ссылку для скачивания
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.style.display = 'none';
+                        a.href = url;
+                        
+                        // Получаем имя файла из заголовков или используем id
+                        const fileName = link.getAttribute('title').replace('Скачать ', '') || `file_${recordId}`;
+                        a.download = fileName;
+                        
+                        document.body.appendChild(a);
+                        a.click();
+                        
+                        // Очистка
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                    })
+                    .catch(error => {
+                        console.error('Ошибка скачивания:', error);
+                        alert('Ошибка при скачивании файла: ' + error.message);
+                    });
+            });
+        });
+    });
+
+    // Восстановление состояния при загрузке страницы
+	document.addEventListener('DOMContentLoaded', function() {
+		const savedState = localStorage.getItem('filtersHidden');
+		if (savedState === 'true') {
+			document.getElementById('filtersCard').style.display = 'none';
+			document.getElementById('filtersHiddenInput').value = '1';
+		}
+		
+		// Обработчик для кнопки переключения
+		document.getElementById('toggleFiltersBtn').addEventListener('click', toggleFilters);
+	});
+    
+    // Инициализация всплывающих подсказок Bootstrap
+    document.addEventListener('DOMContentLoaded', function() {
+    const tooltips = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    tooltips.forEach(el => {
+        new bootstrap.Tooltip(el, {
+            template: '<div class="tooltip wide-tooltip" role="tooltip">' +
+                      '<div class="tooltip-arrow"></div>' +
+                      '<div class="tooltip-inner"></div></div>'
+        });
+    });
+});
+</script>

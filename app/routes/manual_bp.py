@@ -88,7 +88,7 @@ def add():
 @manual_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
 def edit(id):
-    form = ChangelogForm()
+    form = ManualForm()
 
     system_filter = request.args.get('system_filter', '').strip()
     
@@ -122,13 +122,13 @@ def delete(id):
         # Проверяем флаг удаления файла
         delete_file = request.form.get('delete_file') == '1'
         
-        record = changelog.get_by_id(id)
+        record = manual.get_by_id(id)
         
         if delete_file and record and record.get('file_uid'):
             from app.models.minio_mgr import delete_file_by_uid
             delete_file_by_uid(record['file_uid'])
         
-        changelog.delete(id)
+        manual.delete(id)
         
         flash('Запись успешно удалена', 'success')
     return redirect(url_for('manual.show'))
@@ -136,16 +136,49 @@ def delete(id):
 @manual_bp.route('/download/<int:id>')
 @login_required
 def download_file(id):
-    record = changelog.get_by_id(id)
+    record = manual.get_by_id(id)
     if not record or not record['file_uid']:
         flash('Файл не найден', 'danger')
         return redirect(url_for('changelog.show'))
     
-    file_data, original_filename, content_type = download_file_by_uid(record['file_uid'])
+    file_data, original_filename, content_type = download_file_by_uid(
+        target_uid=record['file_uid'], 
+        original_bucket_name="manuals"
+    )
     
     if file_data is None:
         flash('Файл не найден в хранилище', 'danger')
-        return redirect(url_for('changelog.show'))
+        return redirect(url_for('manual.show'))
+    
+    # Создаем response с файлом для скачивания
+    from flask import Response
+    from io import BytesIO
+    
+    return Response(
+        BytesIO(file_data),
+        mimetype=content_type,
+        headers={
+            'Content-Disposition': f'attachment; filename="{original_filename}"',
+            'Content-Length': str(len(file_data))
+        }
+    )
+
+@manual_bp.route('/download_pdf/<int:id>')
+@login_required
+def download_pdf(id):
+    record = manual.get_by_id(id)
+    if not record or not record['pdf_uid']:
+        flash('PDF файл не найден', 'danger')
+        return redirect(url_for('manual.show'))
+    
+    file_data, original_filename, content_type = download_file_by_uid(
+        target_uid=record['pdf_uid'], 
+        original_bucket_name="manuals"
+    )
+    
+    if file_data is None:
+        flash('PDF файл не найден в хранилище', 'danger')
+        return redirect(url_for('manual.show'))
     
     # Создаем response с файлом для скачивания
     from flask import Response

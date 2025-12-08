@@ -116,7 +116,7 @@ def get_all(end_time, search_uid, search_title, page=1, per_page=50):
             }
         finally:
             cursor.close()
-                        
+
 def get_by_id(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -144,7 +144,7 @@ def delete(id):
         finally:
             cursor.close()
         
-def update(form, id):
+def update(form, id, file_name=None, file_uid=None, pdf_name=None, pdf_uid=None):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -168,10 +168,10 @@ def update(form, id):
                 form.expire.data,
                 form.order_id.id,
                 form.checksum.data,
-                form.file_name.data,
-                form.file_uid.data,
-                form.pdf_name.data,
-                form.pdf_uid.data,
+                file_name,
+                file_uid,
+                pdf_name,
+                pdf_uid,
                 id
             ))
             connection.commit()

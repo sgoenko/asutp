@@ -6,7 +6,12 @@
 
 <body>
 <div class="container mt-4">
+
+{% if edit %}
+    <h2>Изменить инструкцию</h2>
+{% else %}
     <h2>Добавить инструкцию</h2>
+{% endif %}
 
     <div class="row">
         <div class="col-md-8">
@@ -130,7 +135,7 @@
                 </div>
 
                 <br>
-                <button type="submit" name="submit" value="redirect" class="btn btn-primary">Добавить</button>
+                <button type="submit" name="submit" value="redirect" class="btn btn-primary">Сохранить</button>
                 <a href="{{ url_for('manual.show') }}" class="btn btn-secondary">Отмена</a>
             </form>
         </div>

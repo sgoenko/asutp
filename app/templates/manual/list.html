@@ -209,7 +209,7 @@
                                         data-id="{{ entity.id }}" 
                                         title="Скачать {{ entity.file_name }}"
                                         style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
-                                            <i class="bi bi-file-earmark-arrow-down fs-6"></i>
+                                            <i class="bi bi-filetype-docx fs-6"></i>
                                             <span class="text-truncate" style="max-width: 150px;">
                                                 {{ entity.file_name }}
                                             </span>
@@ -222,7 +222,7 @@
                                         data-id="{{ entity.id }}" 
                                         title="Скачать {{ entity.pdf_name }}"
                                         style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
-                                            <i class="bi bi-file-earmark-arrow-down fs-6"></i>
+                                            <i class="bi bi-filetype-pdf fs-6"></i>
                                             <span class="text-truncate" style="max-width: 150px;">
                                                 {{ entity.pdf_name }}
                                             </span>
@@ -238,7 +238,7 @@
                                             title="Удалить инструкцию"
                                             data-id="{{ entity.id }}"
                                             data-datetime="{{ entity.expire }}"
-                                            data-has-file="{% if entity.file_name is not none %}true{% else %}false{% endif %}">
+                                            data-has-file="{% if entity.file_name is not none or entity.pdf_name is not none %}true{% else %}false{% endif %}">
                                         <i class="bi bi-trash fs-6" opacity-50></i>
                                     </button>
                                     {% endif %}

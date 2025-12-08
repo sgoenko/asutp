@@ -3,6 +3,7 @@ from flask import render_template, request, flash, redirect, url_for
 from flask import Blueprint
 from flask_login import current_user, login_required
 
+from ..forms.manual_form import ManualForm
 from app.models.minio_mgr import download_file_by_uid, upload_file
 from ..forms.changelog_form import ChangelogForm
 import app.models.changelog as changelog
@@ -40,55 +41,34 @@ def show():
 @manual_bp.route('/add', methods=['GET', 'POST'])
 @login_required
 def add():
-    form = ChangelogForm()
-    system_id = request.args.get('system_id')
-
-    system_filter = request.args.get('system_filter', '').strip()
-    
-    if system_filter and len(system_filter) >= 3:
-        systems = get_systems_filtered(system_filter)
-    else:
-        systems = get_systems()
-
-    form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
-
-    project_types = get_project_types()
-    form.project_type_id.choices = [(row['id'], row['type']) for row in project_types]
+    form = ManualForm()
 
     if request.method == 'GET':
         now = datetime.datetime.now()
-        form.date_time.data = now
-
-        if system_id:
-            form.system_id.data = int(system_id)
     elif form.validate_on_submit():
         try:
+            folder_path = form.uid.data
             file = request.files.get('file')
             if file.filename:
-                folder_path = system.get_title_by_id(form.system_id.data)
-                
                 file_uid = upload_file(
                     file=file,
-                    bucket_name="changelog",
+                    bucket_name="manuals",
                     folder_path=folder_path,
-                    time=form.date_time.data
+                    time=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 )
                 if file_uid:
-                    changelog.add(form, file.filename, file_uid)
+                    manual.add(form, file.filename, file_uid)
                 else:
-                    changelog.add(form)
+                    manual.add(form)
             else:
-                changelog.add(form)
+                manual.add(form)
 
             flash('Данные успешно сохранены!', 'success')
-            if system_id:
-                return redirect(url_for('system.show', id=system_id))
-            else:
-                return redirect(url_for('changelog.show'))
+            return redirect(url_for('manual.show'))
         except Exception as e:
-            flash(f'Ошибка при сохранении данных: {str(e)}', 'danger')
+            print(f'Ошибка при сохранении данных: {str(e)}', 'danger')
     
-    return render_template('changelog/add_log.html', form=form, system_id=system_id, system_filter=system_filter)
+    return render_template('manual/add_manual.html', form=form)
 
 @manual_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
@@ -136,7 +116,7 @@ def delete(id):
         changelog.delete(id)
         
         flash('Запись успешно удалена', 'success')
-    return redirect(url_for('changelog.show'))
+    return redirect(url_for('manual.show'))
 
 @manual_bp.route('/download/<int:id>')
 @login_required

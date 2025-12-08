@@ -62,8 +62,6 @@ def upload_file(file, bucket_name, folder_path, time)->str:
         # Создаем и устанавливаем теги
         tags = Tags()
         tags["file_uid"] = file_uid
-        tags["original_filename"] = original_filename
-        tags["file_size"] = str(file_size)
         tags["creation_time"] = str(time)
         
         client.set_object_tags(safe_bucket_name, object_name, tags)

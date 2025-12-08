@@ -9,7 +9,7 @@ class ManualForm(FlaskForm):
     revision = DateField('Дата утверждения', format='%Y-%m-%d', validators=[Optional()])
     expire = DateField('Срок действия', format='%Y-%m-%d', validators=[Optional()])
     order_id = StringField('Приказ', validators=[Optional()])
-    checksum = StringField('Приказ', validators=[Optional()])
+    checksum = StringField('Контрольная сумма', validators=[Optional()])
     file = FileField('Прикрепить DOC', validators=[
         FileAllowed(['doc', 'docx'], 'Разрешены только файлы: doc, docx')
     ])

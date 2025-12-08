@@ -13,6 +13,7 @@ class Manual:
         self.file_id = response.get('file_id', None)  
         self.pdf_name = response.get('pdf_name', None)  
         self.pdf_id = response.get('pdf_id', None)  
+        self.used = response.get('used', False)
 
     def to_dict(self):
         return self.__dict__
@@ -29,21 +30,38 @@ def get_all(end_time, search_uid, search_title, page=1, per_page=50):
     with connection.cursor() as cursor:
         try:
             query = (f"""
-                        SELECT id, uid, title, revision, expire, order_id, checksum, file_name, file_uid, pdf_name, pdf_uid
-                        FROM user_manual
-                        WHERE 1=1
+                        SELECT 
+                            um.id, 
+                            um.uid, 
+                            um.title, 
+                            um.revision, 
+                            um.expire, 
+                            um.order_id, 
+                            um.checksum, 
+                            um.file_name, 
+                            um.file_uid, 
+                            um.pdf_name, 
+                            um.pdf_uid,
+                            CASE 
+                                WHEN EXISTS (
+                                    SELECT 1 FROM system s WHERE s.user_manual_id = um.id
+                                ) THEN TRUE 
+                                ELSE FALSE 
+                            END as used
+                        FROM user_manual um
+                        WHERE NOT um.id=100
                     """)
             params = []
             if end_time:
-                query += " AND expire < %s"
+                query += " AND um.expire < %s"
                 params.append(end_time)
             if search_uid:
-                query += " AND uid LIKE %s"
+                query += " AND um.uid LIKE %s"
                 params.append(f"%{search_uid}%")
             if search_title:
-                query += " AND title LIKE %s"
+                query += " AND um.title LIKE %s"
                 params.append(f"%{search_title}%")
-            query += " ORDER BY uid "
+            query += " ORDER BY um.uid "
             
             # Добавляем пагинацию
             offset = (page - 1) * per_page
@@ -56,19 +74,19 @@ def get_all(end_time, search_uid, search_title, page=1, per_page=50):
             # Получаем общее количество записей для пагинации
             count_query = """
                 SELECT COUNT(*) as total
-                FROM user_manual
-                WHERE 1=1
+                FROM user_manual um
+                WHERE NOT um.id=100
             """
             count_params = []
             
             if end_time:
-                count_query += " AND expire < %s"
+                count_query += " AND um.expire < %s"
                 count_params.append(end_time)
             if search_uid:
-                count_query += " AND uid LIKE %s"
+                count_query += " AND um.uid LIKE %s"
                 count_params.append(f"%{search_uid}%")
             if search_title:
-                count_query += " AND title LIKE %s"
+                count_query += " AND um.title LIKE %s"
                 count_params.append(f"%{search_title}%")
                 
             cursor.execute(count_query, count_params)
@@ -98,7 +116,7 @@ def get_all(end_time, search_uid, search_title, page=1, per_page=50):
             }
         finally:
             cursor.close()
-            
+                        
 def get_by_id(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

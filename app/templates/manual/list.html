@@ -228,6 +228,7 @@
                                     <a href="{{ url_for('manual.edit', id=entity.id) }}" class="btn btn-sm btn-primary mr-2" title="Редактировать инструкцию">
                                         <i class="bi bi-pencil-square fs-6" opacity-50></i>
                                     </a>
+                                    {% if not entity.used %}
                                     <button type="button" class="btn btn-sm btn-danger delete-btn" 
                                             title="Удалить инструкцию"
                                             data-id="{{ entity.id }}"
@@ -235,6 +236,7 @@
                                             data-has-file="{% if entity.file_name is not none %}true{% else %}false{% endif %}">
                                         <i class="bi bi-trash fs-6" opacity-50></i>
                                     </button>
+                                    {% endif %}
                                 </td>
 
                             </tr>

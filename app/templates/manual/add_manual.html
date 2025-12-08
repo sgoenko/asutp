@@ -107,6 +107,28 @@
                     {% endif %}
                 </div>
 
+                <div class="form-group">
+                    <label class="form-control-label">Прикрепить документ PDF</label>
+                    <div class="file-upload-area border rounded p-3 text-center bg-light">
+                        <p class="text-muted mb-2">Перетащите сюда или</p>
+                        {{ form.pdf(class="form-control-file d-none", id="pdfInput") }}
+                        <label for="pdfInput" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-folder2-open"></i> выберите файл
+                        </label>
+                        <div id="pdfName" class="mt-2 small text-muted"></div>
+                    </div>
+                    <small class="form-text text-muted">
+                        <i class="bi bi-info-circle"></i> Разрешены: pdf. Максимальный размер: 16MB.
+                    </small>
+                    {% if form.pdf.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.pdf.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
                 <br>
                 <button type="submit" name="submit" value="redirect" class="btn btn-primary">Добавить</button>
                 <a href="{{ url_for('manual.show') }}" class="btn btn-secondary">Отмена</a>
@@ -120,9 +142,8 @@
 document.addEventListener('DOMContentLoaded', function() {
     const fileInput = document.getElementById('fileInput');
     const fileName = document.getElementById('fileName');
-    const fileDisplay = document.getElementById('fileDisplay');
-    const fileInfo = document.getElementById('fileInfo');
-    const fileSize = document.getElementById('fileSize');
+    const pdfInput = document.getElementById('pdfInput');
+    const pdfName = document.getElementById('pdfName');
 
     if (fileInput && fileName) {
         fileInput.addEventListener('change', function() {
@@ -130,11 +151,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 const file = this.files[0];
                 fileName.textContent = `Выбран файл: ${file.name}`;
                 fileName.className = 'mt-2 small text-success fw-medium';
-                
-                if (fileSize) {
-                    const size = (file.size / (1024 * 1024)).toFixed(2);
-                    fileSize.textContent = `Размер: ${size} MB`;
-                }
+            }
+        });
+    }
+    if (pdfInput && pdfName) {
+        pdfInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                const file = this.files[0];
+                pdfName.textContent = `Выбран файл: ${file.name}`;
+                pdfName.className = 'mt-2 small text-success fw-medium';
             }
         });
     }

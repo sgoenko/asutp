@@ -48,20 +48,35 @@ def add():
     elif form.validate_on_submit():
         try:
             folder_path = form.uid.data
+            add_time=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            
             file = request.files.get('file')
+            file_uid = None
             if file.filename:
                 file_uid = upload_file(
                     file=file,
                     bucket_name="manuals",
                     folder_path=folder_path,
-                    time=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    time=add_time
                 )
-                if file_uid:
-                    manual.add(form, file.filename, file_uid)
-                else:
-                    manual.add(form)
-            else:
-                manual.add(form)
+            file_name = None
+            if file_uid:
+                file_name = file.filename
+
+            pdf = request.files.get('pdf')
+            pdf_uid = None
+            if pdf.filename:
+                pdf_uid = upload_file(
+                    file=pdf,
+                    bucket_name="manuals",
+                    folder_path=folder_path,
+                    time=add_time
+                )
+            pdf_name = None
+            if pdf_uid:
+                pdf_name = pdf.filename
+
+            manual.add(form, file_name, file_uid, pdf_name, pdf_uid)
 
             flash('Данные успешно сохранены!', 'success')
             return redirect(url_for('manual.show'))

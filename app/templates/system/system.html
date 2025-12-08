@@ -36,12 +36,6 @@
         .device-card {
             transition: transform 0.2s;
         }
-        /* 
-            Отключено, т.к. ломает отображене карусели "Оборудование системы" - 
-            появляется дерганье в вертикальном направлении.
-            .device-card:hover {
-            transform: translateY(-5px);
-        } */
         .software-badge {
             font-size: 0.8rem;
             margin: 0.1rem;
@@ -150,6 +144,15 @@
             text-align: left;
             white-space: pre-wrap; /* Перенос строк сохраняется */
         }
+
+        /* Темная тема для заголовков карточек */
+        [data-bs-theme="dark"] .card-header,
+        .dark-mode .card-header {
+            background-color: #2d3748 !important;
+            border-bottom: 1px solid #4a5568 !important;
+            color: #e2e8f0 !important;
+        }
+
     </style>
 </head>
 <body>

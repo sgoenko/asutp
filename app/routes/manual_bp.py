@@ -20,7 +20,6 @@ def show():
     filters_hidden = request.args.get('filters_hidden', '0') == '1'
 
     # Получаем параметры фильтрации
-    start_time = request.args.get("start_time")
     end_time = request.args.get("end_time")
     search_uid = request.args.get('search_uid', '').strip()
     search_title = request.args.get('search_title', '').strip()
@@ -29,11 +28,10 @@ def show():
     user = developer.get_by_id(current_user.id)
     per_page = user.per_page  
 
-    data = manual.get_all(start_time, end_time, search_uid, search_title, page, per_page)
+    data = manual.get_all(end_time, search_uid, search_title, page, per_page)
     return render_template('manual/list.html', 
                            items=data['items'],
                            pagination=data,
-                           start_time=start_time,
                            end_time=end_time,
                            search_uid=search_uid,
                            search_title=search_title,

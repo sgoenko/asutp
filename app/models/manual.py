@@ -10,9 +10,9 @@ class Manual:
         self.order_id = response['order_id']
         self.checksum = response['checksum']
         self.file_name = response.get('file_name', None)  
-        self.file_path = response.get('file_path', None)  
+        self.file_id = response.get('file_id', None)  
         self.pdf_name = response.get('pdf_name', None)  
-        self.pdf_path = response.get('pdf_path', None)  
+        self.pdf_id = response.get('pdf_id', None)  
 
     def to_dict(self):
         return self.__dict__
@@ -24,7 +24,7 @@ def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-def get_all(start_time, end_time, search_uid, search_title, page=1, per_page=50):
+def get_all(end_time, search_uid, search_title, page=1, per_page=50):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -34,9 +34,6 @@ def get_all(start_time, end_time, search_uid, search_title, page=1, per_page=50)
                         WHERE 1=1
                     """)
             params = []
-            if start_time:
-                query += " AND expire > %s"
-                params.append(start_time)
             if end_time:
                 query += " AND expire < %s"
                 params.append(end_time)
@@ -64,18 +61,15 @@ def get_all(start_time, end_time, search_uid, search_title, page=1, per_page=50)
             """
             count_params = []
             
-            if start_time:
-                count_query += " AND changelog.date_time > %s"
-                count_params.append(start_time)
             if end_time:
-                count_query += " AND changelog.date_time < %s"
+                count_query += " AND expire < %s"
                 count_params.append(end_time)
             if search_uid:
-                query += " AND uid LIKE %s"
-                params.append(f"%{search_uid}%")
+                count_query += " AND uid LIKE %s"
+                count_params.append(f"%{search_uid}%")
             if search_title:
-                query += " AND title LIKE %s"
-                params.append(f"%{search_title}%")
+                count_query += " AND title LIKE %s"
+                count_params.append(f"%{search_title}%")
                 
             cursor.execute(count_query, count_params)
             total_count = cursor.fetchone()['total']

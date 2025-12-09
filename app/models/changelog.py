@@ -143,7 +143,26 @@ def get_all(start_time, end_time, selected_department, selected_system, selected
             }
         finally:
             cursor.close()
-            
+
+def get_developers_by_system(system_id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                SELECT UNIQUE
+                    developer.id,
+                    developer.name
+                FROM
+                    changelog
+                INNER JOIN developer ON changelog.developer_id = developer.id
+                WHERE changelog.system_id = %s
+                ORDER BY developer.name
+            """, (system_id,))
+            return cursor.fetchall()            
+        except Exception as e:
+            print(e)
+            return "[]"
+                    
 def get_by_id(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

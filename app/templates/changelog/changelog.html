@@ -399,8 +399,49 @@
         
         // Обработчик для изменения выбора цеха
 		document.getElementById('department').addEventListener('change', updateSystems);
+        document.getElementById('system').addEventListener('change', updateDevelopers);
 	});
     
+    // Функция для обновления списка разработчиков при изменении системы
+    function updateDevelopers() {
+        const systemId = document.getElementById('system').value;
+        const developerSelect = document.getElementById('developer');
+        
+        const currentDeveloper = developerSelect.value;
+        
+        // Очищаем список разработчиков, кроме первого варианта "Все"
+        developerSelect.innerHTML = '<option value="">Все</option>';
+        
+        // Формируем URL с параметрами фильтрации
+        let url = '/changelog/get_developers_by_system?';
+        const params = [];
+        
+        if (systemId) {
+            params.push(`system_id=${systemId}`);
+        }
+        
+        url += params.join('&');
+        
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(developer => {
+                    const option = document.createElement('option');
+                    option.value = developer.id;
+                    option.textContent = developer.name;
+                    developerSelect.appendChild(option);
+                });
+                
+                // Если был выбран разработчик, который есть в новом списке, сохраняем выбор
+                if (currentDeveloper && data.some(dev => dev.id == currentDeveloper)) {
+                    developerSelect.value = currentDeveloper;
+                } else {
+                    developerSelect.value = ""; // Все
+                }
+            })
+            .catch(error => console.error('Ошибка при загрузке разработчиков:', error));
+    }
+
     // Инициализация всплывающих подсказок Bootstrap
     document.addEventListener('DOMContentLoaded', function() {
     const tooltips = document.querySelectorAll('[data-bs-toggle="tooltip"]');

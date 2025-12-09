@@ -1,5 +1,5 @@
 import datetime
-from flask import render_template, request, flash, redirect, url_for, send_file
+from flask import jsonify, render_template, request, flash, redirect, url_for, send_file
 from flask import Blueprint
 from flask_login import current_user, login_required
 import os
@@ -178,3 +178,20 @@ def download_file(id):
             'Content-Length': str(len(file_data))
         }
     )
+
+@changelog_bp.route('/get_developers_by_system')
+def get_developers_by_system():
+    system_id = request.args.get('system_id', type=int)
+    if system_id:
+        developers = changelog.get_developers_by_system(system_id)
+    else:
+        developers = get_developers()
+    
+    developer_list = []
+    for developer in developers:
+        developer_list.append({
+            'id': developer['id'],
+            'name': developer['name']
+        })
+    
+    return jsonify(developer_list)

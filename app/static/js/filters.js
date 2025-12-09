@@ -22,7 +22,12 @@ function updateSystems() {
                 systemSelect.appendChild(option);
             });
             
-            systemSelect.value = ""; // Все
+            // Если была выбрана система, которая есть в новом списке, сохраняем выбор
+            if (currentSystem && data.some(system => system.id == currentSystem)) {
+                systemSelect.value = currentSystem;
+            } else {
+                systemSelect.value = ""; // Все
+            }
         })
         .catch(error => console.error('Ошибка при загрузке систем:', error));
 }

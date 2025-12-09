@@ -153,6 +153,25 @@
             color: #e2e8f0 !important;
         }
 
+        /* Стили для ссылок скачивания файлов (как в list.html) */
+        .file-download-link:hover {
+            background-color: #e7f3ff;
+            color: #0a58ca !important;
+            text-decoration: none !important;
+        }
+        .pdf-download-link:hover {
+            background-color: #e7f3ff;
+            color: #0a58ca !important;
+            text-decoration: none !important;
+        }
+        
+        /* Стили для блока инструкции */
+        .instruction-links {
+            margin-top: 10px;
+        }
+        .instruction-link-item {
+            margin-bottom: 5px;
+        }
     </style>
 </head>
 <body>
@@ -198,15 +217,67 @@
                                 <p><strong>Расположение:</strong> Корпус {{ system.building_name }}, Этаж: {{ system.floor }}, {{ system.room }}</p>
                             </div>
                             <div class="col-md-6">
-                                <p><strong>Инструкция:</strong> {{ system.inctruction_name if system.inctruction_name else 'Нет данных'}}</p>
-                                <p><strong>Код инструкции:</strong> {{ system.inctruction_code if system.inctruction_code else 'Нет данных'}}</p>
-                                <p><strong>Ревизия:</strong> {{ system.revision if system.revision else 'Нет данных'}}</p>
-                                <p>
-                                    <strong>Действует до:</strong> 
-                                    <span class="badge {% if system.expire and system.expire > current_date %}badge-active{% else %}badge-expired{% endif %}">
-                                        {{ system.expire if system.expire else 'Нет данных' }}
-                                    </span>
-                                </p>
+                                <div class="instruction-block">
+                                    <p>
+                                        <strong>Инструкция:</strong> 
+                                        {% if system.instruction_name %}
+                                            {{ system.instruction_name }}
+                                            {% if system.instruction_id %}
+                                            <a href="{{ url_for('manual.edit', id=system.instruction_id) }}" 
+                                               class="btn btn-sm btn-primary ml-2" 
+                                               title="Редактировать инструкцию">
+                                                <i class="bi bi-pencil-square fs-6"></i>
+                                            </a>
+                                            {% endif %}
+                                        {% else %}
+                                            Нет данных
+                                        {% endif %}
+                                    </p>
+                                    <p><strong>Код инструкции:</strong> {{ system.instruction_code if system.instruction_code else 'Нет данных'}}</p>
+                                    <p><strong>Ревизия:</strong> {{ system.revision if system.revision else 'Нет данных'}}</p>
+                                    <p>
+                                        <strong>Действует до:</strong> 
+                                        <span class="badge {% if system.expire and system.expire > current_date %}badge-active{% else %}badge-expired{% endif %}">
+                                            {{ system.expire if system.expire else 'Нет данных' }}
+                                        </span>
+                                    </p>
+                                    
+                                    {% if system.instruction_id %}
+                                    <div class="instruction-links">
+                                        <!-- Ссылка для скачивания DOC файла -->
+                                        {% if system.doc_file_name %}
+                                        <div class="instruction-link-item">
+                                            <a href="#" 
+                                               class="file-download-link d-inline-flex align-items-center text-decoration-none text-primary" 
+                                               data-id="{{ system.instruction_id }}" 
+                                               title="Скачать {{ system.doc_file_name }}"
+                                               style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
+                                                <i class="bi bi-filetype-docx fs-6"></i>
+                                                <span class="text-truncate" style="max-width: 200px;">
+                                                    {{ system.doc_file_name }}
+                                                </span>
+                                            </a>
+                                        </div>
+                                        {% endif %}
+                                        
+                                        <!-- Ссылка для скачивания PDF файла -->
+                                        {% if system.pdf_file_name %}
+                                        <div class="instruction-link-item">
+                                            <a href="#" 
+                                               class="pdf-download-link d-inline-flex align-items-center text-decoration-none text-primary" 
+                                               data-id="{{ system.instruction_id }}" 
+                                               title="Скачать {{ system.pdf_file_name }}"
+                                               style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
+                                                <i class="bi bi-filetype-pdf fs-6"></i>
+                                                <span class="text-truncate" style="max-width: 200px;">
+                                                    {{ system.pdf_file_name }}
+                                                </span>
+                                            </a>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+                                </div>
                             </div>
                         </div>
                         {% if system.add_info %}
@@ -667,6 +738,7 @@
         </div>
     </footer>
 
+    <script src="{{ url_for('static', filename='js/download_handler.js') }}"></script>
     
     <script>
         // JavaScript для улучшения UX

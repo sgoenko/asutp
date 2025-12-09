@@ -28,8 +28,11 @@ class System:
                                         room.phoneNumber as phone_number,
                                         room.description as room,
                                         building.title AS building_name,
-                                        user_manual.title AS inctruction_name,
-                                        user_manual.uid AS inctruction_code,
+                                        user_manual.title AS instruction_name,
+                                        user_manual.uid AS instruction_code,
+                                        user_manual.id AS instruction_id,
+                                        user_manual.file_name AS doc_file_name,
+                                        user_manual.pdf_name AS pdf_file_name,
                                         user_manual.revision,
                                         user_manual.expire
                                     FROM
@@ -60,8 +63,11 @@ class System:
                 self.phone_number = response['phone_number']
                 self.room = response['room']
                 self.building_name = response['building_name']
-                self.inctruction_code = response['inctruction_code']
-                self.inctruction_name = response['inctruction_name']
+                self.instruction_code = response['instruction_code']
+                self.instruction_id = response['instruction_id']
+                self.instruction_name = response['instruction_name']
+                self.doc_file_name = response['doc_file_name']
+                self.pdf_file_name = response['pdf_file_name']
                 self.revision = response['revision']
                 self.expire = response['expire']
 

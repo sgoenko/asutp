@@ -89,10 +89,9 @@
                 <div class="form-group">
                     <label class="form-control-label">Прикрепить файл</label>
                     <div class="file-upload-area border rounded p-3 text-center bg-light">
-                        <p class="text-muted mb-2">Перетащите сюда или</p>
-                        {{ form.file(class="form-control-file d-none", id="fileInput") }}
+                        {{ form.file(class="form-control-file d-none", id="fileInput", accept=".zip,.rar,.rss,.acd,.rsp,.apa,.mer,.pva") }}
                         <label for="fileInput" class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-folder2-open"></i> выберите файл
+                            <i class="bi bi-folder2-open"></i> Выберите файл
                         </label>
                         <div id="fileName" class="mt-2 small text-muted"></div>
                     </div>
@@ -143,60 +142,5 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-
-    // Drag & drop функциональность
-    const uploadArea = document.querySelector('.file-upload-area, .file-upload-card');
-    if (uploadArea) {
-        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-            uploadArea.addEventListener(eventName, preventDefaults, false);
-        });
-
-        function preventDefaults(e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-
-        ['dragenter', 'dragover'].forEach(eventName => {
-            uploadArea.addEventListener(eventName, highlight, false);
-        });
-
-        ['dragleave', 'drop'].forEach(eventName => {
-            uploadArea.addEventListener(eventName, unhighlight, false);
-        });
-
-        function highlight() {
-            uploadArea.classList.add('border-primary', 'bg-light');
-        }
-
-        function unhighlight() {
-            uploadArea.classList.remove('border-primary', 'bg-light');
-        }
-
-        uploadArea.addEventListener('drop', handleDrop, false);
-
-        function handleDrop(e) {
-            const dt = e.dataTransfer;
-            const files = dt.files;
-            fileInput.files = files;
-            fileInput.dispatchEvent(new Event('change'));
-        }
-    }
 });
 </script>
-
-<style>
-.file-upload-area, .file-upload-card {
-    transition: all 0.3s ease;
-    border: 2px dashed #dee2e6;
-}
-
-.file-upload-area:hover, .file-upload-card:hover {
-    border-color: #0d6efd;
-    background-color: #f8f9fa !important;
-}
-
-.file-upload-area.border-primary, .file-upload-card.border-primary {
-    border-color: #0d6efd !important;
-    background-color: #e7f1ff !important;
-}
-</style>

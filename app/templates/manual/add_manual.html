@@ -15,7 +15,11 @@
 
     <div class="row">
         <div class="col-md-8">
+        {% if edit %}
+            <form method="POST" action="{{ url_for('manual.edit', id=id) }}" enctype="multipart/form-data">
+        {% else %}
             <form method="POST" action="{{ url_for('manual.add') }}" enctype="multipart/form-data">
+        {% endif %}
                 {{ form.hidden_tag() }}
                 
                 <div class="form-group">
@@ -93,10 +97,9 @@
                 <div class="form-group">
                     <label class="form-control-label">Прикрепить документ Word</label>
                     <div class="file-upload-area border rounded p-3 text-center bg-light">
-                        <p class="text-muted mb-2">Перетащите сюда или</p>
-                        {{ form.file(class="form-control-file d-none", id="fileInput") }}
+                        {{ form.file(class="form-control-file d-none", id="fileInput", accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" ) }}
                         <label for="fileInput" class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-folder2-open"></i> выберите файл
+                            <i class="bi bi-folder2-open"></i> Выберите файл
                         </label>
                         <div id="fileName" class="mt-2 small text-muted"></div>
                     </div>
@@ -115,10 +118,9 @@
                 <div class="form-group">
                     <label class="form-control-label">Прикрепить документ PDF</label>
                     <div class="file-upload-area border rounded p-3 text-center bg-light">
-                        <p class="text-muted mb-2">Перетащите сюда или</p>
-                        {{ form.pdf(class="form-control-file d-none", id="pdfInput") }}
+                        {{ form.pdf(class="form-control-file d-none", id="pdfInput", accept=".pdf,application/pdf") }}
                         <label for="pdfInput" class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-folder2-open"></i> выберите файл
+                            <i class="bi bi-folder2-open"></i> Выберите файл
                         </label>
                         <div id="pdfName" class="mt-2 small text-muted"></div>
                     </div>
@@ -135,7 +137,11 @@
                 </div>
 
                 <br>
-                <button type="submit" name="submit" value="redirect" class="btn btn-primary">Сохранить</button>
+                {% if edit %}
+                    <button type="submit" name="submit" value="redirect" class="btn btn-primary">Сохранить изменения</button>
+                {% else %}
+                    <button type="submit" name="submit" value="redirect" class="btn btn-primary">Добавить инструкцию</button>
+                {% endif %}
                 <a href="{{ url_for('manual.show') }}" class="btn btn-secondary">Отмена</a>
             </form>
         </div>
@@ -168,60 +174,5 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-
-    // Drag & drop функциональность
-    const uploadArea = document.querySelector('.file-upload-area, .file-upload-card');
-    if (uploadArea) {
-        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-            uploadArea.addEventListener(eventName, preventDefaults, false);
-        });
-
-        function preventDefaults(e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-
-        ['dragenter', 'dragover'].forEach(eventName => {
-            uploadArea.addEventListener(eventName, highlight, false);
-        });
-
-        ['dragleave', 'drop'].forEach(eventName => {
-            uploadArea.addEventListener(eventName, unhighlight, false);
-        });
-
-        function highlight() {
-            uploadArea.classList.add('border-primary', 'bg-light');
-        }
-
-        function unhighlight() {
-            uploadArea.classList.remove('border-primary', 'bg-light');
-        }
-
-        uploadArea.addEventListener('drop', handleDrop, false);
-
-        function handleDrop(e) {
-            const dt = e.dataTransfer;
-            const files = dt.files;
-            fileInput.files = files;
-            fileInput.dispatchEvent(new Event('change'));
-        }
-    }
 });
 </script>
-
-<style>
-.file-upload-area, .file-upload-card {
-    transition: all 0.3s ease;
-    border: 2px dashed #dee2e6;
-}
-
-.file-upload-area:hover, .file-upload-card:hover {
-    border-color: #0d6efd;
-    background-color: #f8f9fa !important;
-}
-
-.file-upload-area.border-primary, .file-upload-card.border-primary {
-    border-color: #0d6efd !important;
-    background-color: #e7f1ff !important;
-}
-</style>

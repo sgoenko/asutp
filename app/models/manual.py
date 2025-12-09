@@ -166,7 +166,7 @@ def update(form, id, file_name=None, file_uid=None, pdf_name=None, pdf_uid=None)
                 form.title.data,
                 form.revision.data,
                 form.expire.data,
-                form.order_id.id,
+                form.order_id.data,
                 form.checksum.data,
                 file_name,
                 file_uid,

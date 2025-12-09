@@ -6,7 +6,7 @@ from io import BytesIO
 from flask_login import current_user, login_required
 
 from ..forms.manual_form import ManualForm
-from app.models.minio_mgr import download_file_by_uid, upload_file
+from app.models.minio_mgr import download_file_by_uid, upload_file, delete_file_by_uid
 import app.models.manual as manual
 import app.models.user as developer
 
@@ -36,7 +36,7 @@ def show():
                            search_title=search_title,
                            filters_hidden=filters_hidden)
 
-def upload_file(folder_path, time, key):
+def upload_file_with_info(folder_path, time, key):
     file = request.files.get(key)
     if file and file.filename:
         file_uid = upload_file(
@@ -57,8 +57,8 @@ def add():
         folder_path = form.uid.data
         time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         
-        file_name, file_uid = upload_file(folder_path, time, 'file')
-        pdf_name, pdf_uid = upload_file(folder_path, time, 'pdf')
+        file_name, file_uid = upload_file_with_info(folder_path, time, 'file')
+        pdf_name, pdf_uid = upload_file_with_info(folder_path, time, 'pdf')
 
         manual.add(form, file_name, file_uid, pdf_name, pdf_uid)
 
@@ -82,14 +82,14 @@ def edit(id):
         folder_path = form.uid.data
         time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         
-        file_name, file_uid = upload_file(folder_path, time, 'file')
-        pdf_name, pdf_uid = upload_file(folder_path, time, 'pdf')
+        file_name, file_uid = upload_file_with_info(folder_path, time, 'file')
+        pdf_name, pdf_uid = upload_file_with_info(folder_path, time, 'pdf')
 
         manual.update(form, id, file_name, file_uid, pdf_name, pdf_uid)
         flash('Запись успешно обновлена', 'success')
-        return redirect(url_for('changelog.show'))
+        return redirect(url_for('manual.show'))
     
-    return render_template('manual/add_manual.html', form=form, edit=True)
+    return render_template('manual/add_manual.html', form=form, edit=True, id=id)
 
 @manual_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required
@@ -102,11 +102,15 @@ def delete(id):
         
         if delete_file: 
             if record and record.get('file_uid'):
-                from app.models.minio_mgr import delete_file_by_uid
-                delete_file_by_uid(record['file_uid'])
+                delete_file_by_uid(
+                    target_uid=record['file_uid'], 
+                    original_bucket_name="manuals"
+                )
             if record and record.get('pdf_uid'):
-                from app.models.minio_mgr import delete_file_by_uid
-                delete_file_by_uid(record['pdf_uid'])
+                delete_file_by_uid(
+                    target_uid=record['pdf_uid'],
+                    original_bucket_name="manuals"
+                )
         
         manual.delete(id)
         

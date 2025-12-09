@@ -83,18 +83,6 @@
                 </div>
                 
                 <div class="form-group">
-                    {{ form.checksum.label(class="form-control-label") }}
-                    {{ form.checksum(class="form-control") }}
-                    {% if form.checksum.errors %}
-                        <div class="invalid-feedback d-block">
-                            {% for error in form.checksum.errors %}
-                                {{ error }}
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                </div>
-
-                <div class="form-group">
                     <label class="form-control-label">Прикрепить документ Word</label>
                     <div class="file-upload-area border rounded p-3 text-center bg-light">
                         {{ form.file(class="form-control-file d-none", id="fileInput", accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" ) }}

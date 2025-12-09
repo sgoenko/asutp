@@ -156,7 +156,6 @@
                             <th class="text-center">Дата утверждения</th>
                             <th class="text-center">Срок действия</th>
                             <th class="text-center">Приказ</th>
-                            <th class="text-center">Контрольная сумма</th>
                             <th class="text-center">DOC</th>
                             <th class="text-center">PDF</th>
         					<th class="text-center">Действия</th>
@@ -189,18 +188,6 @@
                                 <td class="text-center">
                                     {% if entity.order_id is not none %}
                                         {{ entity.order_id }}
-                                    {% endif %}
-                                </td>
-                                <td class="text-center">
-                                    {% if entity.checksum is not none %}
-                                    <span class="d-inline-block text-truncate" 
-                                        style="max-width: 200px;" 
-                                        data-bs-toggle="tooltip" 
-                                        data-bs-placement="top" 
-                                        data-bs-custom-class="wide-tooltip"  
-                                        title="{{ entity.checksum }}">
-                                        {{ entity.checksum}}
-                                    </span>
                                     {% endif %}
                                 </td>
                                 <td class="text-center">

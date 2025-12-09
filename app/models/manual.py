@@ -8,7 +8,6 @@ class Manual:
         self.revision = response['revision']
         self.expire = response['expire']
         self.order_id = response['order_id']
-        self.checksum = response['checksum']
         self.file_name = response.get('file_name', None)  
         self.file_id = response.get('file_id', None)  
         self.pdf_name = response.get('pdf_name', None)  
@@ -37,7 +36,6 @@ def get_all(end_time, search_uid, search_title, page=1, per_page=50):
                             um.revision, 
                             um.expire, 
                             um.order_id, 
-                            um.checksum, 
                             um.file_name, 
                             um.file_uid, 
                             um.pdf_name, 
@@ -122,7 +120,7 @@ def get_by_id(id):
     with connection.cursor() as cursor:
         try:
             cursor.execute("""
-                SELECT id, uid, title, revision, expire, order_id, checksum, file_name, file_uid, pdf_name, pdf_uid
+                SELECT id, uid, title, revision, expire, order_id, file_name, file_uid, pdf_name, pdf_uid
                 FROM user_manual
                 WHERE id = %s
             """, (id,))
@@ -148,6 +146,23 @@ def update(form, id, file_name=None, file_uid=None, pdf_name=None, pdf_uid=None)
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
+            # Сначала получаем текущие данные 
+            cursor.execute("""
+                SELECT file_name, file_uid, pdf_name, pdf_uid
+                FROM user_manual
+                WHERE id = %s
+            """, (id,))
+            current_data = cursor.fetchone()
+            
+            # Сохраняем старые значения, если новые не переданы
+            if file_name is None and current_data:
+                file_name = current_data['file_name']
+                file_uid = current_data['file_uid']
+            
+            if pdf_name is None and current_data:
+                pdf_name = current_data['pdf_name']
+                pdf_uid = current_data['pdf_uid']
+
             cursor.execute("""
                 UPDATE user_manual SET
                     uid = %s, 
@@ -155,7 +170,6 @@ def update(form, id, file_name=None, file_uid=None, pdf_name=None, pdf_uid=None)
                     revision = %s,
                     expire = %s, 
                     order_id = %s,
-                    checksum = %s, 
                     file_name = %s, 
                     file_uid = %s, 
                     pdf_name = %s, 
@@ -167,7 +181,6 @@ def update(form, id, file_name=None, file_uid=None, pdf_name=None, pdf_uid=None)
                 form.revision.data,
                 form.expire.data,
                 form.order_id.data,
-                form.checksum.data,
                 file_name,
                 file_uid,
                 pdf_name,
@@ -186,10 +199,9 @@ def add(form, file_name=None, file_uid=None, pdf_name=None, pdf_uid=None):
     with connection.cursor() as cursor:
         try:
             cursor.execute("""
-                INSERT INTO user_manual (uid, title, revision, expire, order_id, checksum, file_name, file_uid, pdf_name, pdf_uid)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-            """, (form.uid.data, form.title.data, form.revision.data, form.expire.data,form.order_id.data,
-                    form.checksum.data, file_name, file_uid, pdf_name, pdf_uid))
+                INSERT INTO user_manual (uid, title, revision, expire, order_id, file_name, file_uid, pdf_name, pdf_uid)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """, (form.uid.data, form.title.data, form.revision.data, form.expire.data, form.order_id.data, file_name, file_uid, pdf_name, pdf_uid))
             connection.commit()
         except Exception as e:
             print(e)

@@ -215,6 +215,15 @@
                                 <p><strong>Департамент:</strong> {{ system.dep_title }} ({{ system.dep_name }})</p>
                                 <p><strong>Год ввода в эксплуатацию:</strong> {{ system.start_of_oper if system.start_of_oper else 'Нет данных'}}</p>
                                 <p><strong>Расположение:</strong> Корпус {{ system.building_name }}, Этаж: {{ system.floor }}, {{ system.room }}</p>
+                        
+                                <br>
+                                {% if system.add_info %}
+                                <div class="mt-3">
+                                    <a href="{{ system.add_info }}" target="_blank" class="btn btn-outline-primary">
+                                        <i class="bi bi-link-45deg"></i> Дополнительная информация в redmine
+                                    </a>
+                                </div>
+                                {% endif %}                            
                             </div>
                             <div class="col-md-6">
                                 <div class="instruction-block">
@@ -233,10 +242,10 @@
                                             Нет данных
                                         {% endif %}
                                     </p>
-                                    <p><strong>Код инструкции:</strong> {{ system.instruction_code if system.instruction_code else 'Нет данных'}}</p>
-                                    <p><strong>Ревизия:</strong> {{ system.revision if system.revision else 'Нет данных'}}</p>
+                                    <p><strong>Код:</strong> {{ system.instruction_code if system.instruction_code else 'Нет данных'}}</p>
+                                    <p><strong>Дата утверждения:</strong> {{ system.revision if system.revision else 'Нет данных'}}</p>
                                     <p>
-                                        <strong>Действует до:</strong> 
+                                        <strong>Действительна до:</strong> 
                                         <span class="badge {% if system.expire and system.expire > current_date %}badge-active{% else %}badge-expired{% endif %}">
                                             {{ system.expire if system.expire else 'Нет данных' }}
                                         </span>
@@ -253,7 +262,7 @@
                                                title="Скачать {{ system.doc_file_name }}"
                                                style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
                                                 <i class="bi bi-filetype-docx fs-6"></i>
-                                                <span class="text-truncate" style="max-width: 200px;">
+                                                <span class="text-truncate" style="max-width: 300px;">
                                                     {{ system.doc_file_name }}
                                                 </span>
                                             </a>
@@ -269,7 +278,7 @@
                                                title="Скачать {{ system.pdf_file_name }}"
                                                style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
                                                 <i class="bi bi-filetype-pdf fs-6"></i>
-                                                <span class="text-truncate" style="max-width: 200px;">
+                                                <span class="text-truncate" style="max-width: 300px;">
                                                     {{ system.pdf_file_name }}
                                                 </span>
                                             </a>
@@ -280,13 +289,7 @@
                                 </div>
                             </div>
                         </div>
-                        {% if system.add_info %}
-                        <div class="mt-3">
-                            <a href="{{ system.add_info }}" target="_blank" class="btn btn-outline-primary">
-                                <i class="bi bi-link-45deg"></i> Дополнительная информация в redmine
-                            </a>
-                        </div>
-                        {% endif %}
+                        
                     </div>
                 </div>
 
@@ -800,7 +803,7 @@
 
         window.addEventListener('resize', syncColumnWidths);
         
-        // Копированиt информации в буфер обмена
+        // Копирование информации в буфер обмена
         function copyText(text) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
             return navigator.clipboard.writeText(text);

@@ -18,7 +18,7 @@
         {% if edit %}
             <form method="POST" action="{{ url_for('manual.edit', id=id, system_id=system_id) }}" enctype="multipart/form-data">
         {% else %}
-            <form method="POST" action="{{ url_for('manual.add') }}" enctype="multipart/form-data">
+            <form method="POST" action="{{ url_for('manual.add', system_id=system_id) }}" enctype="multipart/form-data">
         {% endif %}
                 {{ form.hidden_tag() }}
                 

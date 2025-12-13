@@ -288,6 +288,25 @@ def update(form, id):
         finally:
             cursor.close()
 
+def set_manual(id, manual_id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                UPDATE system SET
+                    user_manual_id = %s
+                WHERE id = %s
+            """, (
+                manual_id,
+                id
+            ))
+            connection.commit()
+        except Exception as e:
+            print(e)
+            connection.rollback()
+        finally:
+            cursor.close()
+
 def add_device(system_id, device_id, purpose_id, title, last_update, last_backup):
     # Проверяем, не добавлено ли уже это устройство
     if contains_device(system_id, device_id):

@@ -202,10 +202,14 @@ def add(form, file_name=None, file_uid=None, pdf_name=None, pdf_uid=None):
                 INSERT INTO user_manual (uid, title, revision, expire, order_id, file_name, file_uid, pdf_name, pdf_uid)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
             """, (form.uid.data, form.title.data, form.revision.data, form.expire.data, form.order_id.data, file_name, file_uid, pdf_name, pdf_uid))
+            cursor.execute("SELECT LAST_INSERT_ID() AS id")
+            id = cursor.fetchone()['id']
             connection.commit()
+            return id
         except Exception as e:
             print(e)
             connection.rollback()
+            return None
         finally:
             cursor.close()
 

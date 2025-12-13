@@ -238,54 +238,57 @@
                                                 <i class="bi bi-pencil-square fs-6"></i>
                                             </a>
                                             {% endif %}
+                                            </p>
+                                            <p><strong>Код:</strong> {{ system.instruction_code if system.instruction_code else 'Нет данных'}}</p>
+                                            <p><strong>Дата утверждения:</strong> {{ system.revision if system.revision else 'Нет данных'}}</p>
+                                            <p>
+                                                <strong>Действительна до:</strong> 
+                                                <span class="badge {% if system.expire and system.expire > current_date %}badge-active{% else %}badge-expired{% endif %}">
+                                                    {{ system.expire if system.expire else 'Нет данных' }}
+                                                </span>
+                                            </p>
+                                            
+                                            {% if system.instruction_id %}
+                                            <div class="instruction-links">
+                                                <!-- Ссылка для скачивания DOC файла -->
+                                                {% if system.doc_file_name %}
+                                                <div class="instruction-link-item">
+                                                    <a href="#" 
+                                                    class="file-download-link d-inline-flex align-items-center text-decoration-none text-primary" 
+                                                    data-id="{{ system.instruction_id }}" 
+                                                    title="Скачать {{ system.doc_file_name }}"
+                                                    style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
+                                                        <i class="bi bi-filetype-docx fs-6"></i>
+                                                        <span class="text-truncate" style="max-width: 300px;">
+                                                            {{ system.doc_file_name }}
+                                                        </span>
+                                                    </a>
+                                                </div>
+                                                {% endif %}
+                                                
+                                                <!-- Ссылка для скачивания PDF файла -->
+                                                {% if system.pdf_file_name %}
+                                                <div class="instruction-link-item">
+                                                    <a href="#" 
+                                                    class="pdf-download-link d-inline-flex align-items-center text-decoration-none text-primary" 
+                                                    data-id="{{ system.instruction_id }}" 
+                                                    title="Скачать {{ system.pdf_file_name }}"
+                                                    style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
+                                                        <i class="bi bi-filetype-pdf fs-6"></i>
+                                                        <span class="text-truncate" style="max-width: 300px;">
+                                                            {{ system.pdf_file_name }}
+                                                        </span>
+                                                    </a>
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                            {% endif %}
                                         {% else %}
-                                            Нет данных
-                                        {% endif %}
-                                    </p>
-                                    <p><strong>Код:</strong> {{ system.instruction_code if system.instruction_code else 'Нет данных'}}</p>
-                                    <p><strong>Дата утверждения:</strong> {{ system.revision if system.revision else 'Нет данных'}}</p>
-                                    <p>
-                                        <strong>Действительна до:</strong> 
-                                        <span class="badge {% if system.expire and system.expire > current_date %}badge-active{% else %}badge-expired{% endif %}">
-                                            {{ system.expire if system.expire else 'Нет данных' }}
-                                        </span>
-                                    </p>
-                                    
-                                    {% if system.instruction_id %}
-                                    <div class="instruction-links">
-                                        <!-- Ссылка для скачивания DOC файла -->
-                                        {% if system.doc_file_name %}
-                                        <div class="instruction-link-item">
-                                            <a href="#" 
-                                               class="file-download-link d-inline-flex align-items-center text-decoration-none text-primary" 
-                                               data-id="{{ system.instruction_id }}" 
-                                               title="Скачать {{ system.doc_file_name }}"
-                                               style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
-                                                <i class="bi bi-filetype-docx fs-6"></i>
-                                                <span class="text-truncate" style="max-width: 300px;">
-                                                    {{ system.doc_file_name }}
-                                                </span>
+                                            <a href="{{ url_for('manual.add', system_id=system.id) }}" class="btn btn-sm btn-outline-success" title="Добавить инструкцию">
+                                                <i class="bi bi-plus-lg"></i>
                                             </a>
-                                        </div>
                                         {% endif %}
-                                        
-                                        <!-- Ссылка для скачивания PDF файла -->
-                                        {% if system.pdf_file_name %}
-                                        <div class="instruction-link-item">
-                                            <a href="#" 
-                                               class="pdf-download-link d-inline-flex align-items-center text-decoration-none text-primary" 
-                                               data-id="{{ system.instruction_id }}" 
-                                               title="Скачать {{ system.pdf_file_name }}"
-                                               style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
-                                                <i class="bi bi-filetype-pdf fs-6"></i>
-                                                <span class="text-truncate" style="max-width: 300px;">
-                                                    {{ system.pdf_file_name }}
-                                                </span>
-                                            </a>
-                                        </div>
-                                        {% endif %}
-                                    </div>
-                                    {% endif %}
+
                                 </div>
                             </div>
                         </div>

@@ -8,6 +8,7 @@ from flask_login import current_user, login_required
 from ..forms.manual_form import ManualForm
 from app.models.minio_mgr import download_file_by_uid, upload_file, delete_file_by_uid
 import app.models.manual as manual
+import app.models.system as system
 import app.models.user as developer
 
 manual_bp = Blueprint('manual', __name__)
@@ -52,7 +53,7 @@ def upload_file_with_info(folder_path, time, key):
 @login_required
 def add():
     form = ManualForm()
-
+    system_id = request.args.get('system_id', type=int)
     if form.validate_on_submit():
         folder_path = form.uid.data
         time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -60,18 +61,23 @@ def add():
         file_name, file_uid = upload_file_with_info(folder_path, time, 'file')
         pdf_name, pdf_uid = upload_file_with_info(folder_path, time, 'pdf')
 
-        manual.add(form, file_name, file_uid, pdf_name, pdf_uid)
+        manual_id = manual.add(form, file_name, file_uid, pdf_name, pdf_uid)
+        if system_id and manual_id:
+            system.set_manual(system_id, manual_id)
 
         flash('Данные успешно сохранены!', 'success')
-        return redirect(url_for('manual.show'))
+        if system_id:
+            return redirect(url_for('system.show', id=system_id))
+        else:
+            return redirect(url_for('manual.show'))
     
-    return render_template('manual/add_manual.html', form=form)
+    return render_template('manual/add_manual.html', form=form, system_id=system_id)
 
 @manual_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
 def edit(id):
     form = ManualForm()
-    system_id = request.args.get('system_id', '')
+    system_id = request.args.get('system_id', type=int)
 
     if request.method == 'GET':
         record = manual.get_by_id(id)

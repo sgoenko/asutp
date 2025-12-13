@@ -1,5 +1,5 @@
 import datetime
-from flask import flash, redirect, render_template, request, url_for
+from flask import flash, jsonify, redirect, render_template, request, url_for
 from flask import Blueprint
 import json
 
@@ -123,3 +123,27 @@ def delete(id):
     if request.method == 'POST':
         system.delete(id)
     return redirect(url_for('summary.show'))
+
+@system_bp.route('/<int:system_id>/set-manual', methods=['POST'])
+@login_required
+def set_manual(system_id):
+    """API endpoint для установки инструкции системе"""
+    try:
+        data = request.get_json()
+        manual_id = data.get('manual_id')
+        
+        if not manual_id:
+            return jsonify({'success': False, 'message': 'Manual ID is required'}), 400
+        
+        system.set_manual(system_id, manual_id)
+        
+        return jsonify({
+            'success': True,
+            'message': 'Инструкция успешно назначена системе'
+        })
+    except Exception as e:
+        print(f"Error in set_manual: {e}")
+        return jsonify({
+            'success': False,
+            'message': str(e)
+        }), 500

@@ -1,5 +1,5 @@
 import datetime
-from flask import render_template, request, flash, redirect, url_for
+from flask import jsonify, render_template, request, flash, redirect, url_for
 from flask import Blueprint
 from flask import Response
 from io import BytesIO
@@ -29,13 +29,17 @@ def show():
     per_page = user.per_page  
 
     data = manual.get_all(end_time, search_uid, search_title, page, per_page)
+
+    current_date = datetime.datetime.now().date()
+    
     return render_template('manual/list.html', 
                            items=data['items'],
                            pagination=data,
                            end_time=end_time,
                            search_uid=search_uid,
                            search_title=search_title,
-                           filters_hidden=filters_hidden)
+                           filters_hidden=filters_hidden,
+                           current_date=current_date)
 
 def upload_file_with_info(folder_path, time, key):
     file = request.files.get(key)
@@ -186,3 +190,43 @@ def download_pdf(id):
             'Content-Length': str(len(file_data))
         }
     )
+
+@manual_bp.route('/api/list')
+@login_required
+def api_list():
+    """API endpoint для получения списка инструкций"""
+    try:
+        # Получаем параметры фильтрации
+        search_uid = request.args.get('search_uid', '').strip()
+        search_title = request.args.get('search_title', '').strip()
+        page = request.args.get('page', 1, type=int)
+        per_page = request.args.get('per_page', 10, type=int)
+        
+        # Получаем данные через существующую функцию
+        data = manual.get_all(None, search_uid, search_title, page, per_page)
+        
+        # Преобразуем Manual объекты в словари
+        items = []
+        for item in data['items']:
+            manual_dict = item.to_dict()
+            items.append(manual_dict)
+        
+        return jsonify({
+            'success': True,
+            'items': items,
+            'total': data['total'],
+            'page': data['page'],
+            'per_page': data['per_page'],
+            'pages': data['pages']
+        })
+    except Exception as e:
+        print(f"Error in api_list: {e}")
+        return jsonify({
+            'success': False,
+            'message': str(e),
+            'items': [],
+            'total': 0,
+            'page': 1,
+            'per_page': 10,
+            'pages': 0
+        }), 500

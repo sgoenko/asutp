@@ -18,11 +18,11 @@
         text-decoration: none !important;
     }
     .pdf-download-link {
-        color: #ca570a !important;
+        color: #bd3053 !important;
     }
     .pdf-download-link:hover {
         background-color: #e7f3ff;
-        color: #ca570a !important;
+        color: #bd3053 !important;
         text-decoration: none !important;
     }
 </style>
@@ -185,7 +185,16 @@
                                 </td>
                                 <td class="text-center">
                                     {% if entity.expire is not none %}
-                                        {{ entity.expire }}
+                                        {% set expire_date = entity.expire %}
+                                        {% set is_expired = expire_date < current_date %}
+                                        <span class="{% if is_expired %}text-danger{% else %}text-success{% endif %} fw-bold">
+                                            {% if is_expired %}
+                                                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                            {% else %}
+                                                <i class="bi bi-check-circle-fill me-1"></i>
+                                            {% endif %}
+                                            {{ expire_date }}
+                                        </span>
                                     {% endif %}
                                 </td>
                                 <td class="text-center">

@@ -159,12 +159,15 @@
             color: #0a58ca !important;
             text-decoration: none !important;
         }
+        .pdf-download-link {
+            color: #bd3053 !important;
+
+        }
         .pdf-download-link:hover {
             background-color: #e7f3ff;
-            color: #0a58ca !important;
+            color: #ca570a !important;
             text-decoration: none !important;
-        }
-        
+        }        
         /* Стили для блока инструкции */
         .instruction-links {
             margin-top: 10px;
@@ -288,6 +291,13 @@
                                                 <i class="bi bi-plus-lg"></i>
                                             </a>
                                         {% endif %}
+                                        <button type="button" 
+                                                class="btn btn-sm btn-outline-warning select-manual-trigger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#selectManualModal"
+                                                title="Выбрать другую (существующую) инструкцию">
+                                            <i class="bi bi-search"></i>
+                                        </button>
 
                                 </div>
                             </div>
@@ -744,115 +754,498 @@
         </div>
     </footer>
 
-    <script src="{{ url_for('static', filename='js/download_handler.js') }}"></script>
+<script src="{{ url_for('static', filename='js/download_handler.js') }}"></script>
     
-    <script>
-        // JavaScript для улучшения UX
-        document.addEventListener('DOMContentLoaded', function() {
-            // Инициализация всплывающих подсказок
-            const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
-            const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
-            
-            // Инициализация карусели с паузой при наведении
-            const carousel = document.getElementById('devicesCarousel');
-            if (carousel) {
-                carousel.addEventListener('mouseenter', function() {
-                    this.setAttribute('data-bs-interval', 'false');
-                });
-                carousel.addEventListener('mouseleave', function() {
-                    this.setAttribute('data-bs-interval', '5000');
-                });
+<script>
+// JavaScript для улучшения UX
+document.addEventListener('DOMContentLoaded', function() {
+    // Инициализация всплывающих подсказок
+    const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+    
+    // Инициализация карусели с паузой при наведении
+    const carousel = document.getElementById('devicesCarousel');
+    if (carousel) {
+        carousel.addEventListener('mouseenter', function() {
+            this.setAttribute('data-bs-interval', 'false');
+        });
+        carousel.addEventListener('mouseleave', function() {
+            this.setAttribute('data-bs-interval', '5000');
+        });
+    }
+});
+
+// Функция для синхронизации ширины столбцов
+function syncColumnWidths() {
+    const mainTable = document.getElementById('mainDevicesTable');
+    if (!mainTable) return;
+    
+    // Получаем заголовки основной таблицы
+    const headers = mainTable.querySelectorAll('thead th');
+    const widths = [];
+    
+    // Сохраняем ширину каждого столбца
+    headers.forEach((header, index) => {
+        widths[index] = header.offsetWidth + 'px';
+    });
+    
+    // Применяем ширину ко всем внутренним таблицам
+    document.querySelectorAll('.inner-table').forEach(innerTable => {
+        const cells = innerTable.querySelectorAll('td');
+        cells.forEach((cell, index) => {
+            if (widths[index % widths.length]) {
+                cell.style.width = widths[index % widths.length];
+                cell.style.minWidth = widths[index % widths.length];
+                cell.style.maxWidth = widths[index % widths.length];
             }
         });
+    });
+}
+
+// Вызываем при загрузке и при изменении размера окна
+document.addEventListener('DOMContentLoaded', function() {
+    syncColumnWidths();
     
-        // Функция для синхронизации ширины столбцов
-        function syncColumnWidths() {
-            const mainTable = document.getElementById('mainDevicesTable');
-            if (!mainTable) return;
-            
-            // Получаем заголовки основной таблицы
-            const headers = mainTable.querySelectorAll('thead th');
-            const widths = [];
-            
-            // Сохраняем ширину каждого столбца
-            headers.forEach((header, index) => {
-                widths[index] = header.offsetWidth + 'px';
-            });
-            
-            // Применяем ширину ко всем внутренним таблицам
-            document.querySelectorAll('.inner-table').forEach(innerTable => {
-                const cells = innerTable.querySelectorAll('td');
-                cells.forEach((cell, index) => {
-                    if (widths[index % widths.length]) {
-                        cell.style.width = widths[index % widths.length];
-                        cell.style.minWidth = widths[index % widths.length];
-                        cell.style.maxWidth = widths[index % widths.length];
-                    }
-                });
-            });
-        }
-
-        // Вызываем при загрузке и при изменении размера окна
-        document.addEventListener('DOMContentLoaded', function() {
-            syncColumnWidths();
-            
-            // Также применяем при раскрытии collapse
-            document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(trigger => {
-                trigger.addEventListener('click', function() {
-                    setTimeout(syncColumnWidths, 50); // Небольшая задержка для анимации
-                });
-            });
+    // Также применяем при раскрытии collapse
+    document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(trigger => {
+        trigger.addEventListener('click', function() {
+            setTimeout(syncColumnWidths, 50); // Небольшая задержка для анимации
         });
+    });
+});
 
-        window.addEventListener('resize', syncColumnWidths);
+window.addEventListener('resize', syncColumnWidths);
+
+// Копирование информации в буфер обмена
+function copyText(text) {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text);
+}
+// Фолбэк для старых браузеров
+return new Promise((resolve, reject) => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+    const ok = document.execCommand('copy');
+    ok ? resolve() : reject(new Error('execCommand failed'));
+    } catch (e) {
+    reject(e);
+    } finally {
+    document.body.removeChild(ta);
+    }
+});
+}
+
+document.addEventListener('click', function (e) {
+const link = e.target.closest('.copy-link');
+if (!link) return;
+
+e.preventDefault();
+const address = link.dataset.address;
+
+copyText(address)
+    .then(() => {
+    const icon = link.querySelector('i');
+    if (icon) {
+        icon.classList.remove('bi-clipboard-plus');
+        icon.classList.add('bi-clipboard-check');
+        setTimeout(() => {
+        icon.classList.remove('bi-clipboard-check');
+        icon.classList.add('bi-clipboard-plus');
+        }, 1500);
+    }
+    })
+    .catch((err) => {
+    console.error('Ошибка копирования:', err);
+    });
+});
+
+// Переменные для пагинации инструкций
+let currentManualPage = 1;
+const manualsPerPage = 10;
+
+// Функция загрузки списка инструкций
+function loadManuals(page = 1) {
+    const searchCode = document.getElementById('searchManualCode').value;
+    const searchTitle = document.getElementById('searchManualTitle').value;
+    
+    // Показываем индикатор загрузки
+    const tableBody = document.getElementById('manualsTableBody');
+    tableBody.innerHTML = '<tr><td colspan="5" class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Загрузка...</span></div></td></tr>';
+    
+    // Формируем URL для запроса
+    let url = `/manual/api/list?page=${page}&per_page=${manualsPerPage}`;
+    if (searchCode) url += `&search_uid=${encodeURIComponent(searchCode)}`;
+    if (searchTitle) url += `&search_title=${encodeURIComponent(searchTitle)}`;
+    
+    fetch(url)
+        .then(response => {
+            if (!response.ok) throw new Error('Network response was not ok');
+            return response.json();
+        })
+        .then(data => {
+            renderManualsTable(data);
+            renderManualPagination(data);
+            currentManualPage = page;
+        })
+        .catch(error => {
+            console.error('Error loading manuals:', error);
+            tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Ошибка загрузки данных</td></tr>';
+        });
+}
+
+// Функция отрисовки таблицы инструкций
+function renderManualsTable(data) {
+    const tableBody = document.getElementById('manualsTableBody');
+    
+    if (!data.items || data.items.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="5" class="text-center">Инструкции не найдены</td></tr>';
+        return;
+    }
+    
+    let html = '';
+    const currentDate = new Date();
+    
+    data.items.forEach(manual => {
+        // Определяем статус инструкции
+        let statusBadge = '';
+        let statusText = '';
         
-        // Копирование информации в буфер обмена
-        function copyText(text) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            return navigator.clipboard.writeText(text);
-        }
-        // Фолбэк для старых браузеров
-        return new Promise((resolve, reject) => {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.focus();
-            ta.select();
-            try {
-            const ok = document.execCommand('copy');
-            ok ? resolve() : reject(new Error('execCommand failed'));
-            } catch (e) {
-            reject(e);
-            } finally {
-            document.body.removeChild(ta);
+        if (manual.expire) {
+            const expireDate = new Date(manual.expire);
+            if (expireDate < currentDate) {
+                statusBadge = 'badge-expired';
+                statusText = 'Истекла';
+            } else if (manual.used) {
+                statusBadge = 'badge-warning';
+                statusText = 'Используется';
+            } else {
+                statusBadge = 'badge-active';
+                statusText = 'Активна';
             }
+        }
+        
+        // Форматируем дату
+        const expireDate = manual.expire ? new Date(manual.expire).toLocaleDateString('ru-RU') : 'Не указан';
+        
+        html += `
+            <tr>
+                <td><strong>${manual.uid || '-'}</strong></td>
+                <td>${manual.title || '-'}</td>
+                <td>${expireDate}</td>
+                <td><span class="badge ${statusBadge}">${statusText}</span></td>
+                <td>
+                    <button type="button" 
+                            class="btn btn-sm btn-primary select-manual-btn"
+                            data-id="${manual.id}"
+                            data-title="${manual.title || ''}"
+                            data-uid="${manual.uid || ''}">
+                        Выбрать
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+    
+    tableBody.innerHTML = html;
+    
+    // Добавляем обработчики событий для кнопок выбора
+    document.querySelectorAll('.select-manual-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            selectManual(this.dataset.id, this.dataset.title, this.dataset.uid);
         });
+    });
+}
+
+// Функция отрисовки пагинации
+function renderManualPagination(data) {
+    const pagination = document.getElementById('manualPagination');
+    
+    if (data.pages <= 1) {
+        pagination.innerHTML = '';
+        return;
+    }
+    
+    let html = '';
+    
+    // Кнопка "Назад"
+    html += `
+        <li class="page-item ${data.page === 1 ? 'disabled' : ''}">
+            <a class="page-link" href="#" data-page="${data.page - 1}">«</a>
+        </li>
+    `;
+    
+    // Номера страниц
+    for (let i = 1; i <= data.pages; i++) {
+        if (i === 1 || i === data.pages || (i >= data.page - 2 && i <= data.page + 2)) {
+            html += `
+                <li class="page-item ${data.page === i ? 'active' : ''}">
+                    <a class="page-link" href="#" data-page="${i}">${i}</a>
+                </li>
+            `;
+        } else if (i === data.page - 3 || i === data.page + 3) {
+            html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
         }
-
-        document.addEventListener('click', function (e) {
-        const link = e.target.closest('.copy-link');
-        if (!link) return;
-
-        e.preventDefault();
-        const address = link.dataset.address;
-
-        copyText(address)
-            .then(() => {
-            const icon = link.querySelector('i');
-            if (icon) {
-                icon.classList.remove('bi-clipboard-plus');
-                icon.classList.add('bi-clipboard-check');
-                setTimeout(() => {
-                icon.classList.remove('bi-clipboard-check');
-                icon.classList.add('bi-clipboard-plus');
-                }, 1500);
-            }
-            })
-            .catch((err) => {
-            console.error('Ошибка копирования:', err);
+    }
+    
+    // Кнопка "Вперед"
+    html += `
+        <li class="page-item ${data.page === data.pages ? 'disabled' : ''}">
+            <a class="page-link" href="#" data-page="${data.page + 1}">»</a>
+        </li>
+    `;
+    
+    pagination.innerHTML = html;
+    
+    // Добавляем обработчики событий для пагинации
+    pagination.querySelectorAll('.page-link').forEach(link => {
+        if (link.dataset.page) {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                loadManuals(parseInt(this.dataset.page));
             });
+        }
+    });
+}
+
+// Функция выбора инструкции
+function selectManual(manualId, manualTitle, manualUid) {
+    // Показываем индикатор загрузки
+    const modal = bootstrap.Modal.getInstance(document.getElementById('selectManualModal'));
+    const buttons = document.querySelectorAll('.select-manual-btn');
+    buttons.forEach(btn => btn.disabled = true);
+    
+    // Отправляем запрос на сервер для установки инструкции
+    fetch(`/system/${systemId}/set-manual`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+        body: JSON.stringify({
+            manual_id: manualId
+        })
+    })
+    .then(response => {
+        if (!response.ok) throw new Error('Network response was not ok');
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            // Закрываем модальное окно
+            modal.hide();
+            
+            // Показываем сообщение об успехе
+            showNotification('Инструкция успешно назначена системе', 'success');
+            
+            // Обновляем страницу через 1 секунду
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            throw new Error(data.message || 'Ошибка при назначении инструкции');
+        }
+    })
+    .catch(error => {
+        console.error('Error setting manual:', error);
+        showNotification('Ошибка при назначении инструкции: ' + error.message, 'danger');
+        buttons.forEach(btn => btn.disabled = false);
+    });
+}
+
+// Функция для показа уведомлений
+function showNotification(message, type = 'info') {
+    // Проверяем, есть ли уже контейнер для уведомлений
+    let container = document.getElementById('notifications-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'notifications-container';
+        container.style.position = 'fixed';
+        container.style.top = '20px';
+        container.style.right = '20px';
+        container.style.zIndex = '9999';
+        document.body.appendChild(container);
+    }
+    
+    // Создаем уведомление
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${type} alert-dismissible fade show`;
+    alert.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+    `;
+    
+    container.appendChild(alert);
+    
+    // Автоматически скрываем через 5 секунд
+    setTimeout(() => {
+        if (alert.parentNode) {
+            alert.classList.remove('show');
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.parentNode.removeChild(alert);
+                }
+            }, 150);
+        }
+    }, 5000);
+}
+
+// После загрузки DOM
+
+// Обработчик закрытия модального окна
+document.addEventListener('DOMContentLoaded', function() {
+    const modalElement = document.getElementById('selectManualModal');
+    
+    modalElement.addEventListener('hidden.bs.modal', function () {
+        console.log('Модальное окно закрыто');
+        
+        // Принудительно удаляем backdrop
+        const backdrops = document.querySelectorAll('.modal-backdrop');
+        backdrops.forEach(backdrop => {
+            backdrop.remove();
         });
-    </script>
+        
+        // Восстанавливаем прокрутку страницы
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+        
+        // Удаляем инлайн стиль, который Bootstrap мог добавить
+        document.body.removeAttribute('style');
+        
+        // Проверяем, остался ли backdrop и удаляем
+        const remainingBackdrop = document.querySelector('.modal-backdrop');
+        if (remainingBackdrop) {
+            remainingBackdrop.remove();
+        }
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Сохраняем ID системы для использования в функции selectManual
+    window.systemId = {{ system.id }};
+    
+    // Получаем ссылку на модальное окно
+    const selectManualModal = document.getElementById('selectManualModal');
+    
+    if (!selectManualModal) {
+        console.error('Модальное окно selectManualModal не найдено!');
+        return;
+    }
+    
+    // Обработчик открытия модального окна
+    selectManualModal.addEventListener('show.bs.modal', function() {
+        console.log('Модальное окно выбора инструкции открывается');
+        // Загружаем список инструкций при открытии модального окна
+        loadManuals();
+    });
+    
+    // Добавляем обработчики для поиска
+    const searchCodeInput = document.getElementById('searchManualCode');
+    const searchTitleInput = document.getElementById('searchManualTitle');
+    
+    if (searchCodeInput) {
+        searchCodeInput.addEventListener('input', function() {
+            clearTimeout(this.searchTimeout);
+            this.searchTimeout = setTimeout(() => {
+                loadManuals(1);
+            }, 500);
+        });
+    }
+    
+    if (searchTitleInput) {
+        searchTitleInput.addEventListener('input', function() {
+            clearTimeout(this.searchTimeout);
+            this.searchTimeout = setTimeout(() => {
+                loadManuals(1);
+            }, 500);
+        });
+    }
+    
+    // Используем делегирование событий для всех элементов на странице
+    document.addEventListener('click', function(e) {
+        // Ищем ближайший элемент, который может быть кнопкой выбора инструкции
+        const target = e.target;
+        const btn = target.closest('.btn-outline-warning') || 
+                    target.closest('a[href*="manual"]') ||
+                    target.closest('.select-manual-trigger');
+        
+        // Проверяем, содержит ли элемент текст или title о выборе инструкции
+        if (btn && (
+            btn.title.includes('Выбрать существующую инструкцию') ||
+            btn.textContent.includes('Выбрать') ||
+            btn.href.includes('manual.select')
+        )) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            console.log('Открываем модальное окно выбора инструкции');
+            const modal = new bootstrap.Modal(selectManualModal);
+            modal.show();
+        }
+    });
+});
+</script>
+
+<!-- Модальное окно для выбора инструкции -->
+<div class="modal fade" id="selectManualModal" tabindex="-1" aria-labelledby="selectManualModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="selectManualModalLabel">Выбор инструкции</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Фильтры для поиска инструкций -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text">Поиск по коду</span>
+                            <input type="text" class="form-control" id="searchManualCode" placeholder="Введите код...">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text">Поиск по названию</span>
+                            <input type="text" class="form-control" id="searchManualTitle" placeholder="Введите название...">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Таблица инструкций -->
+                <div class="table-responsive">
+                    <table class="table table-hover" id="manualsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="15%">Код</th>
+                                <th width="45%">Наименование</th>
+                                <th width="20%">Срок действия</th>
+                                <th width="10%">Статус</th>
+                                <th width="10%">Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody id="manualsTableBody">
+                            <!-- Данные будут загружаться динамически -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Пагинация -->
+                <nav aria-label="Page navigation" class="mt-3">
+                    <ul class="pagination justify-content-center" id="manualPagination">
+                        <!-- Пагинация будет генерироваться динамически -->
+                    </ul>
+                </nav>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+            </div>
+        </div>
+    </div>
+</div>    
 </body>

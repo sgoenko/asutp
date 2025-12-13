@@ -1196,23 +1196,20 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="modal fade" id="selectManualModal" tabindex="-1" aria-labelledby="selectManualModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="selectManualModalLabel">Выбор инструкции</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
-            </div>
+           
             <div class="modal-body">
                 <!-- Фильтры для поиска инструкций -->
                 <div class="row mb-3">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="input-group">
-                            <span class="input-group-text">Поиск по коду</span>
-                            <input type="text" class="form-control" id="searchManualCode" placeholder="Введите код...">
+                            <span class="input-group-text">Код</span>
+                            <input type="text" class="form-control" id="searchManualCode" placeholder="...">
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-8">
                         <div class="input-group">
-                            <span class="input-group-text">Поиск по названию</span>
-                            <input type="text" class="form-control" id="searchManualTitle" placeholder="Введите название...">
+                            <span class="input-group-text">Наименование</span>
+                            <input type="text" class="form-control" id="searchManualTitle" placeholder="...">
                         </div>
                     </div>
                 </div>

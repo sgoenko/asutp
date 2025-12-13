@@ -17,9 +17,12 @@
         color: #0a58ca !important;
         text-decoration: none !important;
     }
+    .pdf-download-link {
+        color: #ca570a !important;
+    }
     .pdf-download-link:hover {
         background-color: #e7f3ff;
-        color: #0a58ca !important;
+        color: #ca570a !important;
         text-decoration: none !important;
     }
 </style>
@@ -153,7 +156,7 @@
                         <tr >
                             <th class="text-center">UID</th>
                             <th class="text-center">Наименование</th>
-                            <th class="text-center">Дата утверждения</th>
+                            <th class="text-center">Утверждена</th>
                             <th class="text-center">Срок действия</th>
                             <th class="text-center">Приказ</th>
                             <th class="text-center">DOC</th>
@@ -167,7 +170,7 @@
                                 <td class="text-center">{{ entity.uid }}</td>
                                 <td class="text-center">
                                     <span class="d-inline-block text-truncate" 
-                                        style="max-width: 400px;" 
+                                        style="max-width: 600px;" 
                                         data-bs-toggle="tooltip" 
                                         data-bs-placement="top" 
                                         data-bs-custom-class="wide-tooltip"  
@@ -197,7 +200,7 @@
                                         title="Скачать {{ entity.file_name }}"
                                         style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
                                             <i class="bi bi-filetype-docx fs-6"></i>
-                                            <span class="text-truncate" style="max-width: 150px;">
+                                            <span class="text-truncate" style="max-width: 120px;">
                                                 {{ entity.file_name }}
                                             </span>
                                         </a>
@@ -210,7 +213,7 @@
                                         title="Скачать {{ entity.pdf_name }}"
                                         style="gap: 8px; padding: 6px 12px; border-radius: 6px; transition: all 0.3s ease;">
                                             <i class="bi bi-filetype-pdf fs-6"></i>
-                                            <span class="text-truncate" style="max-width: 150px;">
+                                            <span class="text-truncate" style="max-width: 120px;">
                                                 {{ entity.pdf_name }}
                                             </span>
                                         </a>

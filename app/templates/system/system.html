@@ -232,9 +232,9 @@
                                         {% if system.instruction_name %}
                                             {{ system.instruction_name }}
                                             {% if system.instruction_id %}
-                                            <a href="{{ url_for('manual.edit', id=system.instruction_id) }}" 
-                                               class="btn btn-sm btn-primary ml-2" 
-                                               title="Редактировать инструкцию">
+                                            <a href="{{ url_for('manual.edit', id=system.instruction_id, system_id=system.id) }}" 
+                                                class="btn btn-sm btn-primary ml-2" 
+                                                title="Редактировать инструкцию">
                                                 <i class="bi bi-pencil-square fs-6"></i>
                                             </a>
                                             {% endif %}

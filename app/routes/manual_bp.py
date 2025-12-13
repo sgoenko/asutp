@@ -71,6 +71,7 @@ def add():
 @login_required
 def edit(id):
     form = ManualForm()
+    system_id = request.args.get('system_id', '')
 
     if request.method == 'GET':
         record = manual.get_by_id(id)
@@ -87,9 +88,13 @@ def edit(id):
 
         manual.update(form, id, file_name, file_uid, pdf_name, pdf_uid)
         flash('Запись успешно обновлена', 'success')
-        return redirect(url_for('manual.show'))
+        
+        if system_id:
+            return redirect(url_for('system.show', id=system_id))
+        else:
+            return redirect(url_for('manual.show'))
     
-    return render_template('manual/add_manual.html', form=form, edit=True, id=id)
+    return render_template('manual/add_manual.html', form=form, edit=True, id=id, system_id=system_id)
 
 @manual_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required
@@ -115,6 +120,13 @@ def delete(id):
         manual.delete(id)
         
         flash('Запись успешно удалена', 'success')
+    
+    # Проверяем источник для редиректа
+    source = request.args.get('source', '')
+    if source == 'system':
+        # Здесь нужно получить ID системы для возврата
+        # Временно перенаправляем на список систем
+        return redirect(url_for('system.list'))
     return redirect(url_for('manual.show'))
 
 @manual_bp.route('/download/<int:id>')

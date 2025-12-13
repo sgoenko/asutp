@@ -16,11 +16,14 @@
     <div class="row">
         <div class="col-md-8">
         {% if edit %}
-            <form method="POST" action="{{ url_for('manual.edit', id=id) }}" enctype="multipart/form-data">
+            <form method="POST" action="{{ url_for('manual.edit', id=id, system_id=system_id) }}" enctype="multipart/form-data">
         {% else %}
             <form method="POST" action="{{ url_for('manual.add') }}" enctype="multipart/form-data">
         {% endif %}
                 {{ form.hidden_tag() }}
+                
+                <!-- Скрытое поле для сохранения source -->
+                <input type="hidden" name="source" value="{{ request.args.get('source', '') }}">
                 
                 <div class="form-group">
                     {{ form.uid.label(class="form-control-label") }}
@@ -125,12 +128,20 @@
                 </div>
 
                 <br>
-                {% if edit %}
-                    <button type="submit" name="submit" value="redirect" class="btn btn-primary">Сохранить изменения</button>
-                {% else %}
-                    <button type="submit" name="submit" value="redirect" class="btn btn-primary">Добавить инструкцию</button>
-                {% endif %}
-                <a href="{{ url_for('manual.show') }}" class="btn btn-secondary">Отмена</a>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        {% if edit %}
+                            <button type="submit" name="submit" value="redirect" class="btn btn-primary">Сохранить изменения</button>
+                        {% else %}
+                            <button type="submit" name="submit" value="redirect" class="btn btn-primary">Добавить инструкцию</button>
+                        {% endif %}
+                        {% if system_id %}
+                            <a href="{{ url_for('system.show', id=system_id) }}" class="btn btn-secondary">Отмена</a>
+                        {% else %}
+                            <a href="{{ url_for('manual.show') }}" class="btn btn-secondary">Отмена</a>
+                        {% endif %}
+                    </div>
+                </div>
             </form>
         </div>
     </div>

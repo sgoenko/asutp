@@ -237,20 +237,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // Сохраняем оригинальные опции
     const originalOptions = Array.from(partIdSelect.options);
 
-    partFilterInput.addEventListener('mousedown', function(e) {
-        // Останавливаем всплытие, чтобы focus не переходил на select
-        e.stopPropagation();
-    });
-    
-    partFilterInput.addEventListener('click', function(e) {
-        e.stopPropagation();
-    });
-    
-    partFilterInput.addEventListener('focus', function() {
-        // Делаем что-то при фокусе, но не переключаем на select
-        console.log('Filter input focused');
-    });
-
     partFilterInput.addEventListener('input', function(e) {
         const filterText = e.target.value.trim();
         
@@ -284,7 +270,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (part.id == selectedValue) option.selected = true;
                     partIdSelect.appendChild(option);
                 });
-                partIdSelect.selectedIndex = 1;
+                partIdSelect.selectedIndex = 0;
             });
     }
 });

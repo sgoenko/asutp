@@ -1,15 +1,16 @@
-from flask import flash, redirect, render_template, request, url_for
+from flask import flash, jsonify, redirect, render_template, request, url_for
 from flask import Blueprint
 from flask_login import login_required
 
 import app.models.common
 
 from ..forms.device_form import DeviceActivationForm, DeviceForm
-from ..models.common import get_communications, get_parts, get_purposes, get_software_list, get_systems, get_systems_filtered
+from ..models.common import get_communications, get_parts, get_parts_filtered, get_purposes, get_software_list, get_systems, get_systems_filtered
 import app.models.device as device
 import app.models.system as system
 
 device_bp = Blueprint('device', __name__)
+
 
 @device_bp.route('/delete/<int:system_id>/<int:device_id>')
 @login_required
@@ -22,6 +23,7 @@ def delete(system_id, device_id):
     
     return redirect(url_for('system.show', id=system_id))
 
+
 @device_bp.route('/to_storage/<int:system_id>/<int:device_id>')
 @login_required
 def to_storage(system_id, device_id):
@@ -32,6 +34,7 @@ def to_storage(system_id, device_id):
         flash('Ошибка при переводе устройства на хранение', 'danger')
     
     return redirect(url_for('system.show', id=system_id))
+
 
 @device_bp.route('/from_storage/<int:system_id>/<int:device_id>', methods=['GET', 'POST'])
 @login_required
@@ -55,6 +58,7 @@ def from_storage(system_id, device_id):
         system_id = form.system_id.data
         device.move_to_system(device_id, system_id)
         return redirect(url_for('system.show', id=system_id))
+
 
 @device_bp.route('/edit/<int:system_id>', methods=['GET', 'POST'])
 @login_required
@@ -133,6 +137,24 @@ def edit(system_id):
                          communications=communications,
                          software_list=software_list)
 
+
+@device_bp.route('/filter_parts')
+@login_required
+def filter_parts():
+    """API endpoint для фильтрации списка устройств"""
+    filter_text = request.args.get('filter', '').strip()
+    
+    if len(filter_text) >= 3:
+        filtered_parts = get_parts_filtered(filter_text)
+    else:
+        filtered_parts = get_parts()
+    
+    return jsonify([{
+        'id': part['id'],
+        'text': f"{part['manufacturer']}, {part['model']}"
+    } for part in filtered_parts])
+
+
 def update_software(form, id):
     # Обрабатываем удаленное ПО
     deleted_software = []
@@ -157,6 +179,7 @@ def update_software(form, id):
     if software_data or deleted_software:
         if not device.update_software(id, software_data):
             flash('Ошибка при сохранении программного обеспечения', 'danger')
+
 
 def update_communications(form, id):
     # Обрабатываем удаленные интерфейсы 
@@ -184,6 +207,7 @@ def update_communications(form, id):
     if comms_data or deleted_comms:
         if not device.update_communications(id, comms_data):
             flash('Ошибка при сохранении интерфейсов связи', 'danger')
+
 
 def get_software_and_communications(form, id):
     if id is not None:

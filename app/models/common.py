@@ -105,6 +105,16 @@ def get_parts():
             print(e)
             return "[]"
 
+def get_parts_filtered(filter_text):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT id, manufacturer, model, description FROM part WHERE model LIKE %s ORDER BY manufacturer, model", (f"%{filter_text}%",))
+            return cursor.fetchall()            
+        except Exception as e:
+            print(e)
+            return "[]"
+
 def get_manuals():
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

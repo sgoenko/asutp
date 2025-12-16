@@ -19,7 +19,20 @@
                     <div class="card-body">
                         <div class="form-group">
                             {{ form.part_id.label(class="form-control-label") }}
-                            {{ form.part_id(class="form-control") }}
+                            <div class="row">
+                                <div class="col-9">
+                                    {{ form.part_id(class="form-control", id="part_select") }}
+                                </div>
+                                <div class="col-3">
+                                    <div class="input-group">
+                                        <input type="text" 
+                                            class="form-control" 
+                                            id="part_filter" 
+                                            placeholder="Фильтр..."
+                                            title="Введите 3+ символа для фильтрации моделей">
+                                    </div>
+                                </div>
+                            </div>
                             {% if form.part_id.errors %}
                                 <div class="invalid-feedback d-block">
                                     {% for error in form.part_id.errors %}
@@ -214,4 +227,66 @@
         </div>
     </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const partIdSelect = document.getElementById('part_select');
+    const partFilterInput = document.getElementById('part_filter');
+    let filterTimeout = null;
+    
+    // Сохраняем оригинальные опции
+    const originalOptions = Array.from(partIdSelect.options);
+
+    partFilterInput.addEventListener('mousedown', function(e) {
+        // Останавливаем всплытие, чтобы focus не переходил на select
+        e.stopPropagation();
+    });
+    
+    partFilterInput.addEventListener('click', function(e) {
+        e.stopPropagation();
+    });
+    
+    partFilterInput.addEventListener('focus', function() {
+        // Делаем что-то при фокусе, но не переключаем на select
+        console.log('Filter input focused');
+    });
+
+    partFilterInput.addEventListener('input', function(e) {
+        const filterText = e.target.value.trim();
+        
+        if (filterTimeout) clearTimeout(filterTimeout);
+        
+        filterTimeout = setTimeout(() => {
+            if (filterText.length >= 3) {
+                // Выполняем фильтрацию
+                filterParts(filterText);
+            } else if (filterText.length === 0) {
+                // Восстанавливаем список
+                partIdSelect.innerHTML = '';
+                originalOptions.forEach(opt => {
+                    partIdSelect.appendChild(opt.cloneNode(true));
+                });
+            }
+        }, 500);
+    });
+
+    function filterParts(filterText) {
+        fetch(`/device/filter_parts?filter=${encodeURIComponent(filterText)}`)
+            .then(response => response.json())
+            .then(data => {
+                const selectedValue = partIdSelect.value;
+                partIdSelect.innerHTML = '';
+                
+                data.forEach(part => {
+                    const option = document.createElement('option');
+                    option.value = part.id;
+                    option.textContent = part.text;
+                    if (part.id == selectedValue) option.selected = true;
+                    partIdSelect.appendChild(option);
+                });
+                partIdSelect.selectedIndex = 1;
+            });
+    }
+});
+</script>
 </body>

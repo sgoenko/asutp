@@ -141,7 +141,7 @@ def create(form):
             cursor.execute("""
                 INSERT INTO device 
                     (part_id, serial_number, inv_number, nom_number, manufactured, last_update, rack, slot)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
             """, (
                 form.part_id.data,
                 form.serial_number.data,

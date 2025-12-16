@@ -18,18 +18,19 @@
                     </div>
                     <div class="card-body">
                         <div class="form-group">
-                            {{ form.part_id.label(class="form-control-label") }}
                             <div class="row">
                                 <div class="col-9">
+                                    {{ form.part_id.label(class="form-control-label") }}
                                     {{ form.part_id(class="form-control", id="part_select") }}
                                 </div>
                                 <div class="col-3">
+                                    <label class="form-control-label" for="part_filter">Фильтр</label>
                                     <div class="input-group">
                                         <input type="text" 
                                             class="form-control" 
                                             id="part_filter" 
-                                            placeholder="Фильтр..."
-                                            title="Введите 3+ символа для фильтрации моделей">
+                                            placeholder="..."
+                                            title="не менее 3 символов">
                                     </div>
                                 </div>
                             </div>

@@ -149,6 +149,9 @@ def get_list(selected_department, selected_system, search_model, search_position
             if search_position:
                 count_query += " AND teh_pos.name LIKE %s"
                 count_params.append(f"%{search_position}%")
+            if search_model:
+                query += " AND part.model LIKE %s"
+                params.append(f"%{search_model}%")
             if search_description:
                 count_query += " AND teh_pos.description LIKE %s"
                 count_params.append(f"%{search_description}%")

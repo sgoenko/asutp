@@ -165,7 +165,7 @@
         }
         .pdf-download-link:hover {
             background-color: #e7f3ff;
-            color: #ca570a !important;
+            color: #bd3053 !important;
             text-decoration: none !important;
         }        
         /* Стили для блока инструкции */
@@ -174,6 +174,17 @@
         }
         .instruction-link-item {
             margin-bottom: 5px;
+        }
+
+        /* Стиль для ссылки копирования внешнего адреса - зелёная */
+        .copy-link[title*="внешний"] {
+            color: #198754 !important;
+        }
+
+        /* Стиль для голубого инвентарного номера */
+        .inv-number-cyan {
+            color: #0dcaf0 !important;
+            font-weight: bold;
         }
     </style>
 </head>
@@ -394,16 +405,32 @@
                                     {% for comm in device.communication_list %}
                                         {% if comm.interface == interface %}
                                         <div class="ms-2 small">
-                                            {{ device.description }}: 
-                                            {{ comm.protocol }}
+                                            {{ device.description }}, 
+                                                {% if device.inv_number %}
+                                                    <span class="inv-number-cyan">{{ device.inv_number }}</span>
+                                                {% endif %}
+                                            : 
+                                            {{ comm.protocol }},
                                             {% if comm.address %}
-                                                (<span class="address">{{ comm.address }}</span>)
+                                                <span class="address">{{ comm.address }}</span>
                                                 {% if 'Ethernet' in interface %}
                                                 <a href="#"
                                                     class="ms-1 text-decoration-none copy-link"
                                                     data-address="{{ comm.address }}"
-                                                    title="Копировать адрес"
-                                                    aria-label="Копировать адрес">
+                                                    title="Копировать внутренний адрес"
+                                                    aria-label="Копировать внутренний адрес">
+                                                    <i class="bi bi-copy"></i>
+                                                </a>
+                                                {% endif %}
+                                            {% endif %}
+                                            {% if comm.note %}
+                                                <br>Внешний адрес <span class="address">{{ comm.note }}</span>
+                                                {% if 'Ethernet' in interface %}
+                                                <a href="#"
+                                                    class="ms-1 text-decoration-none copy-link"
+                                                    data-address="{{ comm.note }}"
+                                                    title="Копировать внешний адрес"
+                                                    aria-label="Копировать внешний адрес">
                                                     <i class="bi bi-copy"></i>
                                                 </a>
                                                 {% endif %}

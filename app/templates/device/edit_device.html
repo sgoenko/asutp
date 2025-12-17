@@ -3,7 +3,11 @@
 
 <body>
 <div class="container mt-4">
+    {% if id %}
     <h2>Изменить информацию об устройстве</h2>
+    {% else %}
+    <h2>Добавить устройство</h2>
+    {% endif %}
 
     <form method="POST" action="{{ url_for('device.edit', id=id, system_id=system_id) }}">
         {{ form.csrf_token }}

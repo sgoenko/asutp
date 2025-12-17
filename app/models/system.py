@@ -250,6 +250,11 @@ def insert(form):
             cursor.close()
 
 def update(form, id):
+    if form.user_manual_id.data == 100:
+        manual_id = None
+    else:
+        manual_id = form.user_manual_id.data
+
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -276,7 +281,7 @@ def update(form, id):
                 form.emp.data,
                 form.foundation.data,
                 form.start_of_oper.data,
-                form.user_manual_id.data,
+                manual_id,
                 form.add_info.data,
                 form.note.data,
                 id

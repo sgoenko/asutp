@@ -65,32 +65,17 @@ def add():
         systems = get_systems()					
 
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
-
-    form.device_id.choices = []
-
-    units = get_units()
-    form.unit_id.choices = [(row['id'], f"{row['abbreviation']}, {row['name']}") for row in units]
    
     if request.method == 'GET':
         form.select_system(selected_system)
-        
-        if selected_system:
-            devices = system.get_connected_devices(selected_system)
-            form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     else:
-        if form.channel.data is None:
-            form.device_id.data = None
         if log_position.add(form):
-            flash('Позиция успешно добавлена', 'success')
-            return redirect(url_for('position.show', 
+            flash('Параметр добавлен', 'success')
+            return redirect(url_for('log_position.show', 
                                     system=selected_system,
                                     department=selected_department))
-        else:
-            form.channel.errors += ('Канал занят',)
-            devices = system.get_connected_devices(form.system_id.data)
-            form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     
-    return render_template('position/add_position.html', 
+    return render_template('log_position/add_log_position.html', 
                            form=form,
                            selected_system=selected_system,  
                            selected_department=selected_department,
@@ -115,36 +100,24 @@ def edit(id):
         systems = get_systems()					
 
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
-
-    form.device_id.choices = []
-
-    units = get_units()
-    form.unit_id.choices = [(row['id'], f"{row['abbreviation']}, {row['name']}") for row in units]
    
     if request.method == 'GET':
         record = log_position.get_by_id(id)
         if not record:
-            flash('Позиция не найдена', 'danger')
-            return redirect(url_for('position.show', 
+            flash('Параметр не найден', 'danger')
+            return redirect(url_for('log_position.show', 
                                     system=selected_system,
                                     department=selected_department))
         form.populate_from_record(record)
-        devices = system.get_connected_devices(form.system_id.data)
-        form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     else:
-        if form.channel.data is None:
-            form.device_id.data = None
         if log_position.update(form, id):
-            flash('Позиция успешно обновлена', 'success')
-            return redirect(url_for('position.show', 
+            flash('Параметр обновлен', 'success')
+            return redirect(url_for('log_position.show', 
                                     system=selected_system,
                                     department=selected_department))
-        else:
-            form.channel.errors += ('Канал занят',)
-            devices = system.get_connected_devices(form.system_id.data)
-            form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     
-    return render_template('position/edit_position.html', 
+    return render_template('log_position/add_log_position.html', 
+                           edit=True,
                            form=form, 
                            id=id, 
                            selected_system=selected_system,  
@@ -159,4 +132,4 @@ def delete(id):
 
     if request.method == 'POST':
         log_position.delete(id)
-    return redirect(url_for('position.show', system=selected_system, department=selected_department))
+    return redirect(url_for('log_position.show', system=selected_system, department=selected_department))

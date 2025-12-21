@@ -162,7 +162,7 @@ def update(form, id):
                     system_id = %s,
                     tag_name = %s,
                     name = %s,
-                    description = %s,
+                    description = %s
                 WHERE id = %s
             """, (
                 form.system_id.data,

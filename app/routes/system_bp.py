@@ -15,6 +15,7 @@ from ..utils.encoder import CustomEncoder
 
 system_bp = Blueprint('system', __name__)
 
+
 @system_bp.route('/show')
 @login_required
 def show():
@@ -25,6 +26,7 @@ def show():
             case _:
                 return render_template("system/system.html", system = System(id), current_date = current_date, storage=storage)
 
+
 @system_bp.route('/show_simple')
 @login_required
 def show_simple():
@@ -33,6 +35,7 @@ def show_simple():
             case _:
                 return render_template("system/system_simple.html", system = System(id))
              
+
 @system_bp.route("/get")
 @login_required
 def get():
@@ -43,7 +46,8 @@ def get():
                 return "{Null}"
             case _:
                 return json.dumps(System(id), cls=CustomEncoder, ensure_ascii=False)             
-             
+
+
 @system_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
 def edit(id):
@@ -69,7 +73,6 @@ def edit(id):
     else:
         manuals = get_manuals()
     form.user_manual_id.choices = [(row['id'], f"{row['uid']}, {row['title']}") for row in manuals]
-
     
     if request.method == 'GET':
         record = system.get_by_id(id)
@@ -83,6 +86,30 @@ def edit(id):
         return redirect(url_for('system.show', id=id))
     
     return render_template('system/edit_system.html', form=form, id=id, subdep_filter=subdep_filter, room_filter=room_filter, manual_filter=manual_filter)
+
+
+@system_bp.route('/set_phone/<int:system_id>', methods=['POST'])
+@login_required
+def set_phone(system_id):
+    try:
+        data = request.get_json()
+        phone_number = data.get('phone_number')
+        
+        system.set_phone(system_id, phone_number)
+
+        print(f"Updating phone for system {system_id} to: {phone_number}")
+        
+        return jsonify({
+            'success': True,
+            'message': 'Номер телефона успешно обновлен'
+        })
+    except Exception as e:
+        print(f"Error in set_phone: {e}")
+        return jsonify({
+            'success': False,
+            'message': str(e)
+        }), 500
+    
 
 @system_bp.route('/add', methods=['GET', 'POST'])
 @login_required
@@ -117,12 +144,14 @@ def add():
     
     return render_template('system/add_system.html', form=form, subdep_filter=subdep_filter, room_filter=room_filter, manual_filter=manual_filter)
 
+
 @system_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required
 def delete(id):
     if request.method == 'POST':
         system.delete(id)
     return redirect(url_for('summary.show'))
+
 
 @system_bp.route('/<int:system_id>/set-manual', methods=['POST'])
 @login_required

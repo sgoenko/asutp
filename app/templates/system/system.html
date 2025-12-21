@@ -204,9 +204,18 @@
                 </div>
                 <div class="col-md-4 text-md-end">
                     <span class="badge bg-secondary fs-6">ID: {{ system.uid }}</span>
-                    <p class="mt-2 mb-0">
-                        <i class="bi bi-telephone"></i> {{ system.phone_number }}
-                    </p>
+                    <div class="mt-2 mb-0 phone-container" id="phoneContainer">
+                        <p class="d-inline mb-0">
+                            <i class="bi bi-telephone"></i> 
+                            <span id="phoneDisplay">{{ system.phone_number }}</span>
+                        </p>
+                        <button type="button" 
+                                class="btn btn-sm btn-outline-secondary ms-2" 
+                                id="editPhoneBtn"
+                                title="Редактировать номер телефона">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1217,7 +1226,87 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Получаем элементы
+    const editPhoneBtn = document.getElementById('editPhoneBtn');
+    const phoneDisplay = document.getElementById('phoneDisplay');
+    const editPhoneModal = new bootstrap.Modal(document.getElementById('editPhoneModal'));
+    const phoneInput = document.getElementById('phoneInput');
+    const savePhoneBtn = document.getElementById('savePhoneBtn');
+    const systemId = {{ system.id }};
+    
+    // Обработчик открытия модального окна
+    editPhoneBtn.addEventListener('click', function() {
+        phoneInput.value = phoneDisplay.textContent;
+        editPhoneModal.show();
+    });
+    
+    // Обработчик сохранения телефона
+    savePhoneBtn.addEventListener('click', function() {
+        const newPhone = phoneInput.value.trim();
+        
+        if (!newPhone) {
+            alert('Пожалуйста, введите номер телефона');
+            return;
+        }
+        
+        // Отправляем AJAX-запрос
+        fetch(`/system/set_phone/${systemId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
+            body: JSON.stringify({
+                phone_number: newPhone
+            })
+        })
+        .then(response => {
+            if (!response.ok) throw new Error('Network response was not ok');
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Обновляем отображаемое значение
+                phoneDisplay.textContent = newPhone;
+                // Закрываем модальное окно
+                editPhoneModal.hide();
+                // Показываем уведомление об успехе
+                showNotification('Номер телефона успешно обновлен', 'success');
+            } else {
+                throw new Error(data.message || 'Ошибка при обновлении телефона');
+            }
+        })
+        .catch(error => {
+            console.error('Error updating phone:', error);
+            showNotification('Ошибка при обновлении телефона: ' + error.message, 'danger');
+        });
+    });
+});
 </script>
+
+<!-- Модальное окно для редактирования телефона -->
+<div class="modal fade" id="editPhoneModal" tabindex="-1" aria-labelledby="editPhoneModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editPhoneModalLabel">Изменение номера телефона</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="phoneInput" class="form-label">Номер телефона</label>
+                    <input type="text" class="form-control" id="phoneInput" value="{{ system.phone_number }}" placeholder="Введите номер телефона">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="savePhoneBtn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Модальное окно для выбора инструкции -->
 <div class="modal fade" id="selectManualModal" tabindex="-1" aria-labelledby="selectManualModalLabel" aria-hidden="true">

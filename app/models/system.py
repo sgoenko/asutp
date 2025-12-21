@@ -165,6 +165,7 @@ class System:
             except Exception as e:
                 print (e)
 
+
 def get_by_id(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -181,6 +182,7 @@ def get_by_id(id):
             print(e)
             return None
 
+
 def get_title_by_id(id)->str:
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -190,6 +192,7 @@ def get_title_by_id(id)->str:
         except Exception as e:
             print(e)
             return None
+
 
 def create_device(form):
     connection = db_connect.get_connection()
@@ -216,6 +219,7 @@ def create_device(form):
             return None
         finally:
             cursor.close()
+
 
 def insert(form):
     connection = db_connect.get_connection()
@@ -248,6 +252,7 @@ def insert(form):
             return None
         finally:
             cursor.close()
+
 
 def update(form, id):
     if form.user_manual_id.data == 100:
@@ -293,6 +298,7 @@ def update(form, id):
         finally:
             cursor.close()
 
+
 def set_manual(id, manual_id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -311,6 +317,28 @@ def set_manual(id, manual_id):
             connection.rollback()
         finally:
             cursor.close()
+
+
+def set_phone(id, phone_number):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                UPDATE room 
+                INNER JOIN system ON system.room_id = room.id
+                SET phoneNumber = %s
+                WHERE system.id = %s
+            """, (
+                phone_number,
+                id
+            ))
+            connection.commit()
+        except Exception as e:
+            print(e)
+            connection.rollback()
+        finally:
+            cursor.close()
+
 
 def add_device(system_id, device_id, purpose_id, title, last_update, last_backup):
     # Проверяем, не добавлено ли уже это устройство
@@ -333,6 +361,7 @@ def add_device(system_id, device_id, purpose_id, title, last_update, last_backup
             connection.rollback()
             return False
         
+
 def update_device(system_id, device_id, purpose_id, title, last_update, last_backup):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -352,7 +381,8 @@ def update_device(system_id, device_id, purpose_id, title, last_update, last_bac
             print(e)
             connection.rollback()
             return False
-                
+
+
 def contains_device(system_id, device_id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -368,7 +398,8 @@ def contains_device(system_id, device_id):
         except Exception as e:
             print(e)
             return False        
-        
+
+
 def remove_device(system_id, device_id):
     """Удаляет устройство из системы"""
     connection = db_connect.get_connection()
@@ -385,7 +416,8 @@ def remove_device(system_id, device_id):
             print(e)
             connection.rollback()
             return False        
-        
+
+
 def delete(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -396,6 +428,7 @@ def delete(id):
             connection.rollback()
         finally:
             cursor.close()        
+
 
 def get_devices(id):
     connection = db_connect.get_connection()
@@ -424,6 +457,7 @@ def get_devices(id):
             return "[]"
         finally:
             cursor.close()
+
 
 def get_connected_devices(id):
     connection = db_connect.get_connection()

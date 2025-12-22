@@ -1,3 +1,5 @@
+from flask_login import current_user
+
 import app.utils.db_connect as db_connect
 from ..models.device import Device
 from ..utils.extensions import logger
@@ -115,8 +117,6 @@ class System:
                     self.scada_developer = response['name']
 
                 connection.close()
-                logger.info(f'✅ Сведеия о системе: {self.id}')
-            
             except Exception as e:
                 logger.exception(f'❌ System.constructor: {e}')
    
@@ -313,6 +313,7 @@ def set_manual(id, manual_id):
                 manual_id,
                 id
             ))
+            logger.info(f'✅ Пользователь {current_user.id} выбрал для системы {id} инструкцию: {manual_id}')
             connection.commit()
         except Exception as e:
             logger.exception(f'❌ System.set_manual: {e}')
@@ -334,6 +335,7 @@ def set_phone(id, phone_number):
                 phone_number,
                 id
             ))
+            logger.info(f'✅ Пользователь {current_user.id} изменил телефон системы {id} на: {phone_number}')
             connection.commit()
         except Exception as e:
             logger.exception(f'❌ System.set_phone: {e}')
@@ -356,6 +358,7 @@ def add_device(system_id, device_id, purpose_id, title, last_update, last_backup
                 VALUES (%s, %s, %s, %s, %s, %s)
             """, (system_id, device_id, purpose_id, title, last_update, last_backup))
             
+            logger.info(f'➕ Пользователь {current_user.id} добавил устройство {device_id} в систему {system_id}')
             connection.commit()
             return True
         except Exception as e:
@@ -411,7 +414,7 @@ def remove_device(system_id, device_id):
                 DELETE FROM system_to_device 
                 WHERE system_id = %s AND device_id = %s
             """, (system_id, device_id))
-            
+            logger.info(f'❎ Пользователь {current_user.id} удалил устройство {device_id} из системы {system_id}')
             connection.commit()
             return True
         except Exception as e:

@@ -8,7 +8,7 @@ import app.models.grafana_mgr as grafana_mgr
 from ..utils.extensions import logger
 
 GRAFANA_CONFIG = {
-    "url": os.getenv('GRAFANA_URL'),
+    "url": os.getenv('GRAFANA_LAN_URL'),
     "group": os.getenv('GRAFANA_GROUP_DASH'),
     "single": os.getenv('GRAFANA_SINGLE_DASH'), 
     "multi": os.getenv('GRAFANA_MULTI_DASH')

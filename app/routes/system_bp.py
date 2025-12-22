@@ -99,15 +99,11 @@ def set_phone(system_id):
         phone_number = data.get('phone_number')
         
         system.set_phone(system_id, phone_number)
-
-        logger.info(f"✅ Updating phone for system {system_id} to: {phone_number}")
-        
         return jsonify({
             'success': True,
-            'message': 'Номер телефона успешно обновлен'
+            'message': 'Номер телефона изменен'
         })
     except Exception as e:
-        logger.exception(f"❌ system_bp.set_phone: {e}")
         return jsonify({
             'success': False,
             'message': str(e)
@@ -171,10 +167,9 @@ def set_manual(system_id):
         
         return jsonify({
             'success': True,
-            'message': 'Инструкция успешно назначена системе'
+            'message': 'Инструкция выбрана'
         })
     except Exception as e:
-        logger.exception(f"❌ system_bp.set_manual: {e}")
         return jsonify({
             'success': False,
             'message': str(e)

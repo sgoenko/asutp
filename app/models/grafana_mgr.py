@@ -2,6 +2,8 @@ import app.utils.db_connect as db_connect
 from datetime import datetime
 import pymysql
 import pandas as pd
+from ..utils.extensions import logger
+
 
 def get_data_sets():
     connection = db_connect.get_connection()
@@ -16,6 +18,7 @@ def get_data_sets():
         raise Exception(f"Ошибка базы данных: {str(e)}")
     finally:
         connection.close()
+
 
 def create_data_set(description):
     connection = db_connect.get_connection()
@@ -32,6 +35,7 @@ def create_data_set(description):
         raise Exception(f"Ошибка базы данных: {str(e)}")
     finally:
         connection.close()
+
 
 def delete_data_set(set_id):
     connection = db_connect.get_connection()
@@ -67,6 +71,7 @@ def delete_data_set(set_id):
         raise Exception(f"Ошибка базы данных: {str(e)}")
     finally:
         connection.close()
+
 
 def save(grafana_data, set_id):
     if not grafana_data:
@@ -140,6 +145,7 @@ def save(grafana_data, set_id):
     finally:
         connection.close()
 
+
 def prepare_data(tags_df, archive_df, selected_tags=None):
     # Создаем mapping тегов
     tag_mapping = dict(zip(tags_df['TTagIndex'], tags_df['Tagname']))
@@ -174,7 +180,7 @@ def prepare_data(tags_df, archive_df, selected_tags=None):
                 'marker': str(row.get('Marker', ''))
             })
         except Exception as e:
-            print(f"Ошибка обработки строки: {e}")
+            logger.exception(f"❌ grafana_mgr.prepare_data, Ошибка обработки строки: {e}")
             continue
     
     return grafana_data

@@ -2,6 +2,7 @@ import os
 import sqlalchemy
 import sqlparse
 from ..utils.db_connect import get_engine, get_connection
+from ..utils.extensions import logger
 
 # Заполняет базу данных из скрипта если в таблице changelog нет записей, или таблица не существует
 def check_db(app):
@@ -35,10 +36,10 @@ def check_db(app):
                         connection.execute(sqlalchemy.text(stmt))
                         connection.commit()
                     except Exception as e:
-                        print(f"Ошибка в запросе: {stmt[:50]}...")
-                        print(f"Тип ошибки: {type(e).__name__}, Сообщение: {str(e)}")
+                        logger.exception(f"❌ Ошибка в запросе: {stmt[:50]}...")
+                        logger.exception(f"❌ Тип ошибки: {type(e).__name__}, Сообщение: {str(e)}")
 
         except Exception as e:
-            print(f"Ошибка при чтении файла с дампом базы данных: {e}")
+            logger.exception(f'❌ Ошибка при чтении файла с дампом базы данных: {e}')
                     
     

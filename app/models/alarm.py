@@ -1,5 +1,6 @@
 import app.utils.db_connect as db_connect
 from datetime import datetime
+from ..utils.extensions import logger
 
 class Alarm:
     def __init__(self, response):
@@ -32,15 +33,15 @@ def get_all(start_time, end_time, position, description, alarm_type):
                         ELSE 'Возврат в норму' 
                     END AS alarm_type,
                     a.TagName AS tag_name,
-                    p.pos_name AS pos_name,
-                    p.pos_description AS pos_description,
+                    p.name AS pos_name,
+                    p.description AS pos_description,
                     a.TagValue AS tag_value,
                     IF ( a.TagType = 'A', 'Аналоговый', 'Дискретный' ) AS tag_type,
                     a.ThreshVal AS thresh_val 
                 FROM
                     alarm a JOIN local_datalog_pos p
                 WHERE
-                    a.TagName = p.tag_db_name 
+                    a.TagName = p.tag_name 
             """
             
             params = []
@@ -51,7 +52,7 @@ def get_all(start_time, end_time, position, description, alarm_type):
                     sql += " AND (STR_TO_DATE(CONCAT(a.Date, ' ', a.Time), '%%Y-%%m-%%d %%H:%%i:%%s') > %s) "
                     params.append(start_dt)
                 except ValueError as e:
-                    print(f"Ошибка парсинга даты: {e}")
+                    logger.exception(f'❌ alarm.get_all, Ошибка парсинга начальной даты: {e}')
                     pass
 
             if end_time:
@@ -60,7 +61,7 @@ def get_all(start_time, end_time, position, description, alarm_type):
                     sql += " AND (STR_TO_DATE(CONCAT(a.Date, ' ', a.Time), '%%Y-%%m-%%d %%H:%%i:%%s') < %s) "
                     params.append(end_dt)
                 except ValueError as e:
-                    print(f"Ошибка парсинга даты: {e}")
+                    logger.exception(f'❌ alarm.get_all, Ошибка парсинга конечной даты: {e}')
                     pass
             
             if position:
@@ -89,7 +90,7 @@ def get_all(start_time, end_time, position, description, alarm_type):
                 alarms.append(Alarm(resp))
             return alarms
         except Exception as e:
-            print(f"Ошибка получения данных: {e}")
+            logger.exception(f'❌ alarm.get_all, Ошибка получения данных: {e}')
             return []
 
 def update_all(rows):
@@ -107,6 +108,6 @@ def update_all(rows):
 
             return True
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ alarm.update_all: {e}')
             return False
             

@@ -9,8 +9,11 @@ from werkzeug.utils import secure_filename
 from flask_login import login_required
 
 import app.models.alarm as alarm
+from ..utils.extensions import logger
+
 
 alarm_bp = Blueprint('alarm', __name__)
+
 
 @alarm_bp.route('/show')
 @login_required
@@ -34,6 +37,7 @@ def show():
                                description=description,
                                alarm_type=alarm_type,
                                alarm_types=alarm_types)
+
 
 @alarm_bp.route('/dbf_upload', methods=['POST'])
 def dbf_upload():
@@ -128,7 +132,7 @@ def dbf_to_sqlite(dbf_path, table_name='dbf_data'):
         return conn
         
     except Exception as e:
-        print(f"Error reading DBF: {e}")
+        logger.exception(f"❌ alarm_bp.dbf_to_sqlite, Error reading DBF: {e}")
         # Пробуем альтернативные кодировки
         alternative_encodings = ['cp1251', 'iso-8859-1', 'utf-8', 'windows-1251']
         
@@ -139,7 +143,7 @@ def dbf_to_sqlite(dbf_path, table_name='dbf_data'):
                     df = pd.DataFrame(list(table))
                     conn = sqlite3.connect(':memory:')
                     df.to_sql(table_name, conn, index=False, if_exists='replace')
-                    print(f"Success with encoding: {alt_encoding}")
+                    logger.info(f"✅ Success with encoding: {alt_encoding}")
                     return conn
             except:
                 continue

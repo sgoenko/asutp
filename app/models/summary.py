@@ -1,4 +1,5 @@
 import app.utils.db_connect as db_connect
+from ..utils.extensions import logger
 
 class SystemForSummary:
     def __init__(self, response):
@@ -11,7 +12,8 @@ class SystemForSummary:
 
     def to_dict(self):
         return self.__dict__
-    
+
+
 def get(selected_department, description, phone_number, building, inv_number, comm_address):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -69,5 +71,5 @@ def get(selected_department, description, phone_number, building, inv_number, co
             return system_list
             
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ SystemForSummary.get: {e}')
             return "[]"

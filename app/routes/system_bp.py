@@ -12,6 +12,8 @@ from ..models.common import get_manuals, get_manuals_filtered, get_rooms, get_ro
 import app.models.system as system
 from ..models.system import System
 from ..utils.encoder import CustomEncoder
+from ..utils.extensions import logger
+
 
 system_bp = Blueprint('system', __name__)
 
@@ -42,7 +44,8 @@ def get():
         id = request.args.get("id")
         match id:
             case None:
-                print("System ID expected")
+                logger.error(f'system_bp.get: System ID expected')
+
                 return "{Null}"
             case _:
                 return json.dumps(System(id), cls=CustomEncoder, ensure_ascii=False)             
@@ -97,14 +100,14 @@ def set_phone(system_id):
         
         system.set_phone(system_id, phone_number)
 
-        print(f"Updating phone for system {system_id} to: {phone_number}")
+        logger.info(f"✅ Updating phone for system {system_id} to: {phone_number}")
         
         return jsonify({
             'success': True,
             'message': 'Номер телефона успешно обновлен'
         })
     except Exception as e:
-        print(f"Error in set_phone: {e}")
+        logger.exception(f"❌ system_bp.set_phone: {e}")
         return jsonify({
             'success': False,
             'message': str(e)
@@ -171,7 +174,7 @@ def set_manual(system_id):
             'message': 'Инструкция успешно назначена системе'
         })
     except Exception as e:
-        print(f"Error in set_manual: {e}")
+        logger.exception(f"❌ system_bp.set_manual: {e}")
         return jsonify({
             'success': False,
             'message': str(e)

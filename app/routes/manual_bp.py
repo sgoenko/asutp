@@ -6,12 +6,14 @@ from io import BytesIO
 from flask_login import current_user, login_required
 
 from ..forms.manual_form import ManualForm
+from ..utils.extensions import logger
 from app.models.minio_mgr import download_file_by_uid, upload_file, delete_file_by_uid
 import app.models.manual as manual
 import app.models.system as system
 import app.models.user as developer
 
 manual_bp = Blueprint('manual', __name__)
+
 
 @manual_bp.route('/show')
 @login_required
@@ -53,6 +55,7 @@ def upload_file_with_info(folder_path, time, key):
         return file.filename, file_uid
     return None, None
 
+
 @manual_bp.route('/add', methods=['GET', 'POST'])
 @login_required
 def add():
@@ -76,6 +79,7 @@ def add():
             return redirect(url_for('manual.show'))
     
     return render_template('manual/add_manual.html', form=form, system_id=system_id)
+
 
 @manual_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
@@ -105,6 +109,7 @@ def edit(id):
             return redirect(url_for('manual.show'))
     
     return render_template('manual/add_manual.html', form=form, edit=True, id=id, system_id=system_id)
+
 
 @manual_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required
@@ -139,6 +144,7 @@ def delete(id):
         return redirect(url_for('system.list'))
     return redirect(url_for('manual.show'))
 
+
 @manual_bp.route('/download/<int:id>')
 @login_required
 def download_file(id):
@@ -165,6 +171,7 @@ def download_file(id):
         }
     )
 
+
 @manual_bp.route('/download_pdf/<int:id>')
 @login_required
 def download_pdf(id):
@@ -190,6 +197,7 @@ def download_pdf(id):
             'Content-Length': str(len(file_data))
         }
     )
+
 
 @manual_bp.route('/api/list')
 @login_required
@@ -220,7 +228,7 @@ def api_list():
             'pages': data['pages']
         })
     except Exception as e:
-        print(f"Error in api_list: {e}")
+        logger.exception(f"❌ manual_bp.api_list: {e}")
         return jsonify({
             'success': False,
             'message': str(e),

@@ -1,4 +1,6 @@
 import app.utils.db_connect as db_connect
+from ..utils.extensions import logger
+
 
 class Fault:
     def __init__(self, response):
@@ -17,7 +19,8 @@ class Fault:
 
     def to_dict(self):
         return self.__dict__
-    
+
+
 def get_all(start_time, end_time, selected_department, selected_system, selected_developer, search_defect):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -78,10 +81,11 @@ def get_all(start_time, end_time, selected_department, selected_system, selected
                 log.append(Fault(resp))
             return log
         except Exception as e:
-            print(e)
-            return "[]"
+            logger.exception(f'❌ fault.get_all: {e}')
+            return []
         finally:
             cursor.close()
+
 
 def add(fault_data):
     connection = db_connect.get_connection()
@@ -111,11 +115,12 @@ def add(fault_data):
             ))
             connection.commit()
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ fault.add: {e}')
             connection.rollback()
             raise
         finally:
             cursor.close()
+
 
 def update(fault_data, id):
     connection = db_connect.get_connection()
@@ -147,11 +152,12 @@ def update(fault_data, id):
             ))
             connection.commit()
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ fault.update: {e}')
             connection.rollback()
             raise
         finally:
             cursor.close()
+
 
 def get_by_id(id):
     connection = db_connect.get_connection()
@@ -172,9 +178,12 @@ def get_by_id(id):
             """, id)
             return cursor.fetchone()            
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ fault.get_by_id: {e}')
             return None
-        
+        finally:
+            cursor.close()
+
+
 def delete(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -183,8 +192,10 @@ def delete(id):
             connection.commit()
         except Exception as e:
             connection.rollback()
+            logger.exception(f'❌ fault.delete: {e}')
         finally:
             cursor.close()
+
 
 def validate(system_id, defect_id, developer_id):
     connection = db_connect.get_connection()

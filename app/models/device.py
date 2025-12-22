@@ -1,6 +1,8 @@
 import app.utils.db_connect as db_connect
 from app.models.software import Software
 from app.models.communication import Communication
+from ..utils.extensions import logger
+
 
 class Device:
     def __init__(self, source):
@@ -24,9 +26,12 @@ class Device:
         self.positions_count = source['positions_count']
         self.get_software_list()
         self.get_communication_list()
+    
+    
     def to_dict(self):
         return self.__dict__
     
+
     def get_software_list(self):
         connection = db_connect.get_connection()
         with connection.cursor() as cursor:
@@ -54,7 +59,8 @@ class Device:
                     for resp in response:
                         self.software_list.append(Software(resp))
             except Exception as e:
-                print (e)
+                logger.exception(f'❌ device.get_software_list: {e}')
+
 
     def get_communication_list(self):
         connection = db_connect.get_connection()
@@ -82,7 +88,8 @@ class Device:
                     for resp in response:
                         self.communication_list.append(Communication(resp))
             except Exception as e:
-                print (e)
+                logger.exception(f'❌ device.get_communication_list: {e}')
+
 
 def get_by_id(id):
     connection = db_connect.get_connection()
@@ -98,8 +105,9 @@ def get_by_id(id):
             """, id)
             return cursor.fetchone()            
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ device.get_by_id: {e}')
             return None
+
 
 def update(form, id):
     connection = db_connect.get_connection()
@@ -129,10 +137,11 @@ def update(form, id):
             ))
             connection.commit()
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ device.update: {e}')
             connection.rollback()
         finally:
             cursor.close()
+
 
 def create(form):
     connection = db_connect.get_connection()
@@ -156,11 +165,12 @@ def create(form):
             connection.commit()
             return device_id
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ device.create: {e}')
             connection.rollback()
             return None
         finally:
             cursor.close()
+
 
 def delete(device_id):
     connection = db_connect.get_connection()
@@ -181,9 +191,10 @@ def delete(device_id):
             connection.commit()
             return True
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ device.delete: {e}')
             connection.rollback()
             return False
+
 
 def move_to_system(device_id, system_id):
     connection = db_connect.get_connection()
@@ -197,9 +208,10 @@ def move_to_system(device_id, system_id):
             connection.commit()
             return True
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ device.move_to_system: {e}')
             connection.rollback()
             return False
+
 
 def get_communications(device_id):
     connection = db_connect.get_connection()
@@ -212,8 +224,9 @@ def get_communications(device_id):
             """, (device_id,))
             return cursor.fetchall()
         except Exception as e:
-            print(e)
-            return []
+            logger.exception(f'❌ device.get_communications: {e}')
+            return None
+
 
 def get_software(device_id):
     connection = db_connect.get_connection()
@@ -226,9 +239,10 @@ def get_software(device_id):
             """, (device_id,))
             return cursor.fetchall()
         except Exception as e:
-            print(e)
-            return []
+            logger.exception(f'❌ device.get_software: {e}')
+            return None
         
+
 def update_communications(device_id, communications_data):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -253,9 +267,10 @@ def update_communications(device_id, communications_data):
             connection.commit()
             return True
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ device.update_communications: {e}')
             connection.rollback()
             return False
+
 
 def update_software(device_id, software_data):
     connection = db_connect.get_connection()
@@ -279,10 +294,11 @@ def update_software(device_id, software_data):
             connection.commit()
             return True
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ device.update_software: {e}')
             connection.rollback()
             return False            
         
+
 def delete_communications(device_id, communication_ids):
     if not communication_ids:
         return True
@@ -298,9 +314,10 @@ def delete_communications(device_id, communication_ids):
             connection.commit()
             return True
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ device.delete_communications: {e}')
             connection.rollback()
             return False
+
 
 def delete_software(device_id, software_ids):
     if not software_ids:
@@ -317,6 +334,6 @@ def delete_software(device_id, software_ids):
             connection.commit()
             return True
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ device.delete_software: {e}')
             connection.rollback()
             return False        

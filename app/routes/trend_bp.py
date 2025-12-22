@@ -5,6 +5,7 @@ import os
 import tempfile
 from werkzeug.utils import secure_filename
 import app.models.grafana_mgr as grafana_mgr
+from ..utils.extensions import logger
 
 GRAFANA_CONFIG = {
     "url": os.getenv('GRAFANA_URL'),
@@ -25,8 +26,10 @@ ALLOWED_EXTENSIONS = {'dbf'}
 UPLOAD_FOLDER = tempfile.gettempdir()
 MAX_FILES = 3  # Максимальное количество файлов каждого типа
 
+
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
 
 def read_dbf_file(file_path):
     if not DBF_SUPPORT:
@@ -39,15 +42,16 @@ def read_dbf_file(file_path):
         try:
             table = dbfread.DBF(file_path, encoding=encoding)
             df = pd.DataFrame(iter(table))
-            print(f"Файл прочитан с кодировкой: {encoding}")
+            logger.info(f"✅ Файл прочитан с кодировкой: {encoding}")
             return df
         except UnicodeDecodeError:
             continue
         except Exception as e:
-            print(f"Ошибка с кодировкой {encoding}: {e}")
+            logger.exception(f"❌ Ошибка с кодировкой {encoding}: {e}")
             continue
     
     raise ValueError("Не удалось прочитать DBF файл с доступными кодировками")
+
 
 @trend_bp.route('/')
 @login_required
@@ -62,13 +66,14 @@ def index():
     try:
         data_sets = grafana_mgr.get_data_sets()
     except Exception as e:
-        print(f"Ошибка получения наборов данных: {e}")
+        logger.exception(f"❌ Ошибка получения наборов данных: {e}")
     
     return render_template('trend/prepare.html', 
                          dbf_support=DBF_SUPPORT,
                          data_sets=data_sets,
                          grafana_dashboards = grafana_dashboards,
                          max_files=MAX_FILES)
+
 
 @trend_bp.route('/data-sets', methods=['GET'])
 def get_data_sets():
@@ -77,6 +82,7 @@ def get_data_sets():
         return jsonify({'success': True, 'data_sets': data_sets})
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
+
 
 @trend_bp.route('/create-data-set', methods=['POST'])
 def create_data_set():
@@ -93,6 +99,7 @@ def create_data_set():
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
 
+
 @trend_bp.route('/delete-data-set', methods=['POST'])
 def delete_data_set():
     try:
@@ -107,6 +114,7 @@ def delete_data_set():
         
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
+
 
 @trend_bp.route('/export-data', methods=['POST'])
 @login_required
@@ -134,11 +142,13 @@ def export_data():
     except Exception as e:
         return jsonify({'error': f'Ошибка экспорта данных: {str(e)}'}), 500
 
+
 @trend_bp.route('/show')
 @login_required
 def show_dashboard():
     trend_url = "http://" + request.args.get('trend_url', '')
     return render_template('trend/show.html', trend_url=trend_url)
+
 
 @trend_bp.route('/upload', methods=['POST'])
 @login_required
@@ -248,6 +258,7 @@ def upload_files():
     except Exception as e:
         return jsonify({'error': f'Ошибка обработки файлов: {str(e)}'}), 500
 
+
 def cleanup_previous_temp_files(user_id=None):
     try:
         temp_dir = tempfile.gettempdir()
@@ -264,12 +275,13 @@ def cleanup_previous_temp_files(user_id=None):
                 file_path = os.path.join(temp_dir, filename)
                 try:
                     os.unlink(file_path)
-                    print(f"Удален временный файл пользователя {user_id}: {file_path}")
+                    logger.info(f"✅ Удален временный файл пользователя {user_id}: {file_path}")
                 except Exception as e:
-                    print(f"Ошибка удаления файла {file_path}: {e}")
+                    logger.exception(f"❌ Ошибка удаления файла {file_path}: {e}")
                     
     except Exception as e:
-        print(f"Ошибка при очистке временных файлов пользователя {user_id}: {e}")
+        logger.exception(f"❌ Ошибка при очистке временных файлов пользователя {user_id}: {e}")
+
 
 @trend_bp.route('/cleanup-temp-files', methods=['POST'])
 @login_required
@@ -299,7 +311,8 @@ def cleanup_temp_files():
         
     except Exception as e:
         return jsonify({'error': f'Ошибка очистки временных файлов: {str(e)}'}), 500
-    
+
+
 @trend_bp.route('/process', methods=['POST'])
 @login_required
 def process_data():

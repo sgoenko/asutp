@@ -1,4 +1,5 @@
 import app.utils.db_connect as db_connect
+from ..utils.extensions import logger
 
 class Manual:
     def __init__(self, response):
@@ -17,12 +18,15 @@ class Manual:
     def to_dict(self):
         return self.__dict__
 
+
 ALLOWED_EXTENSIONS = {'doc', 'docx', 'pdf'}
 MAX_FILE_SIZE = 16 * 1024 * 1024  # 16MB
+
 
 def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
 
 def get_all(end_time, search_uid, search_title, page=1, per_page=50):
     connection = db_connect.get_connection()
@@ -104,7 +108,7 @@ def get_all(end_time, search_uid, search_title, page=1, per_page=50):
                 'pages': (total_count + per_page - 1) // per_page  # Округление вверх
             }
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ manual.get_all: {e}')
             return {
                 'items': [],
                 'total': 0,
@@ -114,6 +118,7 @@ def get_all(end_time, search_uid, search_title, page=1, per_page=50):
             }
         finally:
             cursor.close()
+
 
 def get_by_id(id):
     connection = db_connect.get_connection()
@@ -126,10 +131,11 @@ def get_by_id(id):
             """, (id,))
             return cursor.fetchone()
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ manual.get_by_id: {e}')
             return None      
         finally:
             cursor.close()
+
 
 def delete(id):
     connection = db_connect.get_connection()
@@ -138,10 +144,12 @@ def delete(id):
             cursor.execute("DELETE FROM user_manual WHERE id = %s", (id,))
             connection.commit()
         except Exception as e:
+            logger.exception(f'❌ manual.delete: {e}')
             connection.rollback()
         finally:
             cursor.close()
         
+
 def update(form, id, file_name=None, file_uid=None, pdf_name=None, pdf_uid=None):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -189,10 +197,11 @@ def update(form, id, file_name=None, file_uid=None, pdf_name=None, pdf_uid=None)
             ))
             connection.commit()
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ manual.uodate: {e}')
             connection.rollback()
         finally:
             cursor.close()
+
 
 def add(form, file_name=None, file_uid=None, pdf_name=None, pdf_uid=None):
     connection = db_connect.get_connection()
@@ -207,7 +216,7 @@ def add(form, file_name=None, file_uid=None, pdf_name=None, pdf_uid=None):
             connection.commit()
             return id
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ manual.add: {e}')
             connection.rollback()
             return None
         finally:

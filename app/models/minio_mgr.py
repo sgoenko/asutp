@@ -4,6 +4,8 @@ from minio import Minio
 from minio.error import S3Error
 from minio.commonconfig import Tags
 import io
+from ..utils.extensions import logger
+
 
 MINIO_CONFIG = {
     "url": os.getenv('MINIO_URL'),
@@ -11,6 +13,7 @@ MINIO_CONFIG = {
     "secret_key": os.getenv('MINIO_PASSWORD'), 
     "secure": False
 }
+
 
 def upload_file(file, bucket_name, folder_path, time)->str:
     try:
@@ -23,10 +26,10 @@ def upload_file(file, bucket_name, folder_path, time)->str:
         
         # Проверяем подключение
         client.list_buckets()
-        print("✅ Подключение к MinIO успешно")
+        logger.info("✅ Подключение к MinIO успешно")
         
     except Exception as e:
-        print(f"❌ Ошибка подключения к MinIO: {e}")
+        logger.exception(f"❌ Ошибка подключения к MinIO: {e}")
         return None
     
     try:
@@ -66,17 +69,18 @@ def upload_file(file, bucket_name, folder_path, time)->str:
         
         client.set_object_tags(safe_bucket_name, object_name, tags)
         
-        print(f"✅ Файл успешно загружен в MinIO: {safe_bucket_name}/{object_name}")
-        print(f"🔑 UID файла: {file_uid}")
+        logger.info(f"✅ Файл успешно загружен в MinIO: {safe_bucket_name}/{object_name}")
+        logger.info(f"🔑 UID файла: {file_uid}")
         
         return file_uid
         
     except S3Error as e:
-        print(f"❌ Ошибка MinIO: {e}")
+        logger.exception(f"❌ Ошибка MinIO: {e}")
         return None
     except Exception as e:
-        print(f"❌ Ошибка: {e}")
+        logger.exception(f"❌ Ошибка: {e}")
         return None
+
 
 def download_file_by_uid(target_uid, original_bucket_name="changelog"):
     try:
@@ -96,7 +100,7 @@ def download_file_by_uid(target_uid, original_bucket_name="changelog"):
                 try:
                     tags = client.get_object_tags(safe_bucket_name, obj.object_name)
                     if tags and tags.get("file_uid") == target_uid:
-                        print(f"✅ Найден файл: {safe_bucket_name}/{obj.object_name}")
+                        logger.info(f"✅ Найден файл: {safe_bucket_name}/{obj.object_name}")
                         
                         # Получаем файл как поток данных
                         response = client.get_object(safe_bucket_name, obj.object_name)
@@ -107,25 +111,26 @@ def download_file_by_uid(target_uid, original_bucket_name="changelog"):
                         original_filename = tags.get("original_filename", f"file_{target_uid}")
                         content_type = tags.get("content_type", "application/octet-stream")
                         
-                        print(f"✅ Файл подготовлен для скачивания: {original_filename}")
-                        print(f"🔑 UID: {target_uid}, Размер: {file_size} байт")
+                        logger.info(f"✅ Файл подготовлен для скачивания: {original_filename}")
+                        logger.info(f"🔑 UID: {target_uid}, Размер: {file_size} байт")
                         
                         return file_data, original_filename, content_type
                 except Exception as tag_error:
-                    print(f"⚠️ Ошибка при чтении тегов объекта {obj.object_name}: {tag_error}")
+                    logger.exception(f"⚠️ Ошибка при чтении тегов объекта {obj.object_name}: {tag_error}")
                     continue
         except Exception as e:
-            print(f"❌ Ошибка при поиске файла: {e}")
+            logger.exception(f"❌ Ошибка при поиске файла: {e}")
         
-        print(f"❌ Файл с UID '{target_uid}' не найден в бакете {safe_bucket_name}")
+        logger.error(f"❌ Файл с UID '{target_uid}' не найден в бакете {safe_bucket_name}")
         return None, None, None
             
     except S3Error as e:
-        print(f"❌ Ошибка MinIO: {e}")
+        logger.exception(f"❌ Ошибка MinIO: {e}")
         return None, None, None
     except Exception as e:
-        print(f"❌ Ошибка: {e}")
+        logger.exception(f"❌ Ошибка: {e}")
         return None, None, None
+
 
 def delete_file_by_uid(target_uid, original_bucket_name="changelog"):
     """Удаляет файл из MinIO по UID"""
@@ -147,20 +152,20 @@ def delete_file_by_uid(target_uid, original_bucket_name="changelog"):
                 if tags and tags.get("file_uid") == target_uid:
                     # Удаляем файл
                     client.remove_object(safe_bucket_name, obj.object_name)
-                    print(f"✅ Файл удален из MinIO: {safe_bucket_name}/{obj.object_name}")
+                    logger.info(f"✅ Файл удален из MinIO: {safe_bucket_name}/{obj.object_name}")
                     return True
             except Exception as tag_error:
-                print(f"⚠️ Ошибка при чтении тегов объекта {obj.object_name}: {tag_error}")
+                logger.exception(f"⚠️ Ошибка при чтении тегов объекта {obj.object_name}: {tag_error}")
                 continue
         
-        print(f"❌ Файл с UID '{target_uid}' не найден для удаления")
+        logger.error(f"❌ Файл с UID '{target_uid}' не найден для удаления")
         return False
             
     except S3Error as e:
-        print(f"❌ Ошибка MinIO при удалении: {e}")
+        logger.exception(f"❌ Ошибка MinIO при удалении: {e}")
         return False
     except Exception as e:
-        print(f"❌ Ошибка при удалении: {e}")
+        logger.exception(f"❌ Ошибка при удалении: {e}")
         return False
 
 def make_it_safe(original_name):

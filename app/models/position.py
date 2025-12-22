@@ -1,4 +1,6 @@
 import app.utils.db_connect as db_connect
+from ..utils.extensions import logger
+
 
 class Position:
     def __init__(self, response):
@@ -23,6 +25,7 @@ class Position:
     def to_dict(self):
         return self.__dict__
 
+
 class EditPosition:
     def __init__(self, response):
         self.id = response['id']
@@ -33,7 +36,8 @@ class EditPosition:
 
     def to_dict(self):
         return self.__dict__
-        
+
+
 def get_list(selected_department, selected_system, search_model, search_position, search_description, page=1, per_page=100):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -174,7 +178,7 @@ def get_list(selected_department, selected_system, search_model, search_position
             }
             
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ position.get_list: {e}')
             return {
                 'positions': [],
                 'total': 0,
@@ -182,6 +186,7 @@ def get_list(selected_department, selected_system, search_model, search_position
                 'per_page': per_page,
                 'pages': 0
             }
+
 
 def get_by_id(id):
     connection = db_connect.get_connection()
@@ -204,8 +209,9 @@ def get_by_id(id):
             set_limits(position, limits)
             return position
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ position.get_by_id: {e}')
             return None 
+
 
 def set_limits(response, limits):
     smin_count = 0
@@ -241,6 +247,7 @@ def set_limits(response, limits):
         elif limit['limit_id'] == 8:
             response['max'] = limit['value']               
 
+
 def get_limits(id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -260,8 +267,9 @@ def get_limits(id):
             connection.close()
             return scales
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ position.get_limits: {e}')
             return []                
+
 
 def update(form, id):
     connection = db_connect.get_connection()
@@ -294,11 +302,12 @@ def update(form, id):
             connection.commit()
             return True
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ position.update: {e}')
             connection.rollback()
             return False
         finally:
             cursor.close()
+
 
 def add_limits(form, cursor, id):
     add_limit(form.min, id, cursor, 1)
@@ -313,14 +322,21 @@ def add_limits(form, cursor, id):
     add_limit(form.bmax2, id, cursor, 7)
     add_limit(form.max, id, cursor, 8)
 
+
 def add_limit(limit_type, id, cursor, limit_id):
     if limit_type.data is not None:
-        cursor.execute("""
-                    INSERT teh_pos_limit (teh_pos_id, limit_id, value)
-                    VALUES(%s, %s, %s)
-                """, (
-                    id, limit_id, limit_type.data
-                ))
+        try:
+            cursor.execute("""
+                        INSERT teh_pos_limit (teh_pos_id, limit_id, value)
+                        VALUES(%s, %s, %s)
+                    """, (
+                        id, limit_id, limit_type.data
+                    ))
+        except Exception as e:
+            logger.exception(f'❌ position.add_limit: {e}')
+        finally:
+            cursor.close()
+
 
 def add(form):
     connection = db_connect.get_connection()
@@ -348,11 +364,12 @@ def add(form):
             connection.commit()
             return True
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ position.add: {e}')
             connection.rollback()
             return False
         finally:
             cursor.close()
+
 
 def delete(id):
     connection = db_connect.get_connection()
@@ -367,7 +384,7 @@ def delete(id):
             connection.commit()
             return 1
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ position.delete: {e}')
             connection.rollback()
             return 0
         finally:

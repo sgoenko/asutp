@@ -1,5 +1,6 @@
 import app.utils.db_connect as db_connect
-from app.models.device import Device
+from ..models.device import Device
+from ..utils.extensions import logger
 
 class System:
     def __init__(self, id):
@@ -114,9 +115,10 @@ class System:
                     self.scada_developer = response['name']
 
                 connection.close()
+                logger.info(f'✅ Сведеия о системе: {self.id}')
             
             except Exception as e:
-                print(e)
+                logger.exception(f'❌ System.constructor: {e}')
    
     def to_dict(self):
         return self.__dict__
@@ -163,7 +165,7 @@ class System:
                         self.device_list.append(Device(resp))
 
             except Exception as e:
-                print (e)
+                logger.exception(f'❌ System.get_device_list: {e}')
 
 
 def get_by_id(id):
@@ -179,7 +181,7 @@ def get_by_id(id):
             """, id)
             return cursor.fetchone()            
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ System.get_by_id: {e}')
             return None
 
 
@@ -190,7 +192,7 @@ def get_title_by_id(id)->str:
             cursor.execute("SELECT title FROM system WHERE id = %s", id)
             return cursor.fetchone()['title']            
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ System.get_title_by_id: {e}')
             return None
 
 
@@ -214,7 +216,7 @@ def create_device(form):
             connection.commit()
             return device_id
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ System.create_device: {e}')
             connection.rollback()
             return None
         finally:
@@ -247,7 +249,7 @@ def insert(form):
             connection.commit()
             return system_id
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ System.insert: {e}')
             connection.rollback()
             return None
         finally:
@@ -293,7 +295,7 @@ def update(form, id):
             ))
             connection.commit()
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ System.update: {e}')
             connection.rollback()
         finally:
             cursor.close()
@@ -313,7 +315,7 @@ def set_manual(id, manual_id):
             ))
             connection.commit()
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ System.set_manual: {e}')
             connection.rollback()
         finally:
             cursor.close()
@@ -334,7 +336,7 @@ def set_phone(id, phone_number):
             ))
             connection.commit()
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ System.set_phone: {e}')
             connection.rollback()
         finally:
             cursor.close()
@@ -357,7 +359,7 @@ def add_device(system_id, device_id, purpose_id, title, last_update, last_backup
             connection.commit()
             return True
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ System.add_device: {e}')
             connection.rollback()
             return False
         
@@ -378,7 +380,7 @@ def update_device(system_id, device_id, purpose_id, title, last_update, last_bac
             connection.commit()
             return True
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ System.update_device: {e}')
             connection.rollback()
             return False
 
@@ -396,7 +398,7 @@ def contains_device(system_id, device_id):
             result = cursor.fetchone()
             return result['count'] > 0
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ System.contains_device: {e}')
             return False        
 
 
@@ -413,7 +415,7 @@ def remove_device(system_id, device_id):
             connection.commit()
             return True
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ System.remove_device: {e}')
             connection.rollback()
             return False        
 
@@ -453,7 +455,7 @@ def get_devices(id):
             """, id)
             return cursor.fetchall()
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ System.get_devices: {e}')
             return "[]"
         finally:
             cursor.close()
@@ -484,7 +486,7 @@ def get_connected_devices(id):
             """, id)
             return cursor.fetchall()
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ System.get_connected_devices: {e}')
             return "[]"
         finally:
             cursor.close()

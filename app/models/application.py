@@ -1,4 +1,6 @@
 import app.utils.db_connect as db_connect
+from ..utils.extensions import logger
+
 
 class Application:
     def __init__(self, response):
@@ -16,7 +18,8 @@ class Application:
 
     def to_dict(self):
         return self.__dict__
-        
+
+
 def get_list(selected_department, selected_system, search_description, page=1, per_page=100):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -104,7 +107,7 @@ def get_list(selected_department, selected_system, search_description, page=1, p
             }
             
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ application.get_list: {e}')
             return {
                 'applications': [],
                 'total': 0,
@@ -115,6 +118,7 @@ def get_list(selected_department, selected_system, search_description, page=1, p
         finally:
             cursor.close()
             connection.close()
+
 
 def get_by_id(id):
     connection = db_connect.get_connection()
@@ -134,11 +138,12 @@ def get_by_id(id):
 
             return application
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ application.get_by_id: {e}')
             return None 
         finally:
             cursor.close()
             connection.close()
+
 
 def get_for_print(id):
     connection = db_connect.get_connection()
@@ -169,11 +174,12 @@ def get_for_print(id):
 
             return application
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ application.get_for_print: {e}')
             return None 
         finally:
             cursor.close()
             connection.close()
+
 
 def update(form, id):
     connection = db_connect.get_connection()
@@ -209,12 +215,13 @@ def update(form, id):
             connection.commit()
             return True
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ application.update: {e}')
             connection.rollback()
             return False
         finally:
             cursor.close()
             connection.close()
+
 
 def add(form):
     connection = db_connect.get_connection()
@@ -242,12 +249,13 @@ def add(form):
             connection.commit()
             return id
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ application.add: {e}')
             connection.rollback()
             return None
         finally:
             cursor.close()
             connection.close()
+
 
 def delete(id):
     connection = db_connect.get_connection()
@@ -260,7 +268,7 @@ def delete(id):
             connection.commit()
             return 1
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ application.delete: {e}')
             connection.rollback()
             return 0
         finally:

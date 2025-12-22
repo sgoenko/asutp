@@ -1,15 +1,13 @@
 from flask import render_template, request, flash, redirect, url_for
 from flask import Blueprint
 from flask_login import current_user, login_user, login_required, logout_user
-import requests
-from django.http import HttpResponseRedirect
-from django.conf import settings
 
 from ..forms.user_forms import LoginForm, ProfileForm, RegistrationForm
 import app.models.user as developer
 from ..utils.extensions import bcrypt
 
 user_bp = Blueprint('user', __name__)
+
 
 @user_bp.route('/profile', methods=['POST', 'GET'])
 def profile():
@@ -24,6 +22,7 @@ def profile():
         else:
             flash('Ошибка.', 'danger')
     return render_template('user/profile.html', form=form)
+
 
 @user_bp.route('/register', methods=['POST', 'GET'])
 def register():
@@ -42,6 +41,7 @@ def register():
             flash('Ошибка регистрации.', 'danger')
     
     return render_template('user/register.html', form=form)
+
 
 @user_bp.route('/login', methods=['GET', 'POST'])
 def login():
@@ -65,46 +65,6 @@ def login():
         
     return render_template('user/login.html', form = form)
 
-def create_redmine_session(api_key):
-    try:
-        # Используем API для создания сессии
-        session = requests.Session()
-       
-        # Авторизуемся через API
-        auth_response = session.get(
-            'http://172.17.134.58:3000/users/current.json',
-            headers={'X-Redmine-API-Key': api_key}
-        )
-        
-        if auth_response.status_code == 200:
-            session.get('http://172.17.134.58:3000/login')
-            if not settings.configured:
-                settings.configure(DEFAULT_CHARSET='utf-8') 
-            redmine_response = HttpResponseRedirect('http://172.17.134.58:3000/')
-            
-            # Копируем куки из сессии requests в Django response
-            for cookie in session.cookies:
-                        redmine_response.set_cookie(
-                            cookie.name,
-                            cookie.value,
-                            domain=cookie.domain,
-                            secure=cookie.secure,
-                            httponly=True,
-                            expires=cookie.expires
-                        )
-            
-            # Устанавливаем специальный флаг сессии
-            redmine_response.set_cookie(
-                'redmine_authenticated',
-                'true',
-                max_age=36000  # 10 час
-            )
-            return redmine_response
-                        
-    except Exception as e:
-        print(f'Redmine session creation failed: {e}')
-    
-    return None
 
 @user_bp.route('/logout')
 @login_required

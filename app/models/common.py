@@ -1,4 +1,6 @@
 import app.utils.db_connect as db_connect
+from ..utils.extensions import logger
+
     
 def get_departments():
     connection = db_connect.get_connection()
@@ -7,8 +9,11 @@ def get_departments():
             cursor.execute("SELECT id, name FROM department ORDER BY name")
             return cursor.fetchall()            
         except Exception as e:
-            print(e)
-            return "[]"
+            logger.exception(f'❌ common.get_departments: {e}')
+            return None
+        finally:
+            cursor.close()
+
 
 def get_subdeps():
     connection = db_connect.get_connection()
@@ -26,8 +31,11 @@ def get_subdeps():
                            """)
             return cursor.fetchall()            
         except Exception as e:
-            print(e)
-            return "[]"
+            logger.exception(f'❌ common.get_subdeps: {e}')
+            return None
+        finally:
+            cursor.close()
+
 
 def get_subdeps_filtered(filter_text):
     connection = db_connect.get_connection()
@@ -46,10 +54,13 @@ def get_subdeps_filtered(filter_text):
             """, (f"%{filter_text}%",))  
             return cursor.fetchall()
         except Exception as e:
-            print(f"Error in get_subdeps_filtered: {e}")
+            logger.exception(f'❌ common.get_subdeps_filtered: {e}')
             connection.rollback()
-            return []
-        
+            return None
+        finally:
+            cursor.close()
+
+
 def get_rooms_filtered(filter_text):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -70,8 +81,11 @@ def get_rooms_filtered(filter_text):
             """, (f"%{filter_text}%",))
             return cursor.fetchall()            
         except Exception as e:
-            print(e)
-            return "[]"
+            logger.exception(f'❌ common.get_rooms_filtered: {e}')
+            return None
+        finally:
+            cursor.close()
+
 
 def get_rooms():
     connection = db_connect.get_connection()
@@ -92,8 +106,11 @@ def get_rooms():
             """)
             return cursor.fetchall()            
         except Exception as e:
-            print(e)
-            return "[]"
+            logger.exception(f'❌ common.get_rooms: {e}')
+            return None
+        finally:
+            cursor.close()
+
 
 def get_parts():
     connection = db_connect.get_connection()
@@ -102,8 +119,11 @@ def get_parts():
             cursor.execute("SELECT id, manufacturer, model, description  FROM part ORDER BY manufacturer, model")
             return cursor.fetchall()            
         except Exception as e:
-            print(e)
-            return "[]"
+            logger.exception(f'❌ common.get_parts: {e}')
+            return None
+        finally:
+            cursor.close()
+
 
 def get_parts_filtered(filter_text):
     connection = db_connect.get_connection()
@@ -112,8 +132,11 @@ def get_parts_filtered(filter_text):
             cursor.execute("SELECT id, manufacturer, model, description FROM part WHERE model LIKE %s ORDER BY manufacturer, model", (f"%{filter_text}%",))
             return cursor.fetchall()            
         except Exception as e:
-            print(e)
-            return "[]"
+            logger.exception(f'❌ common.get_parts_filtered: {e}')
+            return None
+        finally:
+            cursor.close()
+
 
 def get_manuals():
     connection = db_connect.get_connection()
@@ -122,8 +145,11 @@ def get_manuals():
             cursor.execute("SELECT id, uid, title FROM user_manual ORDER BY uid")
             return cursor.fetchall()            
         except Exception as e:
-            print(e)
-            return "[]"
+            logger.exception(f'❌ common.get_manuals: {e}')
+            return None
+        finally:
+            cursor.close()
+
 
 def get_manuals_filtered(filter_text):
     connection = db_connect.get_connection()
@@ -132,8 +158,11 @@ def get_manuals_filtered(filter_text):
             cursor.execute("SELECT id, uid, title FROM user_manual WHERE uid LIKE %s ORDER BY uid", (f"%{filter_text}%",))
             return cursor.fetchall()            
         except Exception as e:
-            print(e)
-            return "[]"
+            logger.exception(f'❌ common.get_manuals_filtered: {e}')
+            return None
+        finally:
+            cursor.close()
+
 
 def get_developers():
     connection = db_connect.get_connection()
@@ -142,8 +171,11 @@ def get_developers():
             cursor.execute("SELECT id, name FROM developer ORDER BY name")
             return cursor.fetchall()            
         except Exception as e:
-            print(e)
-            return "[]"
+            logger.exception(f'❌ common.get_developers: {e}')
+            return None
+        finally:
+            cursor.close()
+
 
 def get_developer_by_id(developer_id):
     connection = db_connect.get_connection()
@@ -154,10 +186,11 @@ def get_developer_by_id(developer_id):
             """, developer_id)
             return cursor.fetchone()
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ common.get_developer_by_id: {e}')
             return None
         finally:
             cursor.close()
+
 
 def get_systems(selected_department=None):
     connection = db_connect.get_connection()
@@ -190,22 +223,32 @@ def get_systems(selected_department=None):
                                 """)
             return cursor.fetchall()            
         except Exception as e:
-            print(e)
-            return "[]"
+            logger.exception(f'❌ common.get_systems: {e}')
+            return None
+        finally:
+            cursor.close()
+
 
 def get_systems_filtered(filter_text):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
-        cursor.execute("""
-            SELECT s.id, s.title, d.name as department
-            FROM system s
-            INNER JOIN subdep sd ON s.subdep_id = sd.id
-            INNER JOIN department d ON sd.department_id = d.id
-            WHERE s.title LIKE %s
-            ORDER BY d.name, s.title
-        """, (f"%{filter_text}%",))
-        return cursor.fetchall()
-    
+        try:
+            cursor.execute("""
+                SELECT s.id, s.title, d.name as department
+                FROM system s
+                INNER JOIN subdep sd ON s.subdep_id = sd.id
+                INNER JOIN department d ON sd.department_id = d.id
+                WHERE s.title LIKE %s
+                ORDER BY d.name, s.title
+            """, (f"%{filter_text}%",))
+            return cursor.fetchall()
+        except Exception as e:
+            logger.exception(f'❌ common.get_systems_filtered: {e}')
+            return None
+        finally:
+            cursor.close()
+
+
 def get_units():
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -213,8 +256,11 @@ def get_units():
             cursor.execute("SELECT id, abbreviation, name FROM unit ORDER BY abbreviation")
             return cursor.fetchall()            
         except Exception as e:
-            print(e)
-            return "[]"
+            logger.exception(f'❌ common.get_units: {e}')
+            return None
+        finally:
+            cursor.close()
+
 
 def get_jobs():
     connection = db_connect.get_connection()
@@ -223,8 +269,11 @@ def get_jobs():
             cursor.execute("SELECT id, job_type FROM job ORDER BY job_type")
             return cursor.fetchall()            
         except Exception as e:
-            print(e)
-            return "[]"
+            logger.exception(f'❌ common.get_jobs: {e}')
+            return None
+        finally:
+            cursor.close()
+
 
 def get_communications():
     connection = db_connect.get_connection()
@@ -233,9 +282,12 @@ def get_communications():
             cursor.execute("SELECT id, protocol, interface FROM communication ORDER BY protocol")
             return cursor.fetchall()
         except Exception as e:
-            print(e)
-            return []
-        
+            logger.exception(f'❌ common.get_communications: {e}')
+            return None
+        finally:
+            cursor.close()
+
+
 def get_software_list():
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -243,8 +295,11 @@ def get_software_list():
             cursor.execute("SELECT id, title, version FROM software ORDER BY title")
             return cursor.fetchall()
         except Exception as e:
-            print(e)
-            return []
+            logger.exception(f'❌ common.get_software_list: {e}')
+            return None
+        finally:
+            cursor.close()
+
 
 def get_devices():
     connection = db_connect.get_connection()
@@ -258,8 +313,11 @@ def get_devices():
             """)
             return cursor.fetchall()
         except Exception as e:
-            print(e)
-            return []
+            logger.exception(f'❌ common.get_devices: {e}')
+            return None
+        finally:
+            cursor.close()
+
 
 def get_purposes():
     connection = db_connect.get_connection()
@@ -268,8 +326,11 @@ def get_purposes():
             cursor.execute("SELECT id, description FROM purpose ORDER BY description")
             return cursor.fetchall()
         except Exception as e:
-            print(e)
-            return []
+            logger.exception(f'❌ common.get_purposes: {e}')
+            return None
+        finally:
+            cursor.close()
+
 
 def get_project_types():
     connection = db_connect.get_connection()
@@ -280,10 +341,11 @@ def get_project_types():
             """)
             return cursor.fetchall()
         except Exception as e:
-            print(e)
-            return "[]"
+            logger.exception(f'❌ common.get_project_types: {e}')
+            return None
         finally:
             cursor.close()
+
 
 def get_storage_id():
     connection = db_connect.get_connection()
@@ -294,8 +356,11 @@ def get_storage_id():
             """)
             return cursor.fetchone()['id']
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ common.get_storage_id: {e}')
             return None
+        finally:
+            cursor.close()
+
 
 def add_defect(description):
     connection = db_connect.get_connection()
@@ -310,11 +375,12 @@ def add_defect(description):
             connection.commit()
             return new_id
         except Exception as e:
-            print(e)
+            logger.exception(f'❌ common.add_defect: {e}')
             connection.rollback()
             raise
         finally:
             cursor.close()
+
 
 def get_defects():
     connection = db_connect.get_connection()
@@ -325,7 +391,7 @@ def get_defects():
             """)
             return cursor.fetchall()
         except Exception as e:
-            print(e)
-            return "[]"
+            logger.exception(f'❌ common.get_defects: {e}')
+            return None
         finally:
             cursor.close()

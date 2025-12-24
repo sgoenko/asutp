@@ -4,3 +4,6 @@ env/
 ### VS Code ###
 .vscode/
 debug.log
+logs/app_debug.log
+logs/app_error.log
+logs/app_info.log

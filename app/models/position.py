@@ -334,8 +334,6 @@ def add_limit(limit_type, id, cursor, limit_id):
                     ))
         except Exception as e:
             logger.exception(f'❌ position.add_limit: {e}')
-        finally:
-            cursor.close()
 
 
 def add(form):

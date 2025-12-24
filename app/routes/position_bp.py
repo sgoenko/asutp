@@ -6,7 +6,7 @@ from ..forms.position_form import PositionForm
 import app.models.position as position
 import app.models.system as system
 import app.models.user as developer
-from ..models.common import get_departments, get_systems, get_systems_filtered, get_units
+from ..models.common import get_departments, get_systems, get_systems_filtered, get_units, get_qualifiers
 
 position_bp = Blueprint('position', __name__)
 
@@ -103,7 +103,10 @@ def add():
 
     units = get_units()
     form.unit_id.choices = [(row['id'], f"{row['abbreviation']}, {row['name']}") for row in units]
-   
+
+    qualifiers = get_qualifiers()
+    form.qualifier_id.choices = [(row['id'], f"{row['description']}") for row in qualifiers]
+
     if request.method == 'GET':
         form.select_system(selected_system)
         
@@ -154,6 +157,9 @@ def edit(id):
 
     units = get_units()
     form.unit_id.choices = [(row['id'], f"{row['abbreviation']}, {row['name']}") for row in units]
+
+    qualifiers = get_qualifiers()
+    form.qualifier_id.choices = [(row['id'], f"{row['description']}") for row in qualifiers]
    
     if request.method == 'GET':
         record = position.get_by_id(id)

@@ -12,6 +12,7 @@ class Position:
         self.rack = response['rack']
         self.slot = response['slot']
         self.channel = response['channel']
+        self.qualifier = response['qualifier']
         self.position = response['position']
         self.description = response['description']
         self.abbreviation = response['abbreviation']
@@ -53,6 +54,7 @@ def get_list(selected_department, selected_system, search_model, search_position
                 device.rack,
                 device.slot,
                 teh_pos.channel,
+                teh_pos_qualifier.description as qualifier,      
                 teh_pos.name as position,
                 teh_pos.description,
                 unit.abbreviation,
@@ -99,6 +101,7 @@ def get_list(selected_department, selected_system, search_model, search_position
                 LEFT JOIN unit ON teh_pos.unit_id = unit.id 
                 LEFT JOIN system ON teh_pos.system_id = system.id 
                 LEFT JOIN device ON teh_pos.device_id = device.id   
+                LEFT JOIN teh_pos_qualifier ON teh_pos.qualifier_id = teh_pos_qualifier.id   
                 LEFT JOIN part ON device.part_id = part.id   
                 INNER JOIN subdep ON system.subdep_id = subdep.id
                 INNER JOIN department ON subdep.department_id = department.id
@@ -193,7 +196,7 @@ def get_by_id(id):
     with connection.cursor() as cursor:
         try:
             query = (f"""
-            SELECT id, device_id, channel, system_id, name, description, unit_id
+            SELECT id, device_id, channel, qualifier_id, system_id, name, description, unit_id
             FROM
 				teh_pos
             WHERE id = %s
@@ -280,6 +283,7 @@ def update(form, id):
                     system_id = %s,
                     device_id = %s,
                     channel = %s,
+                    qualifier_id = %s,
                     name = %s,
                     description = %s,
                     unit_id = %s
@@ -288,6 +292,7 @@ def update(form, id):
                 form.system_id.data,
                 form.device_id.data,
                 form.channel.data,
+                form.qualifier_id.data,
                 form.name.data, 
                 form.description.data,
                 form.unit_id.data,
@@ -341,12 +346,13 @@ def add(form):
     with connection.cursor() as cursor:
         try:
             cursor.execute("""
-                INSERT teh_pos (system_id, device_id, channel, name, description, unit_id)
-                VALUES(%s, %s, %s, %s, %s, %s)
+                INSERT teh_pos (system_id, device_id, channel, qualifier_id, name, description, unit_id)
+                VALUES(%s, %s, %s, %s, %s, %s, %s)
             """, (
                 form.system_id.data,
                 form.device_id.data,
                 form.channel.data,
+                form.qualifier_id.data,
                 form.name.data,
                 form.description.data,
                 form.unit_id.data

@@ -262,6 +262,19 @@ def get_units():
             cursor.close()
 
 
+def get_qualifiers():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT id, description FROM teh_pos_qualifier ORDER BY id")
+            return cursor.fetchall()            
+        except Exception as e:
+            logger.exception(f'❌ common.get_qualifiers: {e}')
+            return None
+        finally:
+            cursor.close()
+
+
 def get_jobs():
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:

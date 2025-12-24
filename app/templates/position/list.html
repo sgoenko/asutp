@@ -200,8 +200,11 @@
                                     {% endif %}
                                 </td>
                                 <td class="text-center">
-                                    <a href="{{ url_for('position.edit', id=entity.id, system=selected_system, department=selected_department)}}" class="btn btn-sm btn-primary mr-2" title="Редактировать позицию">
-                                        <i class="bi bi-pencil-square fs-6" opacity-50></i>
+                                    <a href="{{ url_for('position.edit', id=entity.id, system=selected_system, department=selected_department, page=pagination.page) }}" 
+                                        class="btn btn-sm btn-primary mr-2 edit-position-btn" 
+                                        title="Редактировать позицию"
+                                        data-page="{{ pagination.page }}">
+                                            <i class="bi bi-pencil-square fs-6" opacity-50></i>
                                     </a>
                                     <form action="{{ url_for('position.delete', id=entity.id, system=selected_system, department=selected_department) }}" method="POST" style="display: inline;">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
@@ -237,7 +240,36 @@
 		document.getElementById('toggleFiltersBtn').addEventListener('click', toggleFilters);
         
         // Обработчик для изменения выбора цеха
-		document.getElementById('department').addEventListener('change', updateSystems);
-	});
-            
+        document.getElementById('department').addEventListener('change', updateSystems);
+        
+        // Сохранение позиции скролла при клике на редактирование
+        document.querySelectorAll('.edit-position-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Сохраняем только позицию скролла
+                const tableContainer = document.querySelector('.table-container');
+                if (tableContainer) {
+                    const scrollPosition = tableContainer.scrollTop;
+                    localStorage.setItem('positionListScrollPos', scrollPosition);
+                }
+                
+                // Переходим по ссылке
+                window.location.href = this.href;
+            });
+        });
+        
+        // Восстановление позиции скролла при загрузке страницы
+        const savedScrollPos = localStorage.getItem('positionListScrollPos');
+        if (savedScrollPos) {
+            const tableContainer = document.querySelector('.table-container');
+            if (tableContainer) {
+                setTimeout(() => {
+                    tableContainer.scrollTop = parseInt(savedScrollPos);
+                    localStorage.removeItem('positionListScrollPos');
+                }, 150);
+            }
+        }
+    });
+    
 </script>

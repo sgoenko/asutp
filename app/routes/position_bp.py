@@ -133,6 +133,7 @@ def add():
 @login_required
 def edit(id):
     if request.method == 'POST':
+        current_page = request.form.get('current_page', 1, type=int)
         selected_system = request.form.get('system', type=int)
         selected_department = request.form.get('department', type=int)
     else:
@@ -170,6 +171,7 @@ def edit(id):
         if position.update(form, id):
             flash('Позиция успешно обновлена', 'success')
             return redirect(url_for('position.show', 
+                                    page=current_page,
                                     system=selected_system,
                                     department=selected_department))
         else:
@@ -182,7 +184,8 @@ def edit(id):
                            id=id, 
                            selected_system=selected_system,  
                            selected_department=selected_department,
-                           system_filter=system_filter)  
+                           system_filter=system_filter,
+                           current_page=request.args.get('page', 1))  
 
 @position_bp.route('/delete/<int:id>', methods=['POST'])
 @login_required

@@ -126,7 +126,7 @@ def add():
             devices = system.get_connected_devices(form.system_id.data)
             form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     
-    return render_template('position/add_position.html', 
+    return render_template('position/edit_position.html', 
                            form=form,
                            selected_system=selected_system,  
                            selected_department=selected_department,
@@ -186,6 +186,7 @@ def edit(id):
             form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     
     return render_template('position/edit_position.html', 
+                           edit=True,
                            form=form, 
                            id=id, 
                            selected_system=selected_system,  

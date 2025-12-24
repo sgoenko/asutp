@@ -51,7 +51,7 @@ def get_all(end_time, search_uid, search_title, page=1, per_page=50):
                                 ELSE FALSE 
                             END as used
                         FROM user_manual um
-                        WHERE NOT um.id=100
+                        WHERE NOT um.id=0
                     """)
             params = []
             if end_time:
@@ -77,7 +77,7 @@ def get_all(end_time, search_uid, search_title, page=1, per_page=50):
             count_query = """
                 SELECT COUNT(*) as total
                 FROM user_manual um
-                WHERE NOT um.id=100
+                WHERE NOT um.id=0
             """
             count_params = []
             

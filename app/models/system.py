@@ -257,7 +257,7 @@ def insert(form):
 
 
 def update(form, id):
-    if form.user_manual_id.data == 100:
+    if form.user_manual_id.data == 0:
         manual_id = None
     else:
         manual_id = form.user_manual_id.data

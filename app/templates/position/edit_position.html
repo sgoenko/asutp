@@ -26,11 +26,18 @@
 
 <body>
 <div class="container mt-4">
+{% if edit %}
     <h2>Изменить параметры технологической позиции</h2>
-
+{% else %}
+    <h2>Добавить технологическую позицию</h2>
+{% endif %}
     <div class="row">
         <div class="col-md-8">
+        {% if edit %}
             <form method="POST" action="{{ url_for('position.edit', id=id, page=current_page, system=selected_system, department=selected_department) }}">
+        {% else %}
+            <form method="POST" action="{{ url_for('position.add', system=selected_system, department=selected_department) }}">
+        {% endif %}
                 {{ form.csrf_token }}
                 {{ form.hidden_tag() }}
                 
@@ -62,43 +69,47 @@
                         </div>
                     </div>
                 </div>
-                
+                <br>
+                 <!-- Группа для расположения -->
                 <div class="form-group">
-                    {{ form.device_id.label(class="form-control-label") }}
-                    {{ form.device_id(class="form-control") }}
-                    {% if form.device_id.errors %}
-                        <div class="invalid-feedback d-block">
-                            {% for error in form.device_id.errors %}
-                                {{ error }}
-                            {% endfor %}
+                    <div class="row">
+                        <div class="col-4">
+                            {{ form.device_id.label(class="form-control-label") }}
+                            {{ form.device_id(class="form-control") }}
+                            {% if form.device_id.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.device_id.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </div>
-                    {% endif %}
+                        <div class="col-4">
+                            {{ form.channel.label(class="form-control-label") }}
+                            {{ form.channel(class="form-control") }}
+                            {% if form.channel.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.channel.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-4">
+                            {{ form.qualifier_id.label(class="form-control-label") }}
+                            {{ form.qualifier_id(class="form-control") }}
+                            {% if form.qualifier_id.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.qualifier_id.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
                 </div>
+                <br>
 
-                <div class="form-group">
-                    {{ form.channel.label(class="form-control-label") }}
-                    {{ form.channel(class="form-control") }}
-                    {% if form.channel.errors %}
-                        <div class="invalid-feedback d-block">
-                            {% for error in form.channel.errors %}
-                                {{ error }}
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                </div>
-
-                <div class="form-group">
-                    {{ form.qualifier_id.label(class="form-control-label") }}
-                    {{ form.qualifier_id(class="form-control") }}
-                    {% if form.qualifier_id.errors %}
-                        <div class="invalid-feedback d-block">
-                            {% for error in form.qualifier_id.errors %}
-                                {{ error }}
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                </div>
-                
                 <div class="form-group">
                     {{ form.name.label(class="form-control-label") }}
                     {{ form.name(class="form-control") }}
@@ -283,8 +294,13 @@
                 </div>
 
                 <br>
-                <button type="submit" name="submit" value="redirect" class="btn btn-primary">Сохранить изменения</button>
-                <a href="{{ url_for('position.show', page=current_page, system=selected_system, department=selected_department) }}" class="btn btn-secondary">Отмена</a>
+                {% if edit %}
+                    <button type="submit" name="submit" value="redirect" class="btn btn-primary">Сохранить изменения</button>
+                    <a href="{{ url_for('position.show', page=current_page, system=selected_system, department=selected_department) }}" class="btn btn-secondary">Отмена</a>
+                {% else %}
+                    <button type="submit" name="submit" value="redirect" class="btn btn-primary">Добавить позицию</button>
+                    <a href="{{ url_for('position.show', system=selected_system, department=selected_department) }}" class="btn btn-secondary">Отмена</a>
+                {% endif %}
             </form>
         </div>
     </div>

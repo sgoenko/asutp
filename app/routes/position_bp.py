@@ -82,6 +82,10 @@ def get_devices_ajax():
 @position_bp.route('/add', methods=['GET', 'POST'])
 @login_required
 def add():
+    search_model = request.args.get('model', '').strip()
+    search_position = request.args.get('position', '').strip()
+    search_description = request.args.get('description', '').strip()
+
     if request.method == 'POST':
         selected_system = request.form.get('system', type=int)
         selected_department = request.form.get('department', type=int)
@@ -120,7 +124,11 @@ def add():
             flash('Позиция успешно добавлена', 'success')
             return redirect(url_for('position.show', 
                                     system=selected_system,
-                                    department=selected_department))
+                                    department=selected_department,
+                                    search_model=search_model,
+                                    search_position=search_position,
+                                    search_description=search_description
+                                    ))
         else:
             form.channel.errors += ('Канал занят',)
             devices = system.get_connected_devices(form.system_id.data)
@@ -130,11 +138,18 @@ def add():
                            form=form,
                            selected_system=selected_system,  
                            selected_department=selected_department,
+                           search_model=search_model,
+                           search_position=search_position,
+                           search_description=search_description,
                            system_filter=system_filter)
 
 @position_bp.route('/edit/<int:id>', methods=['GET', 'POST'])
 @login_required
 def edit(id):
+    search_model = request.args.get('model', '').strip()
+    search_position = request.args.get('position', '').strip()
+    search_description = request.args.get('description', '').strip()
+
     if request.method == 'POST':
         current_page = request.form.get('current_page', 1, type=int)
         selected_system = request.form.get('system', type=int)
@@ -179,7 +194,11 @@ def edit(id):
             return redirect(url_for('position.show', 
                                     page=current_page,
                                     system=selected_system,
-                                    department=selected_department))
+                                    department=selected_department,
+                                    search_model=search_model,
+                                    search_position=search_position,
+                                    search_description=search_description
+                                    ))
         else:
             form.channel.errors += ('Канал занят',)
             devices = system.get_connected_devices(form.system_id.data)
@@ -191,6 +210,9 @@ def edit(id):
                            id=id, 
                            selected_system=selected_system,  
                            selected_department=selected_department,
+                           search_model=search_model,
+                           search_position=search_position,
+                           search_description=search_description,
                            system_filter=system_filter,
                            current_page=request.args.get('page', 1))  
 

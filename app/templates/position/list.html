@@ -13,7 +13,9 @@
                     <button id="toggleFiltersBtn" class="btn btn-sm btn-outline-primary me-2" title="Фильтры">
                         <i class="bi bi-funnel"></i>
                     </button>
-                    <a href="{{ url_for('position.add', system=selected_system, department=selected_department) }}" class="btn btn-sm btn-outline-success" title="Добавить позицию">
+                    <a href="{{ url_for('position.add', page=pagination.page-1, department=selected_department, system=selected_system, 
+                                        model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}" 
+                        class="btn btn-sm btn-outline-success" title="Добавить позицию">
                         <i class="bi bi-plus-lg"></i>
                     </a>
                 </div>
@@ -25,7 +27,8 @@
                         <ul class="pagination pagination-sm mb-0">
                             {% if pagination.page > 1 %}
                             <li class="page-item">
-                                <a class="page-link" href="{{ url_for('position.show', page=pagination.page-1, department=selected_department, system=selected_system, model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}" title="Предыдущая">
+                                <a class="page-link" href="{{ url_for('position.show', page=pagination.page-1, department=selected_department, system=selected_system, 
+                                                    model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}" title="Предыдущая">
                                     <i class="bi bi-chevron-left"></i>
                                 </a>
                             </li>
@@ -34,14 +37,16 @@
                             {% for page_num in range(1, pagination.pages + 1) %}
                                 {% if page_num >= pagination.page - 2 and page_num <= pagination.page + 2 %}
                                 <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
-                                    <a class="page-link" href="{{ url_for('position.show', page=page_num, department=selected_department, system=selected_system, model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}">{{ page_num }}</a>
+                                    <a class="page-link" href="{{ url_for('position.show', page=page_num, department=selected_department, system=selected_system, 
+                                                    model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}">{{ page_num }}</a>
                                 </li>
                                 {% endif %}
                             {% endfor %}
                             
                             {% if pagination.page < pagination.pages %}
                             <li class="page-item">
-                                <a class="page-link" href="{{ url_for('position.show', page=pagination.page+1, department=selected_department, system=selected_system, model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}" title="Следующая">
+                                <a class="page-link" href="{{ url_for('position.show', page=pagination.page+1, department=selected_department, system=selected_system, 
+                                                    model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}" title="Следующая">
                                     <i class="bi bi-chevron-right"></i>
                                 </a>
                             </li>
@@ -206,7 +211,8 @@
                                     {% endif %}
                                 </td>
                                 <td class="text-center">
-                                    <a href="{{ url_for('position.edit', id=entity.id, system=selected_system, department=selected_department, page=pagination.page) }}" 
+                                    <a href="{{ url_for('position.edit', id=entity.id, system=selected_system, department=selected_department, page=pagination.page, 
+                                                    model=search_model, position=search_position, description=search_description) }}" 
                                         class="btn btn-sm btn-primary mr-2 edit-position-btn" 
                                         title="Редактировать позицию"
                                         data-page="{{ pagination.page }}">

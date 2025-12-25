@@ -141,7 +141,7 @@ def add():
         flash('Система добавлена', 'success')
         return redirect(url_for('system.show', id=id))
     
-    return render_template('system/add_system.html', form=form, subdep_filter=subdep_filter, room_filter=room_filter, manual_filter=manual_filter)
+    return render_template('system/edit_system.html', form=form, subdep_filter=subdep_filter, room_filter=room_filter, manual_filter=manual_filter)
 
 
 @system_bp.route('/delete/<int:id>', methods=['POST'])

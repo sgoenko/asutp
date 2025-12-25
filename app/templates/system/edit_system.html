@@ -85,11 +85,19 @@ function filterManuals() {
 
 <body>
 <div class="container mt-4">
+{% if id %}
     <h2>Изменить данные о системе</h2>
+{% else %}
+    <h2>Добавить новую систему</h2>
+{% endif %}
 
     <div class="row">
         <div class="col-md-6">
+        {% if id %}
             <form method="POST" action="{{ url_for('system.edit', id=id) }}">
+        {% else %}
+            <form method="POST" action="{{ url_for('system.add') }}">
+        {% endif %}
                 {{ form.csrf_token }}
                 {{ form.hidden_tag() }}
                 
@@ -267,8 +275,14 @@ function filterManuals() {
                 </div>
 
                 <br>
-                <button type="submit" name="submit" value="redirect" class="btn btn-primary">Сохранить изменения</button>
-                <a href="{{ url_for('system.show', id=id) }}" class="btn btn-secondary">Отмена</a>
+                {% if id %}
+                    <button type="submit" name="submit" value="redirect" class="btn btn-primary">Сохранить изменения</button>
+                    <a href="{{ url_for('system.show', id=id) }}" class="btn btn-secondary">Отмена</a>
+                {% else %}
+                    <button type="submit" name="submit" value="redirect" class="btn btn-primary">Добавить</button>
+                    <a href="{{ url_for('summary.show') }}" class="btn btn-secondary">Отмена</a>
+                {% endif %}
+
             </form>
         </div>
     </div>

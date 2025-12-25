@@ -182,32 +182,32 @@
                                 </td>
                                 <td class="text-center">
                                     {% if entity.min is not none %}
-                                        {{ entity.min }}
+                                        {{ entity.min|strip_trailing_zeros }}
                                     {% endif %}
                                 </td>
                                 <td class="text-center">
                                     {% if entity.max is not none %}
-                                        {{ entity.max }}
+                                        {{ entity.max|strip_trailing_zeros }}
                                     {% endif %}
                                 </td>
                                 <td class="text-center">
                                     {% if entity.amin is not none %}
-                                        {{ entity.amin }}
+                                        {{ entity.amin|strip_trailing_zeros }}
                                     {% endif %}
                                 </td>
                                 <td class="text-center">
                                     {% if entity.amax is not none %}
-                                        {{ entity.amax }}
+                                        {{ entity.amax|strip_trailing_zeros }}
                                     {% endif %}
                                 </td>
                                 <td class="text-center">
                                     {% if entity.bmin is not none %}
-                                        {{ entity.bmin }}
+                                        {{ entity.bmin|strip_trailing_zeros }}
                                     {% endif %}
                                 </td>
                                 <td class="text-center">
                                     {% if entity.bmax is not none %}
-                                        {{ entity.bmax }}
+                                        {{ entity.bmax|strip_trailing_zeros }}
                                     {% endif %}
                                 </td>
                                 <td class="text-center">

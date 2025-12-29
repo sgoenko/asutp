@@ -180,7 +180,7 @@ def prepare_data(tags_df, archive_df, selected_tags=None):
                 'marker': str(row.get('Marker', ''))
             })
         except Exception as e:
-            logger.exception(f"❌ grafana_mgr.prepare_data, Ошибка обработки строки: {e}")
+            logger.error(f"❌ grafana_mgr.prepare_data, Ошибка обработки строки: {e}")
             continue
     
     return grafana_data

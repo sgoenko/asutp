@@ -228,7 +228,7 @@ def api_list():
             'pages': data['pages']
         })
     except Exception as e:
-        logger.exception(f"❌ manual_bp.api_list: {e}")
+        logger.error(f"❌ manual_bp.api_list: {e}")
         return jsonify({
             'success': False,
             'message': str(e),

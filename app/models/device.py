@@ -59,7 +59,7 @@ class Device:
                     for resp in response:
                         self.software_list.append(Software(resp))
             except Exception as e:
-                logger.exception(f'❌ device.get_software_list: {e}')
+                logger.error(f'❌ device.get_software_list: {e}')
 
 
     def get_communication_list(self):
@@ -88,7 +88,7 @@ class Device:
                     for resp in response:
                         self.communication_list.append(Communication(resp))
             except Exception as e:
-                logger.exception(f'❌ device.get_communication_list: {e}')
+                logger.error(f'❌ device.get_communication_list: {e}')
 
 
 def get_by_id(id):
@@ -105,7 +105,7 @@ def get_by_id(id):
             """, id)
             return cursor.fetchone()            
         except Exception as e:
-            logger.exception(f'❌ device.get_by_id: {e}')
+            logger.error(f'❌ device.get_by_id: {e}')
             return None
 
 
@@ -137,7 +137,7 @@ def update(form, id):
             ))
             connection.commit()
         except Exception as e:
-            logger.exception(f'❌ device.update: {e}')
+            logger.error(f'❌ device.update: {e}')
             connection.rollback()
         finally:
             cursor.close()
@@ -165,7 +165,7 @@ def create(form):
             connection.commit()
             return device_id
         except Exception as e:
-            logger.exception(f'❌ device.create: {e}')
+            logger.error(f'❌ device.create: {e}')
             connection.rollback()
             return None
         finally:
@@ -191,7 +191,7 @@ def delete(device_id):
             connection.commit()
             return True
         except Exception as e:
-            logger.exception(f'❌ device.delete: {e}')
+            logger.error(f'❌ device.delete: {e}')
             connection.rollback()
             return False
 
@@ -208,7 +208,7 @@ def move_to_system(device_id, system_id):
             connection.commit()
             return True
         except Exception as e:
-            logger.exception(f'❌ device.move_to_system: {e}')
+            logger.error(f'❌ device.move_to_system: {e}')
             connection.rollback()
             return False
 
@@ -224,7 +224,7 @@ def get_communications(device_id):
             """, (device_id,))
             return cursor.fetchall()
         except Exception as e:
-            logger.exception(f'❌ device.get_communications: {e}')
+            logger.error(f'❌ device.get_communications: {e}')
             return None
 
 
@@ -239,7 +239,7 @@ def get_software(device_id):
             """, (device_id,))
             return cursor.fetchall()
         except Exception as e:
-            logger.exception(f'❌ device.get_software: {e}')
+            logger.error(f'❌ device.get_software: {e}')
             return None
         
 
@@ -267,7 +267,7 @@ def update_communications(device_id, communications_data):
             connection.commit()
             return True
         except Exception as e:
-            logger.exception(f'❌ device.update_communications: {e}')
+            logger.error(f'❌ device.update_communications: {e}')
             connection.rollback()
             return False
 
@@ -294,7 +294,7 @@ def update_software(device_id, software_data):
             connection.commit()
             return True
         except Exception as e:
-            logger.exception(f'❌ device.update_software: {e}')
+            logger.error(f'❌ device.update_software: {e}')
             connection.rollback()
             return False            
         
@@ -314,7 +314,7 @@ def delete_communications(device_id, communication_ids):
             connection.commit()
             return True
         except Exception as e:
-            logger.exception(f'❌ device.delete_communications: {e}')
+            logger.error(f'❌ device.delete_communications: {e}')
             connection.rollback()
             return False
 
@@ -334,6 +334,6 @@ def delete_software(device_id, software_ids):
             connection.commit()
             return True
         except Exception as e:
-            logger.exception(f'❌ device.delete_software: {e}')
+            logger.error(f'❌ device.delete_software: {e}')
             connection.rollback()
             return False        

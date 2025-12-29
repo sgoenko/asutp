@@ -107,7 +107,7 @@ def get_list(selected_department, selected_system, search_description, page=1, p
             }
             
         except Exception as e:
-            logger.exception(f'❌ application.get_list: {e}')
+            logger.error(f'❌ application.get_list: {e}')
             return {
                 'applications': [],
                 'total': 0,
@@ -138,7 +138,7 @@ def get_by_id(id):
 
             return application
         except Exception as e:
-            logger.exception(f'❌ application.get_by_id: {e}')
+            logger.error(f'❌ application.get_by_id: {e}')
             return None 
         finally:
             cursor.close()
@@ -174,7 +174,7 @@ def get_for_print(id):
 
             return application
         except Exception as e:
-            logger.exception(f'❌ application.get_for_print: {e}')
+            logger.error(f'❌ application.get_for_print: {e}')
             return None 
         finally:
             cursor.close()
@@ -215,7 +215,7 @@ def update(form, id):
             connection.commit()
             return True
         except Exception as e:
-            logger.exception(f'❌ application.update: {e}')
+            logger.error(f'❌ application.update: {e}')
             connection.rollback()
             return False
         finally:
@@ -249,7 +249,7 @@ def add(form):
             connection.commit()
             return id
         except Exception as e:
-            logger.exception(f'❌ application.add: {e}')
+            logger.error(f'❌ application.add: {e}')
             connection.rollback()
             return None
         finally:
@@ -268,7 +268,7 @@ def delete(id):
             connection.commit()
             return 1
         except Exception as e:
-            logger.exception(f'❌ application.delete: {e}')
+            logger.error(f'❌ application.delete: {e}')
             connection.rollback()
             return 0
         finally:

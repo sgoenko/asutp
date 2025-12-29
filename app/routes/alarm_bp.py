@@ -132,7 +132,7 @@ def dbf_to_sqlite(dbf_path, table_name='dbf_data'):
         return conn
         
     except Exception as e:
-        logger.exception(f"❌ alarm_bp.dbf_to_sqlite, Error reading DBF: {e}")
+        logger.error(f"❌ alarm_bp.dbf_to_sqlite, Error reading DBF: {e}")
         # Пробуем альтернативные кодировки
         alternative_encodings = ['cp1251', 'iso-8859-1', 'utf-8', 'windows-1251']
         

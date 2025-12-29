@@ -36,10 +36,10 @@ def check_db(app):
                         connection.execute(sqlalchemy.text(stmt))
                         connection.commit()
                     except Exception as e:
-                        logger.exception(f"❌ Ошибка в запросе: {stmt[:50]}...")
-                        logger.exception(f"❌ Тип ошибки: {type(e).__name__}, Сообщение: {str(e)}")
+                        logger.error(f"❌ Ошибка в запросе: {stmt[:50]}...")
+                        logger.error(f"❌ Тип ошибки: {type(e).__name__}, Сообщение: {str(e)}")
 
         except Exception as e:
-            logger.exception(f'❌ Ошибка при чтении файла с дампом базы данных: {e}')
+            logger.error(f'❌ Ошибка при чтении файла с дампом базы данных: {e}')
                     
     

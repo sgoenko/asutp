@@ -181,7 +181,7 @@ def get_list(selected_department, selected_system, search_model, search_position
             }
             
         except Exception as e:
-            logger.exception(f'❌ position.get_list: {e}')
+            logger.error(f'❌ position.get_list: {e}')
             return {
                 'positions': [],
                 'total': 0,
@@ -212,7 +212,7 @@ def get_by_id(id):
             set_limits(position, limits)
             return position
         except Exception as e:
-            logger.exception(f'❌ position.get_by_id: {e}')
+            logger.error(f'❌ position.get_by_id: {e}')
             return None 
 
 
@@ -270,7 +270,7 @@ def get_limits(id):
             connection.close()
             return scales
         except Exception as e:
-            logger.exception(f'❌ position.get_limits: {e}')
+            logger.error(f'❌ position.get_limits: {e}')
             return []                
 
 
@@ -313,7 +313,7 @@ def update(form, id):
             connection.commit()
             return True
         except Exception as e:
-            logger.exception(f'❌ position.update: {e}')
+            logger.error(f'❌ position.update: {e}')
             connection.rollback()
             return False
         finally:
@@ -344,7 +344,7 @@ def add_limit(limit_type, id, cursor, limit_id):
                         id, limit_id, limit_type.data
                     ))
         except Exception as e:
-            logger.exception(f'❌ position.add_limit: {e}')
+            logger.error(f'❌ position.add_limit: {e}')
 
 
 def add(form):
@@ -379,7 +379,7 @@ def add(form):
             connection.commit()
             return True
         except Exception as e:
-            logger.exception(f'❌ position.add: {e}')
+            logger.error(f'❌ position.add: {e}')
             connection.rollback()
             return False
         finally:
@@ -399,7 +399,7 @@ def delete(id):
             connection.commit()
             return 1
         except Exception as e:
-            logger.exception(f'❌ position.delete: {e}')
+            logger.error(f'❌ position.delete: {e}')
             connection.rollback()
             return 0
         finally:

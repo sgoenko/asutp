@@ -47,7 +47,7 @@ def read_dbf_file(file_path):
         except UnicodeDecodeError:
             continue
         except Exception as e:
-            logger.exception(f"❌ Ошибка с кодировкой {encoding}: {e}")
+            logger.error(f"❌ Ошибка с кодировкой {encoding}: {e}")
             continue
     
     raise ValueError("Не удалось прочитать DBF файл с доступными кодировками")
@@ -66,7 +66,7 @@ def index():
     try:
         data_sets = grafana_mgr.get_data_sets()
     except Exception as e:
-        logger.exception(f"❌ Ошибка получения наборов данных: {e}")
+        logger.error(f"❌ Ошибка получения наборов данных: {e}")
     
     return render_template('trend/prepare.html', 
                          dbf_support=DBF_SUPPORT,
@@ -277,10 +277,10 @@ def cleanup_previous_temp_files(user_id=None):
                     os.unlink(file_path)
                     logger.info(f"✅ Удален временный файл пользователя {user_id}: {file_path}")
                 except Exception as e:
-                    logger.exception(f"❌ Ошибка удаления файла {file_path}: {e}")
+                    logger.error(f"❌ Ошибка удаления файла {file_path}: {e}")
                     
     except Exception as e:
-        logger.exception(f"❌ Ошибка при очистке временных файлов пользователя {user_id}: {e}")
+        logger.error(f"❌ Ошибка при очистке временных файлов пользователя {user_id}: {e}")
 
 
 @trend_bp.route('/cleanup-temp-files', methods=['POST'])

@@ -120,7 +120,7 @@ def get_list(selected_department, selected_system, search_tag_name, search_name,
                 'pages': (total_count + per_page - 1) // per_page  # Округление вверх
             }
         except Exception as e:
-            logger.exception(f'❌ log_position.get_list: {e}')
+            logger.error(f'❌ log_position.get_list: {e}')
             return {
                 'positions': [],
                 'total': 0,
@@ -151,7 +151,7 @@ def get_by_id(id):
 
             return position
         except Exception as e:
-            logger.exception(f'❌ log_position.get_by_id: {e}')
+            logger.error(f'❌ log_position.get_by_id: {e}')
             return None 
         finally:
             cursor.close()
@@ -179,7 +179,7 @@ def update(form, id):
             connection.commit()
             return True
         except Exception as e:
-            logger.exception(f'❌ log_position.update: {e}')
+            logger.error(f'❌ log_position.update: {e}')
             connection.rollback()
             return False
         finally:
@@ -205,7 +205,7 @@ def add(form):
             connection.commit()
             return id
         except Exception as e:
-            logger.exception(f'❌ log_position.add: {e}')
+            logger.error(f'❌ log_position.add: {e}')
             connection.rollback()
             return None
         finally:
@@ -223,7 +223,7 @@ def delete(id):
             connection.commit()
             return 1
         except Exception as e:
-            logger.exception(f'❌ log_position.dalete: {e}')
+            logger.error(f'❌ log_position.dalete: {e}')
             connection.rollback()
             return 0
         finally:

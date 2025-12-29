@@ -29,7 +29,7 @@ def upload_file(file, bucket_name, folder_path, time)->str:
         logger.info("✅ Подключение к MinIO успешно")
         
     except Exception as e:
-        logger.exception(f"❌ Ошибка подключения к MinIO: {e}")
+        logger.error(f"❌ Ошибка подключения к MinIO: {e}")
         return None
     
     try:
@@ -75,10 +75,10 @@ def upload_file(file, bucket_name, folder_path, time)->str:
         return file_uid
         
     except S3Error as e:
-        logger.exception(f"❌ Ошибка MinIO: {e}")
+        logger.error(f"❌ Ошибка MinIO: {e}")
         return None
     except Exception as e:
-        logger.exception(f"❌ Ошибка: {e}")
+        logger.error(f"❌ Ошибка: {e}")
         return None
 
 
@@ -116,19 +116,19 @@ def download_file_by_uid(target_uid, original_bucket_name="changelog"):
                         
                         return file_data, original_filename, content_type
                 except Exception as tag_error:
-                    logger.exception(f"⚠️ Ошибка при чтении тегов объекта {obj.object_name}: {tag_error}")
+                    logger.error(f"⚠️ Ошибка при чтении тегов объекта {obj.object_name}: {tag_error}")
                     continue
         except Exception as e:
-            logger.exception(f"❌ Ошибка при поиске файла: {e}")
+            logger.error(f"❌ Ошибка при поиске файла: {e}")
         
         logger.error(f"❌ Файл с UID '{target_uid}' не найден в бакете {safe_bucket_name}")
         return None, None, None
             
     except S3Error as e:
-        logger.exception(f"❌ Ошибка MinIO: {e}")
+        logger.error(f"❌ Ошибка MinIO: {e}")
         return None, None, None
     except Exception as e:
-        logger.exception(f"❌ Ошибка: {e}")
+        logger.error(f"❌ Ошибка: {e}")
         return None, None, None
 
 
@@ -155,17 +155,17 @@ def delete_file_by_uid(target_uid, original_bucket_name="changelog"):
                     logger.info(f"✅ Файл удален из MinIO: {safe_bucket_name}/{obj.object_name}")
                     return True
             except Exception as tag_error:
-                logger.exception(f"⚠️ Ошибка при чтении тегов объекта {obj.object_name}: {tag_error}")
+                logger.error(f"⚠️ Ошибка при чтении тегов объекта {obj.object_name}: {tag_error}")
                 continue
         
         logger.error(f"❌ Файл с UID '{target_uid}' не найден для удаления")
         return False
             
     except S3Error as e:
-        logger.exception(f"❌ Ошибка MinIO при удалении: {e}")
+        logger.error(f"❌ Ошибка MinIO при удалении: {e}")
         return False
     except Exception as e:
-        logger.exception(f"❌ Ошибка при удалении: {e}")
+        logger.error(f"❌ Ошибка при удалении: {e}")
         return False
 
 def make_it_safe(original_name):

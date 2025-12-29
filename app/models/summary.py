@@ -71,5 +71,5 @@ def get(selected_department, description, phone_number, building, inv_number, co
             return system_list
             
         except Exception as e:
-            logger.exception(f'❌ SystemForSummary.get: {e}')
+            logger.error(f'❌ SystemForSummary.get: {e}')
             return "[]"

@@ -108,7 +108,7 @@ def get_all(end_time, search_uid, search_title, page=1, per_page=50):
                 'pages': (total_count + per_page - 1) // per_page  # Округление вверх
             }
         except Exception as e:
-            logger.exception(f'❌ manual.get_all: {e}')
+            logger.error(f'❌ manual.get_all: {e}')
             return {
                 'items': [],
                 'total': 0,
@@ -131,7 +131,7 @@ def get_by_id(id):
             """, (id,))
             return cursor.fetchone()
         except Exception as e:
-            logger.exception(f'❌ manual.get_by_id: {e}')
+            logger.error(f'❌ manual.get_by_id: {e}')
             return None      
         finally:
             cursor.close()
@@ -144,7 +144,7 @@ def delete(id):
             cursor.execute("DELETE FROM user_manual WHERE id = %s", (id,))
             connection.commit()
         except Exception as e:
-            logger.exception(f'❌ manual.delete: {e}')
+            logger.error(f'❌ manual.delete: {e}')
             connection.rollback()
         finally:
             cursor.close()
@@ -197,7 +197,7 @@ def update(form, id, file_name=None, file_uid=None, pdf_name=None, pdf_uid=None)
             ))
             connection.commit()
         except Exception as e:
-            logger.exception(f'❌ manual.uodate: {e}')
+            logger.error(f'❌ manual.uodate: {e}')
             connection.rollback()
         finally:
             cursor.close()
@@ -216,7 +216,7 @@ def add(form, file_name=None, file_uid=None, pdf_name=None, pdf_uid=None):
             connection.commit()
             return id
         except Exception as e:
-            logger.exception(f'❌ manual.add: {e}')
+            logger.error(f'❌ manual.add: {e}')
             connection.rollback()
             return None
         finally:

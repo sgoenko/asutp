@@ -26,7 +26,7 @@ def get_by_id(id):
                 return User(user_data)
             return None
         except Exception as e:
-            logger.exception(f'❌ User.get_by_id: {e}')
+            logger.error(f'❌ User.get_by_id: {e}')
             return None
 
 
@@ -43,7 +43,7 @@ def get_by_login(login):
                 return User(user_data)
             return None
         except Exception as e:
-            logger.exception(f'❌ User.get_by_login: {e}')
+            logger.error(f'❌ User.get_by_login: {e}')
             return None
 
 
@@ -61,7 +61,7 @@ def set_password(id, password):
             connection.close()
             return 1
         except Exception as e:
-            logger.exception(f'❌ User.set_password: {e}')
+            logger.error(f'❌ User.set_password: {e}')
             return 0        
 
         
@@ -82,5 +82,5 @@ def update_profile(id, form):
             connection.close()
             return 1
         except Exception as e:
-            logger.exception(f'❌ User.update_profile: {e}')
+            logger.error(f'❌ User.update_profile: {e}')
             return 0

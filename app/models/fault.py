@@ -81,7 +81,7 @@ def get_all(start_time, end_time, selected_department, selected_system, selected
                 log.append(Fault(resp))
             return log
         except Exception as e:
-            logger.exception(f'❌ fault.get_all: {e}')
+            logger.error(f'❌ fault.get_all: {e}')
             return []
         finally:
             cursor.close()
@@ -115,7 +115,7 @@ def add(fault_data):
             ))
             connection.commit()
         except Exception as e:
-            logger.exception(f'❌ fault.add: {e}')
+            logger.error(f'❌ fault.add: {e}')
             connection.rollback()
             raise
         finally:
@@ -152,7 +152,7 @@ def update(fault_data, id):
             ))
             connection.commit()
         except Exception as e:
-            logger.exception(f'❌ fault.update: {e}')
+            logger.error(f'❌ fault.update: {e}')
             connection.rollback()
             raise
         finally:
@@ -178,7 +178,7 @@ def get_by_id(id):
             """, id)
             return cursor.fetchone()            
         except Exception as e:
-            logger.exception(f'❌ fault.get_by_id: {e}')
+            logger.error(f'❌ fault.get_by_id: {e}')
             return None
         finally:
             cursor.close()
@@ -192,7 +192,7 @@ def delete(id):
             connection.commit()
         except Exception as e:
             connection.rollback()
-            logger.exception(f'❌ fault.delete: {e}')
+            logger.error(f'❌ fault.delete: {e}')
         finally:
             cursor.close()
 

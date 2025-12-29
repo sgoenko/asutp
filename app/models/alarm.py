@@ -52,7 +52,7 @@ def get_all(start_time, end_time, position, description, alarm_type):
                     sql += " AND (STR_TO_DATE(CONCAT(a.Date, ' ', a.Time), '%%Y-%%m-%%d %%H:%%i:%%s') > %s) "
                     params.append(start_dt)
                 except ValueError as e:
-                    logger.exception(f'❌ alarm.get_all, Ошибка парсинга начальной даты: {e}')
+                    logger.error(f'❌ alarm.get_all, Ошибка парсинга начальной даты: {e}')
                     pass
 
             if end_time:
@@ -61,7 +61,7 @@ def get_all(start_time, end_time, position, description, alarm_type):
                     sql += " AND (STR_TO_DATE(CONCAT(a.Date, ' ', a.Time), '%%Y-%%m-%%d %%H:%%i:%%s') < %s) "
                     params.append(end_dt)
                 except ValueError as e:
-                    logger.exception(f'❌ alarm.get_all, Ошибка парсинга конечной даты: {e}')
+                    logger.error(f'❌ alarm.get_all, Ошибка парсинга конечной даты: {e}')
                     pass
             
             if position:
@@ -90,7 +90,7 @@ def get_all(start_time, end_time, position, description, alarm_type):
                 alarms.append(Alarm(resp))
             return alarms
         except Exception as e:
-            logger.exception(f'❌ alarm.get_all, Ошибка получения данных: {e}')
+            logger.error(f'❌ alarm.get_all, Ошибка получения данных: {e}')
             return []
 
 def update_all(rows):
@@ -108,6 +108,6 @@ def update_all(rows):
 
             return True
         except Exception as e:
-            logger.exception(f'❌ alarm.update_all: {e}')
+            logger.error(f'❌ alarm.update_all: {e}')
             return False
             

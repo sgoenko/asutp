@@ -134,7 +134,7 @@ def get_all(start_time, end_time, selected_department, selected_system, selected
                 'pages': (total_count + per_page - 1) // per_page  # Округление вверх
             }
         except Exception as e:
-            logger.exception(f'❌ changelog.get_all: {e}')
+            logger.error(f'❌ changelog.get_all: {e}')
             return {
                 'items': [],
                 'total': 0,
@@ -161,7 +161,7 @@ def get_developers_by_system(system_id):
             """, (system_id,))
             return cursor.fetchall()            
         except Exception as e:
-            logger.exception(f'❌ changelog.get_developers_by_system: {e}')
+            logger.error(f'❌ changelog.get_developers_by_system: {e}')
             return "[]"
                     
 def get_by_id(id):
@@ -174,7 +174,7 @@ def get_by_id(id):
             """, (id,))
             return cursor.fetchone()
         except Exception as e:
-            logger.exception(f'❌ changelog.get_by_id: {e}')
+            logger.error(f'❌ changelog.get_by_id: {e}')
             return None      
         finally:
             cursor.close()
@@ -214,7 +214,7 @@ def update(form, id):
             ))
             connection.commit()
         except Exception as e:
-            logger.exception(f'❌ changelog.update: {e}')
+            logger.error(f'❌ changelog.update: {e}')
             connection.rollback()
         finally:
             cursor.close()
@@ -236,7 +236,7 @@ def add(form, file_name=None, file_uid=None):
                     file_name, file_uid))
             connection.commit()
         except Exception as e:
-            logger.exception(f'❌ changelog.add: {e}')
+            logger.error(f'❌ changelog.add: {e}')
             connection.rollback()
         finally:
             cursor.close()

@@ -2,6 +2,8 @@ import os
 from flask import Flask
 from flask_wtf.csrf import CSRFProtect
 
+from .filters import strip_trailing_zeros
+
 from .routes.fault_bp import fault_bp
 from .routes.alarm_bp import alarm_bp
 from .routes.device_bp import device_bp
@@ -49,23 +51,6 @@ def create_app():
     def inject_version():
         return dict(app_version=os.getenv('APP_VERSION'))
 
-    @app.template_filter('strip_trailing_zeros')
-    def strip_trailing_zeros(value):
-        if value is None:
-            return ''
-        
-        def process_single_value(val):
-            try:
-                num = float(val)
-                s = str(num)
-                return s.rstrip('0').rstrip('.') if '.' in s else s
-            except (ValueError, TypeError):
-                return str(val) if val is not None else ''
-        
-        if isinstance(value, str) and '/' in value:
-            parts = [process_single_value(part.strip()) for part in value.split('/')]
-            return ' / '.join(parts)
-        
-        return process_single_value(value)
-
+    app.jinja_env.filters['strip_trailing_zeros'] = strip_trailing_zeros
+    
     return app

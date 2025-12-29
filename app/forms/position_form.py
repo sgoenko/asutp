@@ -5,7 +5,7 @@ from wtforms.validators import DataRequired, ValidationError, Optional
 
 def NotEqualTo(fieldname, message=None):
     if message is None:
-        message = 'Значение не должно совпадать'
+        message = 'значение не должно совпадать'
 
     def _not_equal_to(form, field):
         other_field = getattr(form, fieldname)
@@ -24,13 +24,13 @@ class PositionForm(FlaskForm):
     min = FloatField('Шкала, минимум', validators=[Optional()])
     bmin = FloatField('Блокировка, минимум', validators=[Optional()])
     smin1 = FloatField('Сигнализация, минимум, 1', validators=[Optional()])
-    smin2 = FloatField('Сигнализация, минимум, 2', validators=[Optional(), NotEqualTo('smin1')])
+    smin2 = FloatField('Сигнализация, минимум, 2', validators=[Optional(), NotEqualTo('smin1', 'не должно совпадать c Сигнализация, минимум, 1')])
     rmin = FloatField('Регламент, минимум', validators=[Optional()])
     rmax = FloatField('Регламент, максимум', validators=[Optional()])
     smax1 = FloatField('Сигнализация, максимум, 1', validators=[Optional()])
-    smax2 = FloatField('Сигнализация, максимум, 2', validators=[Optional(), NotEqualTo('smax1')])
+    smax2 = FloatField('Сигнализация, максимум, 2', validators=[Optional(), NotEqualTo('smax1', 'не должно совпадать c Сигнализация, максимум, 1')])
     bmax1 = FloatField('Блокировка, максимум, 1', validators=[Optional()])
-    bmax2 = FloatField('Блокировка, максимум, 2', validators=[Optional(), NotEqualTo('bmax1')])
+    bmax2 = FloatField('Блокировка, максимум, 2', validators=[Optional(), NotEqualTo('bmax1', 'не должно совпадать c Блокировка, максимум, 1')])
     max = FloatField('Шкала, максимум', validators=[Optional()])
     submit = SubmitField('Сохранить')
 

@@ -165,12 +165,18 @@ def add():
     qualifiers = get_qualifiers()
     form.qualifier_id.choices = [(row['id'], f"{row['description']}") for row in qualifiers]
     
+    system_id = None
+    if request.method == 'POST':
+        system_id = request.form.get('system_id', type=int)
+    elif request.method == 'GET':
+        system_id = selected_system
+    
+    if system_id:
+        devices = system.get_connected_devices(system_id)
+        form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
+    
     if request.method == 'GET':
         form.select_system(selected_system)
-        
-        if selected_system:
-            devices = system.get_connected_devices(selected_system)
-            form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     
     if form.validate_on_submit():
         if form.channel.data is None:
@@ -181,9 +187,6 @@ def add():
             return redirect(PositionFilterManager.build_url('show'))
         else:
             form.channel.errors += ('Канал занят',)
-            if form.system_id.data:
-                devices = system.get_connected_devices(form.system_id.data)
-                form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     
     return render_template('position/edit_position.html', 
                            form=form,
@@ -204,13 +207,25 @@ def edit(id):
         systems = get_systems()
     
     form.system_id.choices = [(row['id'], f"{row['department']}, {row['title']}") for row in systems]
-    form.device_id.choices = []
+    form.device_id.choices = []  
     
     units = get_units()
     form.unit_id.choices = [(row['id'], f"{row['abbreviation']}, {row['name']}") for row in units]
     
     qualifiers = get_qualifiers()
     form.qualifier_id.choices = [(row['id'], f"{row['description']}") for row in qualifiers]
+    
+    system_id = None
+    if request.method == 'POST':
+        system_id = request.form.get('system_id', type=int)
+    elif request.method == 'GET':
+        record = position.get_by_id(id)
+        if record:
+            system_id = record['system_id']
+    
+    if system_id:
+        devices = system.get_connected_devices(system_id)
+        form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     
     if request.method == 'GET':
         record = position.get_by_id(id)
@@ -219,10 +234,6 @@ def edit(id):
             return redirect(PositionFilterManager.build_url('show'))
         
         form.populate_from_record(record)
-        
-        if form.system_id.data:
-            devices = system.get_connected_devices(form.system_id.data)
-            form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     
     if form.validate_on_submit():
         if form.channel.data is None:
@@ -233,9 +244,6 @@ def edit(id):
             return redirect(PositionFilterManager.build_url('show'))
         else:
             form.channel.errors += ('Канал занят',)
-            if form.system_id.data:
-                devices = system.get_connected_devices(form.system_id.data)
-                form.device_id.choices = [(row['id'], f"{row['rack']}, {row['slot']}, {row['device']}") for row in devices]
     
     return render_template('position/edit_position.html', 
                            edit=True,

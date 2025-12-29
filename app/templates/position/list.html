@@ -13,8 +13,7 @@
                     <button id="toggleFiltersBtn" class="btn btn-sm btn-outline-primary me-2" title="Фильтры">
                         <i class="bi bi-funnel"></i>
                     </button>
-                    <a href="{{ url_for('position.add', page=pagination.page-1, department=selected_department, system=selected_system, 
-                                        model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}" 
+                    <a href="{{ position_url('add') }}" 
                         class="btn btn-sm btn-outline-success" title="Добавить позицию">
                         <i class="bi bi-plus-lg"></i>
                     </a>
@@ -27,8 +26,7 @@
                         <ul class="pagination pagination-sm mb-0">
                             {% if pagination.page > 1 %}
                             <li class="page-item">
-                                <a class="page-link" href="{{ url_for('position.show', page=pagination.page-1, department=selected_department, system=selected_system, 
-                                                    model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}" title="Предыдущая">
+                                <a class="page-link" href="{{ position_url(page=pagination.page-1) }}" title="Предыдущая">
                                     <i class="bi bi-chevron-left"></i>
                                 </a>
                             </li>
@@ -37,16 +35,14 @@
                             {% for page_num in range(1, pagination.pages + 1) %}
                                 {% if page_num >= pagination.page - 2 and page_num <= pagination.page + 2 %}
                                 <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
-                                    <a class="page-link" href="{{ url_for('position.show', page=page_num, department=selected_department, system=selected_system, 
-                                                    model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}">{{ page_num }}</a>
+                                    <a class="page-link" href="{{ position_url(page=page_num) }}">{{ page_num }}</a>
                                 </li>
                                 {% endif %}
                             {% endfor %}
                             
                             {% if pagination.page < pagination.pages %}
                             <li class="page-item">
-                                <a class="page-link" href="{{ url_for('position.show', page=pagination.page+1, department=selected_department, system=selected_system, 
-                                                    model=search_model, position=search_position, description=search_description, filters_hidden=filters_hidden) }}" title="Следующая">
+                                <a class="page-link" href="{{ position_url(page=pagination.page+1) }}" title="Следующая">
                                     <i class="bi bi-chevron-right"></i>
                                 </a>
                             </li>
@@ -77,7 +73,7 @@
                                 <select class="form-select" id="department" name="department">
                                     <option value="">Все</option>
                                     {% for dep in departments %}
-                                    <option value="{{ dep.id }}" {% if dep.id == selected_department %}selected{% endif %}>{{ dep.name }}</option>
+                                    <option value="{{ dep.id }}" {% if position_filters().department == dep.id %}selected{% endif %}>{{ dep.name }}</option>
                                     {% endfor %}
                                 </select>
                             </div>
@@ -86,24 +82,24 @@
                                 <select class="form-select" id="system" name="system">
                                     <option value="">Все</option>
                                     {% for sys in systems %}
-                                    <option value="{{ sys.id }}" {% if sys.id == selected_system %}selected{% endif %}>{{ sys.title }}</option>
+                                    <option value="{{ sys.id }}" {% if position_filters().system == sys.id %}selected{% endif %}>{{ sys.title }}</option>
                                     {% endfor %}
                                 </select>
                             </div>
                             <div class="col-md-2" style="width: 180px;">
                                 <label for="model" class="form-label">Модуль</label>
                                 <input type="text" class="form-control" id="model" name="model" 
-                                    placeholder="..." value="{{ search_model }}">
+                                    placeholder="..." value="{{ position_filters().model }}">
                             </div>
                             <div class="col-md-2" style="width: 180px;">
                                 <label for="position" class="form-label">Позиция</label>
                                 <input type="text" class="form-control" id="position" name="position" 
-                                    placeholder="..." value="{{ search_position }}">
+                                    placeholder="..." value="{{ position_filters().position }}">
                             </div>
                             <div class="col-md-2" style="width: 400px;">
                                 <label for="description" class="form-label">Описание</label>
                                 <input type="text" class="form-control" id="description" name="description" 
-                                    placeholder="..." value="{{ search_description }}">
+                                    placeholder="..." value="{{ position_filters().description }}">
                             </div>
                             <div class="col-md-2 d-flex align-items-end">
                                 <button type="submit" class="btn btn-primary me-2">Применить</button>
@@ -124,7 +120,7 @@
                             <th class="text-center">R</th>
                             <th class="text-center">S</th>
                             <th class="text-center">C</th>
-                            <th class="text-center">Уточнитель</th>
+                            <th class="text-center">Прим</th>
                             <th class="text-center">Позиция</th>
                             <th class="text-center">Описание</th>
                             <th class="text-center">Ед.Изм</th>
@@ -167,13 +163,7 @@
                                         {{ entity.qualifier }}
                                     {% endif %}
                                 </td>
-                                <td class="text-center">
-                                    {% if entity.device_id and entity.device_id|int == selected_device|int %}
-                                        <strong>{{ entity.position }}</strong>
-                                    {% else %}
-                                        {{ entity.position }}
-                                    {% endif %}
-                                </td>                                
+                                <td class="text-center">{{ entity.position }}</td>
                                 <td>{{ entity.description }}</td>
                                 <td class="text-center">
                                     {% if entity.abbreviation is not none %}
@@ -211,14 +201,13 @@
                                     {% endif %}
                                 </td>
                                 <td class="text-center">
-                                    <a href="{{ url_for('position.edit', id=entity.id, system=selected_system, department=selected_department, page=pagination.page, 
-                                                    model=search_model, position=search_position, description=search_description) }}" 
+                                    <a href="{{ position_url('edit', id=entity.id) }}" 
                                         class="btn btn-sm btn-primary mr-2 edit-position-btn" 
                                         title="Редактировать позицию"
                                         data-page="{{ pagination.page }}">
                                             <i class="bi bi-pencil-square fs-6" opacity-50></i>
                                     </a>
-                                    <form action="{{ url_for('position.delete', id=entity.id, system=selected_system, department=selected_department) }}" method="POST" style="display: inline;">
+                                    <form action="{{ position_url('delete', id=entity.id) }}" method="POST" style="display: inline;">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                                         <button type="button" class="btn btn-sm btn-danger" title="Удалить позицию"
                                                 onclick="confirmDelete(this.form, 'позицию {{ entity.position }}')">

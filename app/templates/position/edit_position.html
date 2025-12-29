@@ -34,19 +34,13 @@
     <div class="row">
         <div class="col-md-8">
         {% if edit %}
-            <form method="POST" action="{{ url_for('position.edit', id=id, page=current_page, system=selected_system, department=selected_department, 
-                                            model=search_model, position=search_position, description=search_description) }}">
+            <form method="POST" action="{{ position_url('edit', id=id) }}">
         {% else %}
-            <form method="POST" action="{{ url_for('position.add', page=current_page, system=selected_system, department=selected_department, 
-                                            model=search_model, position=search_position, description=search_description) }}">
+            <form method="POST" action="{{ position_url('add') }}">
         {% endif %}
                 {{ form.csrf_token }}
                 {{ form.hidden_tag() }}
                 
-                <input type="hidden" name="system" value="{{ selected_system }}">
-                <input type="hidden" name="department" value="{{ selected_department }}">
-                <input type="hidden" name="current_page" value="{{ current_page }}">
-
                 <div class="form-group">
 					<div class="row">
                         <div class="col-9">
@@ -301,8 +295,7 @@
                 {% else %}
                     <button type="submit" name="submit" value="redirect" class="btn btn-primary">Добавить позицию</button>
                 {% endif %}
-                    <a href="{{ url_for('position.show', page=current_page, system=selected_system, department=selected_department, 
-                                model=search_model, position=search_position, description=search_description) }}" class="btn btn-secondary">Отмена</a>
+                    <a href="{{ position_url() }}" class="btn btn-secondary">Отмена</a>
             </form>
         </div>
     </div>

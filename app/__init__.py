@@ -38,7 +38,7 @@ def create_app():
     
     app.secret_key = '4kJ1nHICNk20fbdjDl1Z21XQBRk8WU1WsfOYUHPjsFQ'
     # Инициализация CSRF защиты
-    csrf = CSRFProtect(app)
+    CSRFProtect(app)
 
     # Настройка Flask-Login
     login_manager.init_app(app)

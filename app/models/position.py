@@ -144,6 +144,9 @@ def get_list(selected_department, selected_system, selected_qualifier, search_mo
             FROM teh_pos
             LEFT JOIN unit ON teh_pos.unit_id = unit.id 
             LEFT JOIN system ON teh_pos.system_id = system.id 
+            LEFT JOIN device ON teh_pos.device_id = device.id   
+            LEFT JOIN teh_pos_qualifier ON teh_pos.qualifier_id = teh_pos_qualifier.id   
+            LEFT JOIN part ON device.part_id = part.id   
             INNER JOIN subdep ON system.subdep_id = subdep.id
             INNER JOIN department ON subdep.department_id = department.id
             WHERE 1=1
@@ -157,14 +160,14 @@ def get_list(selected_department, selected_system, selected_qualifier, search_mo
                 count_query += " AND system.id = %s"
                 count_params.append(selected_system)
             if selected_qualifier:
-                query += " AND teh_pos_qualifier.id = %s"
-                params.append(selected_qualifier)
+                count_query += " AND teh_pos_qualifier.id = %s"
+                count_params.append(selected_qualifier)
             if search_position:
                 count_query += " AND teh_pos.name LIKE %s"
                 count_params.append(f"%{search_position}%")
             if search_model:
-                query += " AND part.model LIKE %s"
-                params.append(f"%{search_model}%")
+                count_query += " AND part.model LIKE %s"
+                count_params.append(f"%{search_model}%")
             if search_description:
                 count_query += " AND teh_pos.description LIKE %s"
                 count_params.append(f"%{search_description}%")

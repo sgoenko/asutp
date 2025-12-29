@@ -15,11 +15,11 @@ def test_strip_trailing_zeros_filter(app):
         assert strip_trailing_zeros(0.0) == "0"
         
         # Тест 2: Значения с разделителем '/'
-        assert strip_trailing_zeros("74.0000/77.0000") == "74 / 77"
-        assert strip_trailing_zeros("12.34000/15.5000") == "12.34 / 15.5"
-        assert strip_trailing_zeros("12.000/13.000") == "12 / 13"
-        assert strip_trailing_zeros("10.0/20.0") == "10 / 20"
-        assert strip_trailing_zeros("5.50/7.00") == "5.5 / 7"
+        assert strip_trailing_zeros("74.0000/  77.0000") == "74 / 77"
+        assert strip_trailing_zeros("12.34000  /15.5000") == "12.34 / 15.5"
+        assert strip_trailing_zeros("12.000 / 13.000") == "12 / 13"
+        assert strip_trailing_zeros("10.0/ 20.0") == "10 / 20"
+        assert strip_trailing_zeros("5.50 /7.00") == "5.5 / 7"
         assert strip_trailing_zeros("100/200.000") == "100 / 200"
         
         # Тест 3: Крайние случаи

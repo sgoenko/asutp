@@ -21,6 +21,7 @@ class PositionFilterManager:
         session[cls.SESSION_KEY] = {
             'department': request.args.get('department', type=int),
             'system': request.args.get('system', type=int),
+            'qualifier': request.args.get('qualifier', type=int),
             'model': request.args.get('model', '').strip(),
             'position': request.args.get('position', '').strip(),
             'description': request.args.get('description', '').strip(),
@@ -43,7 +44,7 @@ class PositionFilterManager:
             args = cls.get_filters().copy()
             args['page'] = kwargs.get('page', cls.get_page())
             # Переопределяем только те фильтры, которые явно указаны
-            for key in ['department', 'system', 'model', 'position', 'description', 'filters_hidden']:
+            for key in ['department', 'system', 'qualifier', 'model', 'position', 'description', 'filters_hidden']:
                 if key in kwargs:
                     args[key] = kwargs[key]
         else:
@@ -78,6 +79,7 @@ def show():
     
     selected_department = filters.get('department')
     selected_system = filters.get('system')
+    selected_qualifier = filters.get('qualifier')
     search_model = filters.get('model', '')
     search_position = filters.get('position', '')
     search_description = filters.get('description', '')
@@ -85,6 +87,7 @@ def show():
     
     departments = get_departments()
     systems = get_systems(selected_department)
+    qualifiers = get_qualifiers()
     
     user = developer.get_by_id(current_user.id)
     per_page = user.per_page
@@ -92,6 +95,7 @@ def show():
     result = position.get_list(
         selected_department, 
         selected_system, 
+        selected_qualifier,
         search_model, 
         search_position, 
         search_description, 
@@ -103,6 +107,7 @@ def show():
                            list=result['positions'], 
                            departments=departments,
                            systems=systems,
+                           qualifiers=qualifiers,
                            filters_hidden=filters_hidden,
                            pagination=result)
 

@@ -39,7 +39,7 @@ class EditPosition:
         return self.__dict__
 
 
-def get_list(selected_department, selected_system, search_model, search_position, search_description, page=1, per_page=100):
+def get_list(selected_department, selected_system, selected_qualifier, search_model, search_position, search_description, page=1, per_page=100):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -115,6 +115,9 @@ def get_list(selected_department, selected_system, search_model, search_position
             if selected_system:
                 query += " AND system.id = %s"
                 params.append(selected_system)
+            if selected_qualifier:
+                query += " AND teh_pos_qualifier.id = %s"
+                params.append(selected_qualifier)
             if search_model:
                 query += " AND part.model LIKE %s"
                 params.append(f"%{search_model}%")
@@ -153,6 +156,9 @@ def get_list(selected_department, selected_system, search_model, search_position
             if selected_system:
                 count_query += " AND system.id = %s"
                 count_params.append(selected_system)
+            if selected_qualifier:
+                query += " AND teh_pos_qualifier.id = %s"
+                params.append(selected_qualifier)
             if search_position:
                 count_query += " AND teh_pos.name LIKE %s"
                 count_params.append(f"%{search_position}%")

@@ -17,7 +17,7 @@ class PositionForm(FlaskForm):
     system_id = SelectField('Система', coerce=int, validators=[DataRequired()])
     device_id = SelectField('Корзина, слот, модуль', coerce=int, validators=[Optional()])
     channel = IntegerField('Канал', validators=[Optional()])
-    qualifier_id = SelectField('Уточнитель', coerce=int, validators=[Optional()])
+    qualifier_id = SelectField('Примечание', coerce=int, validators=[Optional()])
     name = StringField('Позиция', validators=[Optional()])
     description = StringField('Наименование', validators=[DataRequired()])
     unit_id = SelectField('Единицы измерения', coerce=int, validators=[Optional()])

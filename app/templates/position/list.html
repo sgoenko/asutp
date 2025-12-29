@@ -91,6 +91,15 @@
                                 <input type="text" class="form-control" id="model" name="model" 
                                     placeholder="..." value="{{ position_filters().model }}">
                             </div>
+                            <div class="col-md-2" style="width: 140px;">
+                                <label for="qualifier" class="form-label">Примечание</label>
+                                <select class="form-select" id="qualifier" name="qualifier">
+                                    <option value="">Все</option>
+                                    {% for q in qualifiers %}
+                                    <option value="{{ q.id }}" {% if position_filters().qualifier == q.id %}selected{% endif %}>{{ q.description }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
                             <div class="col-md-2" style="width: 180px;">
                                 <label for="position" class="form-label">Позиция</label>
                                 <input type="text" class="form-control" id="position" name="position" 
@@ -120,7 +129,7 @@
                             <th class="text-center">R</th>
                             <th class="text-center">S</th>
                             <th class="text-center">C</th>
-                            <th class="text-center">Прим</th>
+                            <th class="text-center">Примечание</th>
                             <th class="text-center">Позиция</th>
                             <th class="text-center">Описание</th>
                             <th class="text-center">Ед.Изм</th>

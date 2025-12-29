@@ -1,6 +1,5 @@
 from flask import render_template, request
 from flask import Blueprint
-import json
 
 from ..models.common import get_departments, get_storage_id
 import app.models.summary as summary
@@ -37,9 +36,5 @@ def show():
                            inv_number=inv_number,
                            comm_address=comm_address,
                            filters_hidden=filters_hidden)
-
-@summary_bp.route("/get")
-def get():
-    return json.dumps(get_summary(), cls=CustomEncoder, ensure_ascii=False)
 
 

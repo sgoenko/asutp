@@ -1,3 +1,4 @@
+import os
 from flask import Flask
 from flask_wtf.csrf import CSRFProtect
 
@@ -44,6 +45,10 @@ def create_app():
     login_manager.init_app(app)
     login_manager.login_view = 'user.login'    
     
+    @app.context_processor
+    def inject_version():
+        return dict(app_version=os.getenv('APP_VERSION'))
+
     @app.template_filter('strip_trailing_zeros')
     def strip_trailing_zeros(value):
         if value is None:

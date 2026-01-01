@@ -17,3 +17,10 @@ def strip_trailing_zeros(value):
     
     return process_single_value(value)
 
+def hide_no_value(value):
+    """Функция фильтра для скрытия значений 'Нет'"""
+    if value is None:
+        return ''
+    if value == "Нет":
+        return ''
+    return value

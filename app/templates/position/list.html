@@ -168,9 +168,7 @@
                                     {% endif %}
                                 </td>
                                 <td class="text-center">
-                                    {% if entity.qualifier is not none %}
-                                        {{ entity.qualifier }}
-                                    {% endif %}
+                                    {{ entity.qualifier|hide_no_value }}
                                 </td>
                                 <td class="text-center">{{ entity.position }}</td>
                                 <td>{{ entity.description }}</td>

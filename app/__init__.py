@@ -2,7 +2,7 @@ import os
 from flask import Flask
 from flask_wtf.csrf import CSRFProtect
 
-from .filters import strip_trailing_zeros
+from .filters import strip_trailing_zeros, hide_no_value
 
 from .routes.fault_bp import fault_bp
 from .routes.alarm_bp import alarm_bp
@@ -52,5 +52,6 @@ def create_app():
         return dict(app_version=os.getenv('APP_VERSION'))
 
     app.jinja_env.filters['strip_trailing_zeros'] = strip_trailing_zeros
+    app.jinja_env.filters['hide_no_value'] = hide_no_value
     
     return app

@@ -50,3 +50,13 @@ def test_strip_trailing_zeros_with_app_context(client):
     # response = client.get('/some-route')
     # assert b"74/77" in response.data
     pass
+
+def test_hide_no_value_filter(app):
+    """Тестирование фильтра для скрытия значений 'Нет'"""
+    with app.app_context():
+        # Получаем фильтр из контекста приложения
+        from app.filters import hide_no_value
+        
+        assert hide_no_value("Нет") == ""
+        assert hide_no_value("") == ""
+        assert hide_no_value("точка 0") == "точка 0"

@@ -284,11 +284,6 @@ def get_limits(id):
 
 
 def update(form, id):
-    if form.qualifier_id.data == 0:
-        qualifier_id = None
-    else:
-        qualifier_id = form.qualifier_id.data
-
     connection = db_connect.get_connection()
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -307,7 +302,7 @@ def update(form, id):
                 form.system_id.data,
                 form.device_id.data,
                 form.channel.data,
-                qualifier_id,
+                form.qualifier_id.data,
                 form.name.data, 
                 form.description.data,
                 form.unit_id.data,
@@ -357,11 +352,6 @@ def add_limit(limit_type, id, cursor, limit_id):
 
 
 def add(form):
-    if form.qualifier_id.data == 0:
-        qualifier_id = None
-    else:
-        qualifier_id = form.qualifier_id.data
-        
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
@@ -372,7 +362,7 @@ def add(form):
                 form.system_id.data,
                 form.device_id.data,
                 form.channel.data,
-                qualifier_id,
+                form.qualifier_id.data,
                 form.name.data,
                 form.description.data,
                 form.unit_id.data

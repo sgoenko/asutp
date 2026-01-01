@@ -4,7 +4,6 @@ from app.models import position as position_model
 
 
 class TestPositionUpdate:
-    """Исправленные тесты для функции update"""
     
     @pytest.fixture
     def mock_form(self):
@@ -269,7 +268,6 @@ class TestPositionUpdate:
 
 
 class TestAddLimitFunction:
-    """Тесты для функции add_limit"""
     
     def test_add_limit_with_value(self):
         """Тест add_limit с не-None значением"""

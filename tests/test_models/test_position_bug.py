@@ -4,7 +4,6 @@ from app.models import position as position_model
 
 
 def test_add_limit_closes_cursor_bug():
-    """Тест, который обнаруживает баг с закрытием курсора в add_limit"""
     # Создаем мок курсора, который запоминает, был ли он закрыт
     cursor_closed = []
     
@@ -95,12 +94,8 @@ def test_update_fails_due_to_cursor_close():
     with patch('app.models.position.db_connect.get_connection', 
               return_value=mock_connection):
         
-        # При текущей реализации с cursor.close() в add_limit
-        # update должен упасть после первого лимита
         try:
             result = position_model.update(mock_form, 1)
-            # Если мы здесь, значит курсор не закрывается в add_limit
-            # или тест не обнаружил проблему
             print(f"Result: {result}")
             print(f"Execute calls: {len(execute_calls)}")
             print(f"Close calls: {len(close_calls)}")
@@ -117,8 +112,6 @@ def test_update_fails_due_to_cursor_close():
 
 
 def test_add_limit_proper_behavior():
-    """Тест правильного поведения add_limit (без закрытия курсора)"""
-    # Этот тест показывает, как ДОЛЖНА работать функция
     mock_cursor = MagicMock()
     mock_cursor.execute = MagicMock()
     mock_cursor.close = MagicMock()  # Но close не должен вызываться внутри add_limit!
@@ -126,17 +119,10 @@ def test_add_limit_proper_behavior():
     mock_field = MagicMock()
     mock_field.data = 100.0
     
-    # Вызываем add_limit
     position_model.add_limit(mock_field, 1, mock_cursor, 1)
-    
-    # Проверяем, что execute был вызван
     mock_cursor.execute.assert_called_once()
-    
-    # Проверяем, что close НЕ был вызван
-    # ВАЖНО: close не должен вызываться внутри add_limit!
     mock_cursor.close.assert_not_called()
     
-    # Теперь можем вызвать add_limit еще раз с тем же курсором
     mock_field2 = MagicMock()
     mock_field2.data = 200.0
     position_model.add_limit(mock_field2, 1, mock_cursor, 2)

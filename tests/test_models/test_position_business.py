@@ -44,12 +44,7 @@ def test_update_does_not_call_cursor_close():
         result = position_model.update(mock_form, 1)
         
         assert result is True
-        
-        # Проверяем, что курсор.close() не вызывался внутри add_limit
-        # (он может вызываться автоматически при выходе из контекстного менеджера)
-        # Но мы можем проверить, что он не вызывался до commit
-        
-        # Вместо этого проверим, что было 11 INSERT вызовов
+       
         insert_calls = 0
         for call_args in mock_cursor.execute.call_args_list:
             if 'INSERT teh_pos_limit' in call_args[0][0]:
@@ -73,7 +68,7 @@ def test_duplicate_limit_ids():
     mock_form.min.data = 0.0
     mock_form.max.data = 100.0
     mock_form.smin1.data = 10.0
-    mock_form.smin2.data = 20.0  # Тоже limit_id=3
+    mock_form.smin2.data = 20.0  
     
     mock_cursor = MagicMock()
     mock_connection = MagicMock()

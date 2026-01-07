@@ -31,7 +31,7 @@ def schedule():
         session['schedule_start_date'] = start_date.isoformat()
         session['schedule_end_date'] = end_date.isoformat()
         
-        flash(f'Найдено {len(developers)} разработчиков и {len(tasks)} доступных заданий', 'info')
+        flash(f'Разработчиков: {len(developers)}, заданий: {len(tasks)}', 'info')
     
     return render_template('work_plan/schedule.html', 
                          form=form,

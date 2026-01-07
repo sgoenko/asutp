@@ -1,0 +1,256 @@
+{% include 'main/header.html' %}
+{% include 'main/navbar.html' %}
+
+<head>
+    <style>
+        .developer-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: #f8f9fa;
+        }
+        .shift-info {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+        .task-select {
+            min-width: 300px;
+        }
+        .assignment-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .no-developers {
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h4>Планирование заданий разработчикам</h4>
+            
+            <!-- Форма выбора периода -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Выберите период для планирования</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('work_plan.schedule') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                {{ form.start_date.label(class="form-label") }}
+                                {{ form.start_date(class="form-control") }}
+                                {% if form.start_date.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.start_date.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3">
+                                {{ form.end_date.label(class="form-label") }}
+                                {{ form.end_date(class="form-control") }}
+                                {% if form.end_date.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.end_date.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                {{ form.submit(class="btn btn-primary") }}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Список разработчиков -->
+            {% if developers %}
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Распределение заданий</h5>
+                    <div>
+                        <a href="{{ url_for('work_plan.planned') }}" class="btn btn-sm btn-outline-info me-2">
+                            <i class="bi bi-calendar-check"></i> Планы
+                        </a>
+                        <button id="saveBtn" class="btn btn-sm btn-success">
+                            <i class="bi bi-save"></i> Сохранить
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="developersContainer">
+                        {% for developer in developers %}
+                        <div class="developer-card">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ developer.name }}</strong>
+                                    <div class="shift-info">
+                                        Смена {{ developer.shift_id }}: 
+                                        с {{ developer.work_time_start.strftime('%d.%m.%Y %H:%M') }} 
+                                        по {{ developer.work_time_end.strftime('%d.%m.%Y %H:%M') }}
+                                    </div>
+                                </div>
+                                <div>
+                                    <select class="form-select task-select" 
+                                            data-developer-id="{{ developer.id }}"
+                                            data-shift-start="{{ developer.work_time_start.isoformat() }}"
+                                            data-shift-end="{{ developer.work_time_end.isoformat() }}">
+                                        <option value="">Выберите задание</option>
+                                        {% for task in tasks %}
+                                        <option value="{{ task.id }}">
+                                            #{{ task.id }}: {{ task.description }} (до {{ task.due_date.strftime('%d.%m.%Y') }})
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Доступные задания -->
+                    <div class="mt-4">
+                        <h6>Доступные задания:</h6>
+                        <div class="list-group">
+                            {% for task in tasks %}
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">#{{ task.id }}: {{ task.description }}</h6>
+                                    <small>до {{ task.due_date.strftime('%d.%m.%Y') }}</small>
+                                </div>
+                                {% if task.text %}
+                                <p class="mb-1 small text-muted">{{ task.text|truncate(100) }}</p>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% elif request.method == 'POST' %}
+            <div class="no-developers">
+                <p class="text-muted">Нет разработчиков с рабочими сменами в выбранный период.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно подтверждения -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Подтверждение</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="confirmSave">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const saveBtn = document.getElementById('saveBtn');
+    const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    const confirmMessage = document.getElementById('confirmMessage');
+    const confirmSaveBtn = document.getElementById('confirmSave');
+    
+    if (saveBtn) {
+        saveBtn.addEventListener('click', function() {
+            // Собираем выбранные задания
+            const selects = document.querySelectorAll('.task-select');
+            const assignments = [];
+            
+            selects.forEach(select => {
+                if (select.value) {
+                    assignments.push({
+                        developer_id: parseInt(select.getAttribute('data-developer-id')),
+                        task_id: parseInt(select.value),
+                        begin: select.getAttribute('data-shift-start'),
+                        end: select.getAttribute('data-shift-end')
+                    });
+                }
+            });
+            
+            if (assignments.length === 0) {
+                alert('Не выбрано ни одного задания для распределения');
+                return;
+            }
+            
+            // Показываем подтверждение
+            confirmMessage.textContent = `Сохранить ${assignments.length} назначений?`;
+            confirmModal.show();
+            
+            // Обработчик подтверждения
+            confirmSaveBtn.onclick = function() {
+                saveAssignments(assignments);
+                confirmModal.hide();
+            };
+        });
+    }
+    
+    // Функция сохранения через AJAX
+    function saveAssignments(assignments) {
+        fetch('{{ url_for("work_plan.save_assignments") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({ assignments: assignments })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                // Очищаем выбранные задания
+                document.querySelectorAll('.task-select').forEach(select => {
+                    select.value = '';
+                });
+                // Обновляем страницу или перенаправляем
+                setTimeout(() => {
+                    window.location.href = '{{ url_for("work_plan.planned") }}';
+                }, 1500);
+            } else {
+                alert('Ошибка: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при сохранении');
+        });
+    }
+    
+    // Инициализация Select2 для выбора заданий
+    const taskSelects = document.querySelectorAll('.task-select');
+    if (taskSelects.length > 0 && typeof $.fn.select2 !== 'undefined') {
+        $(taskSelects).select2({
+            placeholder: "Выберите задание",
+            allowClear: true
+        });
+    }
+});
+</script>

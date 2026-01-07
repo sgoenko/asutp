@@ -16,6 +16,7 @@ from .routes.summary_bp import summary_bp
 from .routes.system_bp import system_bp
 from .routes.trend_bp import trend_bp
 from .routes.manual_bp import manual_bp
+from .routes.work_plan_bp import work_plan_bp
 
 from .utils.extensions import login_manager
 from .init.checkdb import check_db
@@ -38,6 +39,7 @@ def create_app():
     app.register_blueprint(application_bp, url_prefix='/application')
     app.register_blueprint(user_bp, url_prefix='/user')
     app.register_blueprint(manual_bp, url_prefix='/manual')
+    app.register_blueprint(work_plan_bp, url_prefix='/work_plan')
     
     app.secret_key = '4kJ1nHICNk20fbdjDl1Z21XQBRk8WU1WsfOYUHPjsFQ'
     # Инициализация CSRF защиты

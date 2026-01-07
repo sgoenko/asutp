@@ -274,3 +274,24 @@ def update_assignment_status(assignment_id, status):
             return False
         finally:
             cursor.close()
+
+
+def get_assignment_by_id(assignment_id):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                SELECT wp.*, d.name as developer_name
+                FROM work_plan wp
+                JOIN developer d ON wp.developer_id = d.id
+                WHERE wp.id = %s
+            """, (assignment_id,))
+            result = cursor.fetchone()
+            if result:
+                return WorkPlan(result)
+            return None
+        except Exception as e:
+            logger.error(f'❌ work_plan.get_assignment_by_id: {e}')
+            return None
+        finally:
+            cursor.close()

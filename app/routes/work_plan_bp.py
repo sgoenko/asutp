@@ -1,19 +1,19 @@
-import json
 from flask import jsonify, render_template, request, flash, redirect, url_for, session
 from flask import Blueprint
-from flask_login import current_user, login_required
+from flask_login import login_required
 from datetime import datetime
 from ..utils.extensions import logger
-from ..forms.work_plan_form import WorkPlanQueryForm, DeveloperTaskForm
+from ..forms.work_plan_form import WorkPlanQueryForm
 import app.models.work_plan as work_plan_model
+from ..utils.decorators import admin_required
 
 work_plan_bp = Blueprint('work_plan', __name__)
 
 
 @work_plan_bp.route('/schedule', methods=['GET', 'POST'])
 @login_required
+@admin_required
 def schedule():
-    """Основная страница планирования заданий"""
     form = WorkPlanQueryForm()
     developers = []
     tasks = []
@@ -41,8 +41,8 @@ def schedule():
 
 @work_plan_bp.route('/save_assignments', methods=['POST'])
 @login_required
+@admin_required
 def save_assignments():
-    """Сохранение распределения заданий"""
     try:
         # Проверяем CSRF токен
         from flask_wtf.csrf import validate_csrf
@@ -87,7 +87,6 @@ def save_assignments():
 @work_plan_bp.route('/planned', methods=['GET'])
 @login_required
 def planned():
-    """Просмотр запланированных заданий"""
     # Получаем параметры фильтрации
     start_date_str = request.args.get('start_date')
     end_date_str = request.args.get('end_date')
@@ -134,8 +133,8 @@ def planned():
 
 @work_plan_bp.route('/delete_assignment/<int:assignment_id>', methods=['POST'])
 @login_required
+@admin_required
 def delete_assignment(assignment_id):
-    """Удаление назначения"""
     if work_plan_model.delete_assignment(assignment_id):
         flash('Назначение успешно удалено', 'success')
     else:
@@ -147,7 +146,6 @@ def delete_assignment(assignment_id):
 @work_plan_bp.route('/update_status/<int:assignment_id>', methods=['POST'])
 @login_required
 def update_status(assignment_id):
-    """Обновление статуса назначения"""
     from flask_wtf.csrf import validate_csrf
     try:
         validate_csrf(request.form.get('csrf_token'))
@@ -170,7 +168,6 @@ def update_status(assignment_id):
 @work_plan_bp.route('/api/developers_with_shifts')
 @login_required
 def api_developers_with_shifts():
-    """API для получения разработчиков с рабочими сменами"""
     try:
         start_date_str = request.args.get('start_date')
         end_date_str = request.args.get('end_date')

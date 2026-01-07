@@ -1,0 +1,95 @@
+{% include 'main/header.html' %}
+{% include 'main/navbar.html' %}
+
+<body>
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h4>Управление пользователями</h4>
+            
+            <!-- Форма изменения ролей -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Изменить роль пользователя</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('user.manage_users') }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                {{ form.user_id.label(class="form-label") }}
+                                {{ form.user_id(class="form-select") }}
+                                {% if form.user_id.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.user_id.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form.role.label(class="form-label") }}
+                                {{ form.role(class="form-select") }}
+                                {% if form.role.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.role.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                {{ form.submit(class="btn btn-primary") }}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Список пользователей -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Список пользователей</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Имя</th>
+                                    <th>Логин</th>
+                                    <th>Роль</th>
+                                    <th>Текущий</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users %}
+                                <tr {% if user.id == current_user_id %}class="table-info"{% endif %}>
+                                    <td>{{ user.id }}</td>
+                                    <td>{{ user.name }}</td>
+                                    <td>{{ user.login }}</td>
+                                    <td>
+                                        <span class="badge {% if user.role == 'admin' %}bg-danger{% else %}bg-primary{% endif %}">
+                                            {% if user.role == 'admin' %}Администратор
+                                            {% elif user.role == 'dev' %}Разработчик
+                                            {% else %}{{ user.role }}{% endif %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if user.id == current_user_id %}
+                                        <i class="bi bi-person-check-fill text-success"></i>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>

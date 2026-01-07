@@ -121,12 +121,21 @@
       <ul class="navbar-nav ms-auto">
         {% if current_user.is_authenticated %}
           <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <span class="me-2">{{ current_user.login }}</span>
-              <i class="bi-person-circle"></i>
+            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-person-circle"></i> 
+              {{ current_user.login }}
+              {% if current_user.is_admin() %}
+              <span class="badge bg-danger badge-sm ms-1">Admin</span>
+              {% endif %}
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li><a class="dropdown-item" href="{{ url_for('user.profile') }}">Профиль</a></li>
+              
+              {% if current_user.is_admin() %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{{ url_for('user.manage_users') }}"><i class="bi bi-people"></i> Управление пользователями</a></li>
+              {% endif %}
+              
               <li><hr class="dropdown-divider"></li>
               <li><a class="dropdown-item" href="{{ url_for('user.logout') }}">Выход</a></li>
             </ul>

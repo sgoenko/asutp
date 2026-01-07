@@ -10,6 +10,15 @@ class User(UserMixin):
         self.login = response['login']
         self.password = response['password']
         self.per_page = response['per_page']
+        self.role = response.get('role', 'dev')  
+        self.schedule_id = response.get('schedule_id')
+        self.shift_id = response.get('shift_id')
+    
+    def is_admin(self):
+        return self.role == 'admin'
+    
+    def is_dev(self):
+        return self.role == 'dev'
 
 
 @login_manager.user_loader
@@ -47,6 +56,38 @@ def get_by_login(login):
             return None
 
 
+def get_all():
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("SELECT id, name, login, role FROM developer WHERE login IS NOT NULL ORDER BY name")
+            users = cursor.fetchall()
+            return [dict(user) for user in users]
+        except Exception as e:
+            logger.error(f'❌ User.get_all: {e}')
+            return []
+        finally:
+            cursor.close()
+
+
+def update_role(user_id, role):
+    connection = db_connect.get_connection()
+    with connection.cursor() as cursor:
+        try:
+            cursor.execute("""
+                UPDATE developer SET role = %s
+                WHERE id = %s
+            """, (role, user_id))
+            connection.commit()
+            return cursor.rowcount > 0
+        except Exception as e:
+            connection.rollback()
+            logger.error(f'❌ User.update_role: {e}')
+            return False
+        finally:
+            cursor.close()
+
+
 def set_password(id, password):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -62,9 +103,11 @@ def set_password(id, password):
             return 1
         except Exception as e:
             logger.error(f'❌ User.set_password: {e}')
-            return 0        
+            return 0
+        finally:
+            cursor.close()
 
-        
+
 def update_profile(id, form):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -77,10 +120,9 @@ def update_profile(id, form):
                 id
             ))
             connection.commit()
-
-            cursor.close()
-            connection.close()
             return 1
         except Exception as e:
             logger.error(f'❌ User.update_profile: {e}')
             return 0
+        finally:
+            cursor.close()

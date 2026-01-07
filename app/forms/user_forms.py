@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import BooleanField, IntegerField, PasswordField, StringField, SubmitField
+from wtforms import BooleanField, IntegerField, PasswordField, StringField, SubmitField, SelectField
 from wtforms.validators import DataRequired, Length, EqualTo, ValidationError, NumberRange
 
 from ..models.user import get_by_login
@@ -43,9 +43,9 @@ class RegistrationForm(FlaskForm):
         user = get_by_login(login.data)
         if user:
             if user.password:
-                raise ValidationError('Пользователь уже зарегистрирован в системе. Выберте другое имя входа.')   
+                raise ValidationError('Пользователь уже зарегистрирован в системе. Выберите другое имя входа.')   
         else:
-            raise ValidationError('Пользователь не имеет прав на регистрацию. Выберте другое имя входа.')   
+            raise ValidationError('Пользователь не имеет прав на регистрацию. Выберите другое имя входа.')   
 
 class ProfileForm(FlaskForm):
     per_page = IntegerField('Записей на странице', validators=[DataRequired(), NumberRange(min=20, max=200, message=None)])
@@ -55,3 +55,13 @@ class ProfileForm(FlaskForm):
 
     def populate_from_record(self, record):
         self.per_page.data = record.per_page
+
+class UserManagementForm(FlaskForm):
+    user_id = SelectField('Пользователь', coerce=int, validators=[DataRequired()])
+    role = SelectField('Роль', choices=[
+        ('admin', 'Администратор'),
+        ('dev', 'Разработчик')
+    ], validators=[DataRequired()])
+    submit = SubmitField('Изменить роль', render_kw={
+        'class': 'btn btn-primary'
+    })

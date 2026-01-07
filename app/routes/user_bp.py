@@ -2,14 +2,16 @@ from flask import render_template, request, flash, redirect, url_for
 from flask import Blueprint
 from flask_login import current_user, login_user, login_required, logout_user
 
-from ..forms.user_forms import LoginForm, ProfileForm, RegistrationForm
+from ..forms.user_forms import LoginForm, ProfileForm, RegistrationForm, UserManagementForm
 import app.models.user as developer
 from ..utils.extensions import bcrypt
+from ..utils.decorators import admin_required
 
 user_bp = Blueprint('user', __name__)
 
 
 @user_bp.route('/profile', methods=['POST', 'GET'])
+@login_required
 def profile():
     form = ProfileForm()
     if request.method == 'GET':
@@ -56,6 +58,12 @@ def login():
             if user and bcrypt.check_password_hash(user.password, password):  
                 login_user(user)
                 flash('Вы успешно вошли в систему!', 'success')
+                
+                if user.is_admin():
+                    flash(f'Вы вошли как администратор', 'info')
+                else:
+                    flash(f'Вы вошли как разработчик', 'info')
+                    
                 return redirect(next_page) if next_page else redirect(url_for('summary.show'))
             else:
                 flash('Неверный логин или пароль', 'danger')
@@ -72,3 +80,38 @@ def logout():
     logout_user()
     flash('Вы вышли из системы', 'info')
     return redirect(url_for('summary.show'))
+
+
+@user_bp.route('/admin/users', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def manage_users():
+    form = UserManagementForm()
+    
+    all_users = developer.get_all()
+    form.user_id.choices = [(user['id'], f"{user['name']} ({user['login']})") for user in all_users]
+    
+    if form.validate_on_submit():
+        user_id = form.user_id.data
+        role = form.role.data
+        
+        if developer.update_role(user_id, role):
+            flash(f'Роль пользователя успешно изменена на "{role}"', 'success')
+        else:
+            flash('Ошибка при изменении роли', 'danger')
+        
+        return redirect(url_for('user.manage_users'))
+    
+    return render_template('user/manage_users.html', 
+                         form=form, 
+                         users=all_users, 
+                         current_user_id=current_user.id)
+
+
+@user_bp.context_processor
+def inject_user_role():
+    return dict(
+        is_admin=current_user.is_admin() if current_user.is_authenticated else False,
+        is_dev=current_user.is_dev() if current_user.is_authenticated else False,
+        user_role=current_user.role if current_user.is_authenticated else None
+    )

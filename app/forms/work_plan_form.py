@@ -12,7 +12,7 @@ class WorkPlanQueryForm(FlaskForm):
                                    validators=[DataRequired()], 
                                    format='%Y-%m-%dT%H:%M',
                                    default=lambda: datetime.now().replace(hour=23, minute=59, second=59))
-    submit = SubmitField('Загрузить разработчиков')
+    submit = SubmitField('Обновить списки разработчиков и заданий')
 
 class DeveloperTaskForm(FlaskForm):
     developer_id = SelectField('Разработчик', coerce=int, validators=[DataRequired()])

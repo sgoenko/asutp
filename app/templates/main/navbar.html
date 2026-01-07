@@ -125,11 +125,11 @@
               <i class="bi bi-person-circle"></i> 
               {{ current_user.login }}
               {% if current_user.is_admin() %}
-              <span class="badge bg-danger badge-sm ms-1">Admin</span>
+              <span class="badge bg-primary badge-sm ms-1">Admin</span>
               {% endif %}
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="{{ url_for('user.profile') }}">Профиль</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('user.profile') }}"><i class="bi bi-gear"></i> Профиль</a></li>
               
               {% if current_user.is_admin() %}
                 <li><hr class="dropdown-divider"></li>
@@ -137,7 +137,7 @@
               {% endif %}
               
               <li><hr class="dropdown-divider"></li>
-              <li><a class="dropdown-item" href="{{ url_for('user.logout') }}">Выход</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('user.logout') }}"><i class="bi bi-box-arrow-right"></i> Выход</a></li>
             </ul>
           </li>
         {% else %}

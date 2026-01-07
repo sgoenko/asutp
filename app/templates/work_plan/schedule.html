@@ -15,19 +15,45 @@
             color: #6c757d;
             margin-bottom: 10px;
         }
-        .task-select {
-            min-width: 300px;
-        }
-        .assignment-row {
+        .task-item {
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 15px;
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            background-color: white;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+        }
+        .task-select-container {
+            display: flex;
+            gap: 10px;
             margin-top: 10px;
+            align-items: center;
         }
         .no-developers {
             padding: 20px;
             text-align: center;
             color: #6c757d;
+        }
+        .assignments-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: white;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+        }
+        .empty-assignments {
+            color: #6c757d;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+        .btn-remove-task {
+            padding: 2px 6px;
+            font-size: 0.8rem;
         }
     </style>
 </head>
@@ -44,7 +70,7 @@
                     <h5 class="mb-0">Выберите период для планирования</h5>
                 </div>
                 <div class="card-body">
-                    <form method="POST" action="{{ url_for('work_plan.schedule') }}">
+                    <form method="POST" action="{{ url_for('work_plan.schedule') }}" id="periodForm">
                         {{ form.hidden_tag() }}
                         
                         <div class="row g-3">
@@ -71,7 +97,7 @@
                                 {% endif %}
                             </div>
                             <div class="col-md-2 d-flex align-items-end">
-                                {{ form.submit(class="btn btn-primary") }}
+                                {{ form.submit(class="btn btn-primary", id="updateBtn") }}
                             </div>
                         </div>
                     </form>
@@ -90,25 +116,22 @@
                 {% endif %}
             {% endwith %}
 
-            <!-- Список разработчиков -->
+            <!-- Список разработчиков с заданиями -->
             {% if developers %}
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Распределение заданий</h5>
+                    <h5 class="mb-0">Распределение заданий ({{ developers|length }} разработчиков)</h5>
                     <div>
-                        <a href="{{ url_for('work_plan.planned') }}" class="btn btn-sm btn-outline-info me-2">
-                            <i class="bi bi-calendar-check"></i> Планы
-                        </a>
-                        <button id="saveBtn" class="btn btn-sm btn-success">
-                            <i class="bi bi-save"></i> Сохранить
+                        <button id="saveAllBtn" class="btn btn-sm btn-success">
+                            <i class="bi bi-save"></i> Сохранить все изменения
                         </button>
                     </div>
                 </div>
                 <div class="card-body">
                     <div id="developersContainer">
                         {% for developer in developers %}
-                        <div class="developer-card">
-                            <div class="d-flex justify-content-between align-items-center">
+                        <div class="developer-card" data-developer-id="{{ developer.id }}">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div>
                                     <strong>{{ developer.name }}</strong>
                                     <div class="shift-info">
@@ -117,40 +140,58 @@
                                         по {{ developer.work_time_end[:19].replace('T', ' ') }}
                                     </div>
                                 </div>
-                                <div>
-                                    <select class="form-select task-select" 
-                                            data-developer-id="{{ developer.id }}"
-                                            data-shift-start="{{ developer.work_time_start }}"
-                                            data-shift-end="{{ developer.work_time_end }}">
-                                        <option value="">Выберите задание</option>
-                                        {% for task in tasks %}
+                                <span class="badge bg-info">{{ developer.assignments|length }} заданий</span>
+                            </div>
+                            
+                            <!-- Назначенные задания -->
+                            <h6>Назначенные задания:</h6>
+                            <div class="assignments-list" id="assignments-{{ developer.id }}">
+                                {% if developer.assignments %}
+                                    {% for assignment in developer.assignments %}
+                                    <div class="task-item" data-task-id="{{ assignment.task_id }}">
+                                        <div>
+                                            <strong>#{{ assignment.task_id }}:</strong> 
+                                            {{ assignment.task_description }}
+                                            {% if assignment.task_text %}
+                                            <div class="small text-muted mt-1">{{ assignment.task_text|truncate(50) }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <button class="btn btn-sm btn-danger btn-remove-task" 
+                                                data-assignment-id="{{ assignment.id }}"
+                                                data-developer-id="{{ developer.id }}"
+                                                data-task-id="{{ assignment.task_id }}">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="empty-assignments">Нет назначенных заданий</div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Добавление нового задания -->
+                            <div class="task-select-container mt-3">
+                                <select class="form-select task-select" 
+                                        id="task-select-{{ developer.id }}"
+                                        style="min-width: 300px;">
+                                    <option value="">Выберите задание для добавления</option>
+                                    {% for task in tasks %}
+                                        {% if task.id not in developer.assigned_task_ids %}
                                         <option value="{{ task.id }}">
                                             #{{ task.id }}: {{ task.description }} (до {{ task.due_date[:10] }})
                                         </option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </select>
+                                <button class="btn btn-sm btn-primary add-task-btn" 
+                                        data-developer-id="{{ developer.id }}"
+                                        data-shift-start="{{ developer.work_time_start }}"
+                                        data-shift-end="{{ developer.work_time_end }}">
+                                    <i class="bi bi-plus"></i> Добавить
+                                </button>
                             </div>
                         </div>
                         {% endfor %}
-                    </div>
-                    
-                    <!-- Доступные задания -->
-                    <div class="mt-4">
-                        <h6>Доступные задания:</h6>
-                        <div class="list-group">
-                            {% for task in tasks %}
-                            <div class="list-group-item">
-                                <div class="d-flex w-100 justify-content-between">
-                                    <h6 class="mb-1">#{{ task.id }}: {{ task.description }}</h6>
-                                    <small>до {{ task.due_date[:10] }}</small>
-                                </div>
-                                {% if task.text %}
-                                <p class="mb-1 small text-muted">{{ task.text|truncate(100) }}</p>
-                                {% endif %}
-                            </div>
-                            {% endfor %}
-                        </div>
                     </div>
                 </div>
             </div>
@@ -173,11 +214,11 @@
             </div>
             <div class="modal-body">
                 <p id="confirmMessage"></p>
-                <div id="assignmentDetails" class="mt-3 small"></div>
+                <div id="operationDetails" class="mt-3 small"></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                <button type="button" class="btn btn-primary" id="confirmSave">Сохранить</button>
+                <button type="button" class="btn btn-primary" id="confirmOperation">Подтвердить</button>
             </div>
         </div>
     </div>
@@ -186,92 +227,217 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const saveBtn = document.getElementById('saveBtn');
+    const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+    const saveAllBtn = document.getElementById('saveAllBtn');
     const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
     const confirmMessage = document.getElementById('confirmMessage');
-    const assignmentDetails = document.getElementById('assignmentDetails');
-    const confirmSaveBtn = document.getElementById('confirmSave');
+    const operationDetails = document.getElementById('operationDetails');
+    const confirmOperationBtn = document.getElementById('confirmOperation');
     
-    if (saveBtn) {
-        saveBtn.addEventListener('click', function() {
-            // Собираем выбранные задания
-            const selects = document.querySelectorAll('.task-select');
-            const assignments = [];
+    // Хранилище операций
+    let pendingOperations = {
+        additions: [], // {developer_id, task_id, begin, end}
+        deletions: []  // {assignment_id}
+    };
+    
+    // Обработчик добавления задания
+    document.querySelectorAll('.add-task-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const developerId = this.dataset.developerId;
+            const shiftStart = this.dataset.shiftStart;
+            const shiftEnd = this.dataset.shiftEnd;
+            const select = document.getElementById(`task-select-${developerId}`);
+            const taskId = select.value;
             
-            selects.forEach(select => {
-                if (select.value) {
-                    assignments.push({
-                        developer_id: parseInt(select.getAttribute('data-developer-id')),
-                        task_id: parseInt(select.value),
-                        begin: select.getAttribute('data-shift-start'),
-                        end: select.getAttribute('data-shift-end')
-                    });
-                }
-            });
-            
-            if (assignments.length === 0) {
-                alert('Не выбрано ни одного задания для распределения');
+            if (!taskId) {
+                alert('Выберите задание из списка');
                 return;
             }
             
-            // Формируем детали для показа
-            let detailsHtml = '<strong>Назначения:</strong><ul>';
-            assignments.forEach((ass, index) => {
-                const select = document.querySelector(`.task-select[data-developer-id="${ass.developer_id}"]`);
-                const selectedOption = select.options[select.selectedIndex];
-                detailsHtml += `<li>${selectedOption.text}</li>`;
+            // Получаем текст выбранного задания
+            const selectedOption = select.options[select.selectedIndex];
+            const taskDescription = selectedOption.text;
+            
+            // Добавляем в список операций
+            pendingOperations.additions.push({
+                developer_id: parseInt(developerId),
+                task_id: parseInt(taskId),
+                begin: shiftStart,
+                end: shiftEnd,
+                description: taskDescription
             });
-            detailsHtml += '</ul>';
             
-            // Показываем подтверждение с деталями
-            confirmMessage.textContent = `Сохранить ${assignments.length} назначений?`;
-            assignmentDetails.innerHTML = detailsHtml;
-            confirmModal.show();
+            // Временно показываем задание в интерфейсе
+            addTaskToUI(developerId, taskId, taskDescription);
             
-            // Обработчик подтверждения
-            confirmSaveBtn.onclick = function() {
-                confirmModal.hide();
-                saveAssignments(assignments);
-            };
+            // Удаляем из выпадающего списка
+            select.remove(select.selectedIndex);
+            select.value = '';
+            
+            updateSaveButton();
+        });
+    });
+    
+    // Обработчик удаления задания
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.btn-remove-task')) {
+            const btn = e.target.closest('.btn-remove-task');
+            const assignmentId = btn.dataset.assignmentId;
+            const developerId = btn.dataset.developerId;
+            const taskId = btn.dataset.taskId;
+            const taskItem = btn.closest('.task-item');
+            const taskDescription = taskItem.querySelector('strong').nextSibling.textContent.trim();
+            
+            // Показываем подтверждение
+            showConfirmModal(
+                'Удалить задание?',
+                `Удалить задание "${taskDescription}" у разработчика?`,
+                () => {
+                    // Добавляем в список операций удаления
+                    pendingOperations.deletions.push({
+                        assignment_id: parseInt(assignmentId),
+                        developer_id: parseInt(developerId),
+                        task_id: parseInt(taskId),
+                        description: taskDescription
+                    });
+                    
+                    // Удаляем из интерфейса
+                    taskItem.remove();
+                    
+                    // Добавляем обратно в выпадающий список
+                    addTaskBackToSelect(developerId, taskId, taskDescription);
+                    
+                    updateSaveButton();
+                    confirmModal.hide();
+                }
+            );
+        }
+    });
+    
+    // Обработчик сохранения всех изменений
+    if (saveAllBtn) {
+        saveAllBtn.addEventListener('click', function() {
+            const totalChanges = pendingOperations.additions.length + pendingOperations.deletions.length;
+            
+            if (totalChanges === 0) {
+                alert('Нет изменений для сохранения');
+                return;
+            }
+            
+            let detailsHtml = '<strong>Будут выполнены следующие операции:</strong><ul>';
+            
+            pendingOperations.additions.forEach(op => {
+                detailsHtml += `<li>+ Добавить задание "${op.description}" разработчику ID ${op.developer_id}</li>`;
+            });
+            
+            pendingOperations.deletions.forEach(op => {
+                detailsHtml += `<li>- Удалить задание "${op.description}" (ID назначения: ${op.assignment_id})</li>`;
+            });
+            
+            detailsHtml += `</ul><p>Всего операций: ${totalChanges}</p>`;
+            
+            showConfirmModal(
+                'Подтверждение изменений',
+                `Сохранить ${totalChanges} изменений?`,
+                () => {
+                    saveAllOperations();
+                    confirmModal.hide();
+                },
+                detailsHtml
+            );
         });
     }
     
-    // Функция сохранения через AJAX
-    function saveAssignments(assignments) {
-        // Получаем CSRF токен из формы
-        const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+    // Функции для работы с UI
+    function addTaskToUI(developerId, taskId, description) {
+        const assignmentsList = document.getElementById(`assignments-${developerId}`);
         
-        fetch('{{ url_for("work_plan.save_assignments") }}', {
+        // Проверяем, есть ли сообщение "Нет назначенных заданий"
+        const emptyMessage = assignmentsList.querySelector('.empty-assignments');
+        if (emptyMessage) {
+            emptyMessage.remove();
+        }
+        
+        const taskDiv = document.createElement('div');
+        taskDiv.className = 'task-item';
+        taskDiv.dataset.taskId = taskId;
+        taskDiv.innerHTML = `
+            <div>
+                <strong>#${taskId}:</strong> ${description}
+            </div>
+            <button class="btn btn-sm btn-danger btn-remove-task"
+                    data-assignment-id="pending"
+                    data-developer-id="${developerId}"
+                    data-task-id="${taskId}">
+                <i class="bi bi-x"></i>
+            </button>
+        `;
+        
+        assignmentsList.appendChild(taskDiv);
+    }
+    
+    function addTaskBackToSelect(developerId, taskId, description) {
+        const select = document.getElementById(`task-select-${developerId}`);
+        const option = document.createElement('option');
+        option.value = taskId;
+        option.textContent = description;
+        select.appendChild(option);
+    }
+    
+    function updateSaveButton() {
+        const totalChanges = pendingOperations.additions.length + pendingOperations.deletions.length;
+        if (totalChanges > 0) {
+            saveAllBtn.textContent = `Сохранить все изменения (${totalChanges})`;
+            saveAllBtn.classList.remove('btn-secondary');
+            saveAllBtn.classList.add('btn-success');
+        } else {
+            saveAllBtn.textContent = 'Сохранить все изменения';
+            saveAllBtn.classList.remove('btn-success');
+            saveAllBtn.classList.add('btn-secondary');
+        }
+    }
+    
+    function showConfirmModal(title, message, callback, details = '') {
+        confirmMessage.textContent = message;
+        operationDetails.innerHTML = details || '';
+        confirmOperationBtn.onclick = callback;
+        confirmModal.show();
+    }
+    
+    // Функция сохранения всех операций
+    function saveAllOperations() {
+        saveAllBtn.disabled = true;
+        saveAllBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Сохранение...';
+        
+        fetch('{{ url_for("work_plan.save_operations") }}', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRFToken': csrfToken
             },
-            body: JSON.stringify({ assignments: assignments })
+            body: JSON.stringify(pendingOperations)
         })
         .then(response => response.json())
         .then(data => {
             if (data.success) {
                 alert(data.message);
-                // Очищаем выбранные задания
-                document.querySelectorAll('.task-select').forEach(select => {
-                    select.value = '';
-                });
-                // Обновляем страницу или перенаправляем
-                setTimeout(() => {
-                    window.location.href = '{{ url_for("work_plan.planned") }}';
-                }, 1500);
+                // Перезагружаем страницу для отображения актуальных данных
+                document.getElementById('updateBtn').click();
             } else {
                 alert('Ошибка: ' + data.message);
+                saveAllBtn.disabled = false;
+                saveAllBtn.innerHTML = '<i class="bi bi-save"></i> Сохранить все изменения';
             }
         })
         .catch(error => {
             console.error('Error:', error);
             alert('Ошибка при сохранении: ' + error.message);
+            saveAllBtn.disabled = false;
+            saveAllBtn.innerHTML = '<i class="bi bi-save"></i> Сохранить все изменения';
         });
     }
     
-    // Инициализация Select2 для выбора заданий
+    // Инициализация Select2
     const taskSelects = document.querySelectorAll('.task-select');
     if (taskSelects.length > 0 && typeof $.fn.select2 !== 'undefined') {
         $(taskSelects).select2({
@@ -279,15 +445,5 @@ document.addEventListener('DOMContentLoaded', function() {
             allowClear: true
         });
     }
-    
-    // Очистка сессии при закрытии/обновлении страницы
-    window.addEventListener('beforeunload', function() {
-        fetch('{{ url_for("work_plan.clear_session_dates") }}', {
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': csrfToken
-            }
-        });
-    });
 });
 </script>

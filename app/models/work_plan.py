@@ -21,60 +21,134 @@ class WorkPlan:
         return self.__dict__
 
 
-def get_developers_with_shifts(start_date, end_date):
-    """Получить разработчиков с рабочими сменами в указанный период"""
+def get_developers_with_shifts_and_assignments(start_date, end_date):
+    """Получить разработчиков с рабочими сменами и назначенными заданиями"""
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
+            # Основной запрос для разработчиков
             query = """
-
-                SELECT DISTINCT d.id, d.name, d.login, 
-                       s.work_time_start, s.work_time_end,
-                       s.shift_id
+                SELECT DISTINCT 
+                    d.id, 
+                    d.name, 
+                    d.login, 
+                    s.work_time_start, 
+                    s.work_time_end,
+                    s.shift_id
                 FROM developer d
-                JOIN schedule s ON d.schedule_id = s.id and d.shift_id = s.shift_id
+                JOIN schedule s ON d.schedule_id = s.id AND d.shift_id = s.shift_id
                 WHERE (
                     (s.work_time_start >= %s AND s.work_time_start < %s) OR
-                    (s.work_time_end > %s AND s.work_time_end <= %s) 
+                    (s.work_time_end > %s AND s.work_time_end <= %s)
                 )
-                ORDER BY d.name            
+                ORDER BY d.name
             """
             
             cursor.execute(query, (start_date, end_date, start_date, end_date))
             developers = cursor.fetchall()
             
+            if not developers:
+                return []
+            
+            # Получаем назначенные задания для этих разработчиков в период
+            developer_ids = [str(dev['id']) for dev in developers]
+            placeholders = ', '.join(['%s'] * len(developer_ids))
+            
+            assignments_query = f"""
+                SELECT 
+                    wp.id,
+                    wp.begin,
+                    wp.end,
+                    wp.task_id,
+                    wp.developer_id,
+                    wp.status,
+                    t.description as task_description,
+                    t.text as task_text
+                FROM work_plan wp
+                JOIN task t ON wp.task_id = t.id
+                WHERE wp.developer_id IN ({placeholders})
+                AND wp.begin >= %s 
+                AND wp.end <= %s
+                ORDER BY wp.begin
+            """
+            
+            cursor.execute(assignments_query, tuple(developer_ids) + (start_date, end_date))
+            assignments = cursor.fetchall()
+            
+            # Группируем задания по разработчикам
+            assignments_by_developer = {}
+            assigned_task_ids_by_developer = {}
+            
+            for assignment in assignments:
+                dev_id = assignment['developer_id']
+                if dev_id not in assignments_by_developer:
+                    assignments_by_developer[dev_id] = []
+                    assigned_task_ids_by_developer[dev_id] = []
+                
+                assignments_by_developer[dev_id].append({
+                    'id': assignment['id'],
+                    'task_id': assignment['task_id'],
+                    'begin': assignment['begin'].isoformat() if assignment['begin'] else None,
+                    'end': assignment['end'].isoformat() if assignment['end'] else None,
+                    'status': assignment['status'],
+                    'task_description': assignment['task_description'],
+                    'task_text': assignment['task_text']
+                })
+                assigned_task_ids_by_developer[dev_id].append(assignment['task_id'])
+            
+            # Объединяем данные
             result = []
             for dev in developers:
-                # Преобразуем даты в строки для JSON сериализации
                 dev_dict = dict(dev)
+                dev_id = dev_dict['id']
+                
+                # Преобразуем даты в строки
                 if dev_dict.get('work_time_start'):
                     dev_dict['work_time_start'] = dev_dict['work_time_start'].isoformat()
                 if dev_dict.get('work_time_end'):
                     dev_dict['work_time_end'] = dev_dict['work_time_end'].isoformat()
+                
+                # Добавляем назначения
+                dev_dict['assignments'] = assignments_by_developer.get(dev_id, [])
+                dev_dict['assigned_task_ids'] = assigned_task_ids_by_developer.get(dev_id, [])
+                
                 result.append(dev_dict)
             
             return result
             
         except Exception as e:
-            logger.error(f'❌ work_plan.get_developers_with_shifts: {e}')
+            logger.error(f'❌ work_plan.get_developers_with_shifts_and_assignments: {e}')
             return []
         finally:
             cursor.close()
 
 
-def get_available_tasks(start_date):
-    """Получить доступные задания (due_date > start_date)"""
+def get_available_tasks_for_period(start_date, end_date):
+    """Получить доступные задания для периода (исключая уже назначенные в этот период)"""
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
+            # Задания, срок выполнения которых после начала периода
             query = """
-                SELECT id, description, text, due_date, formation_date
-                FROM task
-                WHERE due_date > %s
-                ORDER BY due_date
+                SELECT DISTINCT 
+                    t.id,
+                    t.description,
+                    t.text,
+                    t.due_date,
+                    t.formation_date
+                FROM task t
+                WHERE t.due_date > %s
+                AND NOT EXISTS (
+                    SELECT 1 FROM work_plan wp 
+                    WHERE wp.task_id = t.id 
+                    AND wp.begin >= %s 
+                    AND wp.end <= %s
+                    AND wp.status != 'cancelled'
+                )
+                ORDER BY t.due_date
             """
             
-            cursor.execute(query, (start_date,))
+            cursor.execute(query, (start_date, start_date, end_date))
             tasks = cursor.fetchall()
             
             result = []
@@ -89,31 +163,44 @@ def get_available_tasks(start_date):
             return result
             
         except Exception as e:
-            logger.error(f'❌ work_plan.get_available_tasks: {e}')
+            logger.error(f'❌ work_plan.get_available_tasks_for_period: {e}')
             return []
         finally:
             cursor.close()
 
 
-def save_assignments(assignments):
-    """Сохранить распределение заданий разработчикам"""
+def save_operations(operations):
+    """Сохранить все операции (добавления и удаления)"""
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
-            created_count = 0
+            added_count = 0
+            deleted_count = 0
             
-            for assignment in assignments:
-                # Проверяем существование разработчика
-                cursor.execute("SELECT id FROM developer WHERE id = %s", (assignment['developer_id'],))
-                if not cursor.fetchone():
-                    raise ValueError(f"Разработчик с id {assignment['developer_id']} не найден")
+            # Обрабатываем удаления
+            for deletion in operations.get('deletions', []):
+                assignment_id = deletion.get('assignment_id')
+                if assignment_id and assignment_id != 'pending':
+                    cursor.execute("DELETE FROM work_plan WHERE id = %s", (assignment_id,))
+                    deleted_count += 1
+            
+            # Обрабатываем добавления
+            for addition in operations.get('additions', []):
+                developer_id = addition.get('developer_id')
+                task_id = addition.get('task_id')
+                begin = addition.get('begin')
+                end = addition.get('end')
                 
-                # Проверяем существование задания
-                cursor.execute("SELECT id FROM task WHERE id = %s", (assignment['task_id'],))
+                # Проверяем существование разработчика и задания
+                cursor.execute("SELECT id FROM developer WHERE id = %s", (developer_id,))
                 if not cursor.fetchone():
-                    raise ValueError(f"Задание с id {assignment['task_id']} не найден")
+                    raise ValueError(f"Разработчик с id {developer_id} не найден")
                 
-                # Проверяем пересечение заданий
+                cursor.execute("SELECT id FROM task WHERE id = %s", (task_id,))
+                if not cursor.fetchone():
+                    raise ValueError(f"Задание с id {task_id} не найден")
+                
+                # Проверяем пересечение
                 cursor.execute("""
                     SELECT id FROM work_plan 
                     WHERE developer_id = %s 
@@ -122,40 +209,41 @@ def save_assignments(assignments):
                         (begin BETWEEN %s AND %s) OR
                         (end BETWEEN %s AND %s)
                     )
+                    AND status != 'cancelled'
                 """, (
-                    assignment['developer_id'],
-                    assignment['begin'], assignment['end'],
-                    assignment['begin'], assignment['end'],
-                    assignment['begin'], assignment['end']
+                    developer_id,
+                    end, begin,
+                    begin, end,
+                    begin, end
                 ))
                 
                 if cursor.fetchone():
-                    logger.warning(f"Пересечение заданий для разработчика {assignment['developer_id']}")
+                    logger.warning(f"Пересечение заданий для разработчика {developer_id}")
                 
                 # Вставляем запись
                 cursor.execute("""
                     INSERT INTO work_plan (begin, end, task_id, developer_id, status)
                     VALUES (%s, %s, %s, %s, 'planned')
-                """, (
-                    assignment['begin'],
-                    assignment['end'],
-                    assignment['task_id'],
-                    assignment['developer_id']
-                ))
-                created_count += 1
+                """, (begin, end, task_id, developer_id))
+                added_count += 1
             
             connection.commit()
-            logger.info(f'✅ Сохранено {created_count} назначений')
-            return created_count
+            logger.info(f'✅ Сохранено операций: +{added_count}, -{deleted_count}')
+            return {
+                'added': added_count,
+                'deleted': deleted_count,
+                'total': added_count + deleted_count
+            }
             
         except Exception as e:
             connection.rollback()
-            logger.error(f'❌ work_plan.save_assignments: {e}')
+            logger.error(f'❌ work_plan.save_operations: {e}')
             raise
         finally:
             cursor.close()
 
 
+# Остальные функции остаются без изменений...
 def get_planned_assignments(start_date=None, end_date=None, page=1, per_page=50):
     """Получить запланированные задания с фильтрацией по дате"""
     connection = db_connect.get_connection()

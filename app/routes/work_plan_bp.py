@@ -22,16 +22,39 @@ def schedule():
         start_date = form.start_date.data
         end_date = form.end_date.data
         
-        # Получаем разработчиков с рабочими сменами
-        developers = work_plan_model.get_developers_with_shifts(start_date, end_date)
-        # Получаем доступные задания
-        tasks = work_plan_model.get_available_tasks(start_date)
+        # Получаем разработчиков с заданиями
+        developers = work_plan_model.get_developers_with_shifts_and_assignments(start_date, end_date)
+        # Получаем доступные задания (исключая уже назначенные в этот период)
+        tasks = work_plan_model.get_available_tasks_for_period(start_date, end_date)
         
-        # Сохраняем даты в сессии Flask для использования при сохранении
+        # Сохраняем даты в сессии
         session['schedule_start_date'] = start_date.isoformat()
         session['schedule_end_date'] = end_date.isoformat()
         
-        flash(f'Разработчиков: {len(developers)}, заданий: {len(tasks)}', 'info')
+        flash(f'Разработчиков: {len(developers)}, актуальных заданий: {len(tasks)}', 'info')
+    else:
+        # Проверяем, есть ли сохраненные даты в сессии
+        start_date_str = session.get('schedule_start_date')
+        end_date_str = session.get('schedule_end_date')
+        
+        if start_date_str and end_date_str:
+            try:
+                start_date = datetime.fromisoformat(start_date_str)
+                end_date = datetime.fromisoformat(end_date_str)
+                
+                # Устанавливаем значения в форму
+                form.start_date.data = start_date
+                form.end_date.data = end_date
+                
+                # Загружаем данные
+                developers = work_plan_model.get_developers_with_shifts_and_assignments(start_date, end_date)
+                tasks = work_plan_model.get_available_tasks_for_period(start_date, end_date)
+                
+                flash(f'Загружено {len(developers)} разработчиков и {len(tasks)} заданий из сохраненного периода', 'info')
+            except Exception as e:
+                logger.error(f'Ошибка загрузки данных из сессии: {e}')
+                session.pop('schedule_start_date', None)
+                session.pop('schedule_end_date', None)
     
     return render_template('work_plan/schedule.html', 
                          form=form,
@@ -39,51 +62,119 @@ def schedule():
                          tasks=tasks)
 
 
-@work_plan_bp.route('/save_assignments', methods=['POST'])
+@work_plan_bp.route('/save_operations', methods=['POST'])
 @login_required
 @admin_required
-def save_assignments():
+def save_operations():
     try:
         # Проверяем CSRF токен
         from flask_wtf.csrf import validate_csrf
         validate_csrf(request.headers.get('X-CSRFToken'))
         
         data = request.get_json()
-        assignments = data.get('assignments', [])
         
-        if not assignments:
-            return jsonify({'success': False, 'message': 'Нет заданий для сохранения'})
+        if not data or ('additions' not in data and 'deletions' not in data):
+            return jsonify({'success': False, 'message': 'Нет данных для сохранения'})
         
-        # Получаем даты из сессии Flask
+        # Проверяем, что есть даты в сессии
         start_date_str = session.get('schedule_start_date')
         end_date_str = session.get('schedule_end_date')
         
         if not start_date_str or not end_date_str:
-            return jsonify({'success': False, 'message': 'Сроки планирования не установлены. Пожалуйста, выберите период заново.'})
+            return jsonify({'success': False, 'message': 'Период не установлен. Обновите страницу.'})
         
-        # Валидация данных
-        for assignment in assignments:
-            if not all(key in assignment for key in ['developer_id', 'task_id', 'begin', 'end']):
-                return jsonify({'success': False, 'message': 'Неверный формат данных'})
-        
-        # Сохраняем назначения
-        created_count = work_plan_model.save_assignments(assignments)
-        
-        # Очищаем даты из сессии
-        session.pop('schedule_start_date', None)
-        session.pop('schedule_end_date', None)
+        # Сохраняем операции
+        result = work_plan_model.save_operations(data)
         
         return jsonify({
             'success': True, 
-            'message': f'Успешно сохранено {created_count} назначений',
-            'count': created_count
+            'message': f'Успешно сохранено: {result["added"]} добавлений, {result["deleted"]} удалений',
+            'count': result['total']
         })
         
     except Exception as e:
-        logger.error(f'❌ Ошибка при сохранении назначений: {str(e)}')
+        logger.error(f'❌ Ошибка при сохранении операций: {str(e)}')
         return jsonify({'success': False, 'message': str(e)}), 500
 
 
+@work_plan_bp.route('/delete_single_assignment', methods=['POST'])
+@login_required
+@admin_required
+def delete_single_assignment():
+    """Удалить одно назначение"""
+    try:
+        from flask_wtf.csrf import validate_csrf
+        validate_csrf(request.headers.get('X-CSRFToken'))
+        
+        data = request.get_json()
+        assignment_id = data.get('assignment_id')
+        
+        if not assignment_id:
+            return jsonify({'success': False, 'message': 'Не указан ID назначения'})
+        
+        if work_plan_model.delete_assignment(assignment_id):
+            return jsonify({'success': True, 'message': 'Назначение удалено'})
+        else:
+            return jsonify({'success': False, 'message': 'Ошибка при удалении'})
+        
+    except Exception as e:
+        logger.error(f'❌ Ошибка при удалении назначения: {str(e)}')
+        return jsonify({'success': False, 'message': str(e)}), 500
+
+
+@work_plan_bp.route('/add_single_assignment', methods=['POST'])
+@login_required
+@admin_required
+def add_single_assignment():
+    """Добавить одно назначение"""
+    try:
+        from flask_wtf.csrf import validate_csrf
+        validate_csrf(request.headers.get('X-CSRFToken'))
+        
+        data = request.get_json()
+        developer_id = data.get('developer_id')
+        task_id = data.get('task_id')
+        begin = data.get('begin')
+        end = data.get('end')
+        
+        if not all([developer_id, task_id, begin, end]):
+            return jsonify({'success': False, 'message': 'Не все поля заполнены'})
+        
+        # Конвертируем даты
+        try:
+            begin_dt = datetime.fromisoformat(begin.replace('Z', '+00:00'))
+            end_dt = datetime.fromisoformat(end.replace('Z', '+00:00'))
+        except ValueError:
+            return jsonify({'success': False, 'message': 'Неверный формат даты'})
+        
+        # Сохраняем через модель
+        connection = db_connect.get_connection()
+        with connection.cursor() as cursor:
+            try:
+                cursor.execute("""
+                    INSERT INTO work_plan (begin, end, task_id, developer_id, status)
+                    VALUES (%s, %s, %s, %s, 'planned')
+                """, (begin_dt, end_dt, task_id, developer_id))
+                connection.commit()
+                assignment_id = cursor.lastrowid
+                
+                return jsonify({
+                    'success': True, 
+                    'message': 'Назначение добавлено',
+                    'assignment_id': assignment_id
+                })
+            except Exception as e:
+                connection.rollback()
+                raise
+            finally:
+                cursor.close()
+                
+    except Exception as e:
+        logger.error(f'❌ Ошибка при добавлении назначения: {str(e)}')
+        return jsonify({'success': False, 'message': str(e)}), 500
+
+
+# Остальные маршруты остаются без изменений...
 @work_plan_bp.route('/planned', methods=['GET'])
 @login_required
 def planned():
@@ -98,7 +189,6 @@ def planned():
     
     if start_date_str:
         try:
-            # Пробуем разные форматы
             start_date = datetime.fromisoformat(start_date_str.replace('Z', '+00:00'))
         except ValueError:
             try:
@@ -129,74 +219,6 @@ def planned():
                          pagination=data,
                          start_date=start_date_str,
                          end_date=end_date_str)
-
-
-@work_plan_bp.route('/delete_assignment/<int:assignment_id>', methods=['POST'])
-@login_required
-@admin_required
-def delete_assignment(assignment_id):
-    if work_plan_model.delete_assignment(assignment_id):
-        flash('Назначение успешно удалено', 'success')
-    else:
-        flash('Ошибка при удалении назначения', 'danger')
-    
-    return redirect(url_for('work_plan.planned'))
-
-
-@work_plan_bp.route('/update_status/<int:assignment_id>', methods=['POST'])
-@login_required
-def update_status(assignment_id):
-    from flask_wtf.csrf import validate_csrf
-    try:
-        validate_csrf(request.form.get('csrf_token'))
-    except:
-        flash('Ошибка CSRF токена', 'danger')
-        return redirect(url_for('work_plan.planned'))
-    
-    status = request.form.get('status')
-    
-    if status not in ['planned', 'in_progress', 'completed', 'cancelled']:
-        flash('Некорректный статус', 'danger')
-    elif work_plan_model.update_assignment_status(assignment_id, status):
-        flash('Статус успешно обновлен', 'success')
-    else:
-        flash('Ошибка при обновлении статуса', 'danger')
-    
-    return redirect(url_for('work_plan.planned'))
-
-
-@work_plan_bp.route('/api/developers_with_shifts')
-@login_required
-def api_developers_with_shifts():
-    try:
-        start_date_str = request.args.get('start_date')
-        end_date_str = request.args.get('end_date')
-        
-        if not start_date_str or not end_date_str:
-            return jsonify({'success': False, 'message': 'Не указаны даты'})
-        
-        # Конвертируем даты
-        try:
-            start_date = datetime.fromisoformat(start_date_str.replace('Z', '+00:00'))
-        except ValueError:
-            start_date = datetime.strptime(start_date_str, '%Y-%m-%dT%H:%M')
-        
-        try:
-            end_date = datetime.fromisoformat(end_date_str.replace('Z', '+00:00'))
-        except ValueError:
-            end_date = datetime.strptime(end_date_str, '%Y-%m-%dT%H:%M')
-        
-        developers = work_plan_model.get_developers_with_shifts(start_date, end_date)
-        tasks = work_plan_model.get_available_tasks(start_date)
-        
-        return jsonify({
-            'success': True,
-            'developers': developers,
-            'tasks': tasks
-        })
-        
-    except Exception as e:
-        return jsonify({'success': False, 'message': str(e)}), 500
 
 
 @work_plan_bp.route('/clear_session_dates', methods=['POST'])

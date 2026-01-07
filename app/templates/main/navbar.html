@@ -15,9 +15,20 @@
         <li class="nav-item">
           <a class="nav-link" href="/trend/"><i class="bi bi-graph-up fs-6" opacity-50></i> Тренды</a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link" href="/work_plan/schedule"><i class="bi bi-calendar-plus"></i> Планы</a>
+
+        <!-- Выпадающий список Планы -->
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-calendar me-1"></i>
+            <span class="me-2">Планы</span>
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="/work_plan/schedule"><i class="bi bi-calendar-plus me-2" style="color: rgb(25, 135, 84);"></i>Распределение заданий</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/work_plan/planned"><i class="bi bi-calendar-check me-2" style="color: rgb(49, 14, 204);"></i>Просмотр</a></li>
+          </ul>
         </li>
+
         <!-- Выпадающий список Перечни -->
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -32,7 +43,6 @@
             <li><a class="dropdown-item" href="/manual/show"><i class="bi bi-stack me-2" style="color: rgb(229, 253, 13);"></i>Перечень инструкций</a></li>
           </ul>
         </li>
-
 
         <!-- Выпадающий список Журналы -->
         <li class="nav-item dropdown">

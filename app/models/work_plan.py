@@ -20,35 +20,47 @@ class WorkPlan:
     def to_dict(self):
         return self.__dict__
 
+
 def get_developers_with_shifts(start_date, end_date):
     """Получить разработчиков с рабочими сменами в указанный период"""
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
             query = """
+
                 SELECT DISTINCT d.id, d.name, d.login, 
                        s.work_time_start, s.work_time_end,
                        s.shift_id
                 FROM developer d
-                JOIN schedule s ON d.schedule_id = s.id
+                JOIN schedule s ON d.schedule_id = s.id and d.shift_id = s.shift_id
                 WHERE (
-                    (s.work_time_start BETWEEN %s AND %s) OR
-                    (s.work_time_end BETWEEN %s AND %s) OR
-                    (s.work_time_start <= %s AND s.work_time_end >= %s)
+                    (s.work_time_start >= %s AND s.work_time_start < %s) OR
+                    (s.work_time_end > %s AND s.work_time_end <= %s) 
                 )
-                ORDER BY d.name
+                ORDER BY d.name            
             """
             
-            cursor.execute(query, (start_date, end_date, start_date, end_date, start_date, end_date))
+            cursor.execute(query, (start_date, end_date, start_date, end_date))
             developers = cursor.fetchall()
             
-            return [dict(dev) for dev in developers]
+            result = []
+            for dev in developers:
+                # Преобразуем даты в строки для JSON сериализации
+                dev_dict = dict(dev)
+                if dev_dict.get('work_time_start'):
+                    dev_dict['work_time_start'] = dev_dict['work_time_start'].isoformat()
+                if dev_dict.get('work_time_end'):
+                    dev_dict['work_time_end'] = dev_dict['work_time_end'].isoformat()
+                result.append(dev_dict)
+            
+            return result
             
         except Exception as e:
             logger.error(f'❌ work_plan.get_developers_with_shifts: {e}')
             return []
         finally:
             cursor.close()
+
 
 def get_available_tasks(start_date):
     """Получить доступные задания (due_date > start_date)"""
@@ -65,13 +77,23 @@ def get_available_tasks(start_date):
             cursor.execute(query, (start_date,))
             tasks = cursor.fetchall()
             
-            return [dict(task) for task in tasks]
+            result = []
+            for task in tasks:
+                task_dict = dict(task)
+                if task_dict.get('due_date'):
+                    task_dict['due_date'] = task_dict['due_date'].isoformat()
+                if task_dict.get('formation_date'):
+                    task_dict['formation_date'] = task_dict['formation_date'].isoformat()
+                result.append(task_dict)
+            
+            return result
             
         except Exception as e:
             logger.error(f'❌ work_plan.get_available_tasks: {e}')
             return []
         finally:
             cursor.close()
+
 
 def save_assignments(assignments):
     """Сохранить распределение заданий разработчикам"""
@@ -123,6 +145,7 @@ def save_assignments(assignments):
                 created_count += 1
             
             connection.commit()
+            logger.info(f'✅ Сохранено {created_count} назначений')
             return created_count
             
         except Exception as e:
@@ -131,6 +154,7 @@ def save_assignments(assignments):
             raise
         finally:
             cursor.close()
+
 
 def get_planned_assignments(start_date=None, end_date=None, page=1, per_page=50):
     """Получить запланированные задания с фильтрацией по дате"""
@@ -215,6 +239,7 @@ def get_planned_assignments(start_date=None, end_date=None, page=1, per_page=50)
         finally:
             cursor.close()
 
+
 def delete_assignment(assignment_id):
     """Удалить назначение"""
     connection = db_connect.get_connection()
@@ -229,6 +254,7 @@ def delete_assignment(assignment_id):
             return False
         finally:
             cursor.close()
+
 
 def update_assignment_status(assignment_id, status):
     """Обновить статус назначения"""

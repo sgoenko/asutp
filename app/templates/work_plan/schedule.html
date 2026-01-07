@@ -78,6 +78,18 @@
                 </div>
             </div>
 
+            <!-- Сообщения Flash -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
             <!-- Список разработчиков -->
             {% if developers %}
             <div class="card">
@@ -101,19 +113,19 @@
                                     <strong>{{ developer.name }}</strong>
                                     <div class="shift-info">
                                         Смена {{ developer.shift_id }}: 
-                                        с {{ developer.work_time_start.strftime('%d.%m.%Y %H:%M') }} 
-                                        по {{ developer.work_time_end.strftime('%d.%m.%Y %H:%M') }}
+                                        с {{ developer.work_time_start[:19].replace('T', ' ') }} 
+                                        по {{ developer.work_time_end[:19].replace('T', ' ') }}
                                     </div>
                                 </div>
                                 <div>
                                     <select class="form-select task-select" 
                                             data-developer-id="{{ developer.id }}"
-                                            data-shift-start="{{ developer.work_time_start.isoformat() }}"
-                                            data-shift-end="{{ developer.work_time_end.isoformat() }}">
+                                            data-shift-start="{{ developer.work_time_start }}"
+                                            data-shift-end="{{ developer.work_time_end }}">
                                         <option value="">Выберите задание</option>
                                         {% for task in tasks %}
                                         <option value="{{ task.id }}">
-                                            #{{ task.id }}: {{ task.description }} (до {{ task.due_date.strftime('%d.%m.%Y') }})
+                                            #{{ task.id }}: {{ task.description }} (до {{ task.due_date[:10] }})
                                         </option>
                                         {% endfor %}
                                     </select>
@@ -131,7 +143,7 @@
                             <div class="list-group-item">
                                 <div class="d-flex w-100 justify-content-between">
                                     <h6 class="mb-1">#{{ task.id }}: {{ task.description }}</h6>
-                                    <small>до {{ task.due_date.strftime('%d.%m.%Y') }}</small>
+                                    <small>до {{ task.due_date[:10] }}</small>
                                 </div>
                                 {% if task.text %}
                                 <p class="mb-1 small text-muted">{{ task.text|truncate(100) }}</p>
@@ -161,6 +173,7 @@
             </div>
             <div class="modal-body">
                 <p id="confirmMessage"></p>
+                <div id="assignmentDetails" class="mt-3 small"></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
@@ -176,6 +189,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const saveBtn = document.getElementById('saveBtn');
     const confirmModal = new bootstrap.Modal(document.getElementById('confirmModal'));
     const confirmMessage = document.getElementById('confirmMessage');
+    const assignmentDetails = document.getElementById('assignmentDetails');
     const confirmSaveBtn = document.getElementById('confirmSave');
     
     if (saveBtn) {
@@ -200,25 +214,38 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
             
-            // Показываем подтверждение
+            // Формируем детали для показа
+            let detailsHtml = '<strong>Назначения:</strong><ul>';
+            assignments.forEach((ass, index) => {
+                const select = document.querySelector(`.task-select[data-developer-id="${ass.developer_id}"]`);
+                const selectedOption = select.options[select.selectedIndex];
+                detailsHtml += `<li>${selectedOption.text}</li>`;
+            });
+            detailsHtml += '</ul>';
+            
+            // Показываем подтверждение с деталями
             confirmMessage.textContent = `Сохранить ${assignments.length} назначений?`;
+            assignmentDetails.innerHTML = detailsHtml;
             confirmModal.show();
             
             // Обработчик подтверждения
             confirmSaveBtn.onclick = function() {
-                saveAssignments(assignments);
                 confirmModal.hide();
+                saveAssignments(assignments);
             };
         });
     }
     
     // Функция сохранения через AJAX
     function saveAssignments(assignments) {
+        // Получаем CSRF токен из формы
+        const csrfToken = document.querySelector('input[name="csrf_token"]').value;
+        
         fetch('{{ url_for("work_plan.save_assignments") }}', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRFToken': '{{ csrf_token() }}'
+                'X-CSRFToken': csrfToken
             },
             body: JSON.stringify({ assignments: assignments })
         })
@@ -240,7 +267,7 @@ document.addEventListener('DOMContentLoaded', function() {
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Ошибка при сохранении');
+            alert('Ошибка при сохранении: ' + error.message);
         });
     }
     
@@ -252,5 +279,15 @@ document.addEventListener('DOMContentLoaded', function() {
             allowClear: true
         });
     }
+    
+    // Очистка сессии при закрытии/обновлении страницы
+    window.addEventListener('beforeunload', function() {
+        fetch('{{ url_for("work_plan.clear_session_dates") }}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken
+            }
+        });
+    });
 });
 </script>

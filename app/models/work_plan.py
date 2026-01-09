@@ -602,22 +602,6 @@ def get_planned_assignments(start_date=None, end_date=None, page=1, per_page=50)
             cursor.close()
 
 
-def delete_assignment(assignment_id):
-    """Удалить назначение"""
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            cursor.execute("DELETE FROM work_plan WHERE id = %s", (assignment_id,))
-            connection.commit()
-            return cursor.rowcount > 0
-        except Exception as e:
-            connection.rollback()
-            logger.error(f'❌ work_plan.delete_assignment: {e}')
-            return False
-        finally:
-            cursor.close()
-
-
 def update_assignment_status(assignment_id, status):
     """Обновить статус назначения"""
     connection = db_connect.get_connection()

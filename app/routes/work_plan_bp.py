@@ -86,16 +86,12 @@ def planned():
         except ValueError:
             flash('Неверный формат даты окончания', 'warning')
     
-    # Получаем данные в зависимости от роли
-    if current_user.role == 'admin':
-        data = work_plan_model.get_all_assignments(start_date, end_date, page)
-    else:
-        data = work_plan_model.get_assignments_for_developer(
-            current_user.id, 
-            start_date, 
-            end_date, 
-            page
-        )
+    data = work_plan_model.get_assignments_for_developer(
+        current_user.id, 
+        start_date, 
+        end_date, 
+        page
+    )
     
     # Сегодняшняя дата для ссылки "задания на сегодня"
     today = date.today().isoformat()
@@ -111,7 +107,6 @@ def planned():
 @work_plan_bp.route('/update_assignment/<int:assignment_id>', methods=['POST'])
 @login_required
 def update_assignment(assignment_id):
-    """Обновить статус и примечание задания"""
     try:
         # Проверяем CSRF токен
         from flask_wtf.csrf import validate_csrf
@@ -154,7 +149,6 @@ def update_assignment(assignment_id):
 @work_plan_bp.route('/delete_assignment/<int:assignment_id>', methods=['POST'])
 @login_required
 def delete_assignment(assignment_id):
-    """Удалить задание"""
     try:
         from flask_wtf.csrf import validate_csrf
         validate_csrf(request.form.get('csrf_token'))
@@ -210,83 +204,6 @@ def save_operations():
         
     except Exception as e:
         logger.error(f'❌ Ошибка при сохранении операций: {str(e)}')
-        return jsonify({'success': False, 'message': str(e)}), 500
-
-
-@work_plan_bp.route('/delete_single_assignment', methods=['POST'])
-@login_required
-@admin_required
-def delete_single_assignment():
-    """Удалить одно назначение"""
-    try:
-        from flask_wtf.csrf import validate_csrf
-        validate_csrf(request.headers.get('X-CSRFToken'))
-        
-        data = request.get_json()
-        assignment_id = data.get('assignment_id')
-        
-        if not assignment_id:
-            return jsonify({'success': False, 'message': 'Не указан ID назначения'})
-        
-        if work_plan_model.delete_assignment(assignment_id):
-            return jsonify({'success': True, 'message': 'Назначение удалено'})
-        else:
-            return jsonify({'success': False, 'message': 'Ошибка при удалении'})
-        
-    except Exception as e:
-        logger.error(f'❌ Ошибка при удалении назначения: {str(e)}')
-        return jsonify({'success': False, 'message': str(e)}), 500
-
-
-@work_plan_bp.route('/add_single_assignment', methods=['POST'])
-@login_required
-@admin_required
-def add_single_assignment():
-    """Добавить одно назначение"""
-    try:
-        from flask_wtf.csrf import validate_csrf
-        validate_csrf(request.headers.get('X-CSRFToken'))
-        
-        data = request.get_json()
-        developer_id = data.get('developer_id')
-        task_id = data.get('task_id')
-        begin = data.get('begin')
-        end = data.get('end')
-        
-        if not all([developer_id, task_id, begin, end]):
-            return jsonify({'success': False, 'message': 'Не все поля заполнены'})
-        
-        # Конвертируем даты
-        try:
-            begin_dt = datetime.fromisoformat(begin.replace('Z', '+00:00'))
-            end_dt = datetime.fromisoformat(end.replace('Z', '+00:00'))
-        except ValueError:
-            return jsonify({'success': False, 'message': 'Неверный формат даты'})
-        
-        # Сохраняем через модель
-        connection = db_connect.get_connection()
-        with connection.cursor() as cursor:
-            try:
-                cursor.execute("""
-                    INSERT INTO work_plan (begin, end, task_id, developer_id, status)
-                    VALUES (%s, %s, %s, %s, 'planned')
-                """, (begin_dt, end_dt, task_id, developer_id))
-                connection.commit()
-                assignment_id = cursor.lastrowid
-                
-                return jsonify({
-                    'success': True, 
-                    'message': 'Назначение добавлено',
-                    'assignment_id': assignment_id
-                })
-            except Exception as e:
-                connection.rollback()
-                raise
-            finally:
-                cursor.close()
-                
-    except Exception as e:
-        logger.error(f'❌ Ошибка при добавлении назначения: {str(e)}')
         return jsonify({'success': False, 'message': str(e)}), 500
 
 

@@ -1,7 +1,7 @@
 from flask import jsonify, render_template, request, flash, redirect, url_for, session
 from flask import Blueprint
-from flask_login import login_required
-from datetime import datetime
+from flask_login import login_required, current_user
+from datetime import datetime, date
 from ..utils.extensions import logger
 from ..forms.work_plan_form import WorkPlanQueryForm
 import app.models.work_plan as work_plan_model
@@ -60,6 +60,122 @@ def schedule():
                          form=form,
                          developers=developers,
                          tasks=tasks)
+
+
+@work_plan_bp.route('/planned', methods=['GET'])
+@login_required
+def planned():
+    # Получаем параметры фильтрации
+    start_date_str = request.args.get('start_date')
+    end_date_str = request.args.get('end_date')
+    page = request.args.get('page', 1, type=int)
+    
+    # Конвертируем даты
+    start_date = None
+    end_date = None
+    
+    if start_date_str:
+        try:
+            start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
+        except ValueError:
+            flash('Неверный формат даты начала', 'warning')
+    
+    if end_date_str:
+        try:
+            end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
+        except ValueError:
+            flash('Неверный формат даты окончания', 'warning')
+    
+    # Получаем данные в зависимости от роли
+    if current_user.role == 'admin':
+        data = work_plan_model.get_all_assignments(start_date, end_date, page)
+    else:
+        data = work_plan_model.get_assignments_for_developer(
+            current_user.id, 
+            start_date, 
+            end_date, 
+            page
+        )
+    
+    # Сегодняшняя дата для ссылки "задания на сегодня"
+    today = date.today().isoformat()
+    
+    return render_template('work_plan/planned.html', 
+                         assignments=data['items'],
+                         pagination=data,
+                         start_date=start_date_str,
+                         end_date=end_date_str,
+                         today=today)
+
+
+@work_plan_bp.route('/update_assignment/<int:assignment_id>', methods=['POST'])
+@login_required
+def update_assignment(assignment_id):
+    """Обновить статус и примечание задания"""
+    try:
+        # Проверяем CSRF токен
+        from flask_wtf.csrf import validate_csrf
+        validate_csrf(request.headers.get('X-CSRFToken'))
+        
+        data = request.get_json()
+        status = data.get('status')
+        note = data.get('note', '')
+        
+        if not status:
+            return jsonify({'success': False, 'message': 'Статус не указан'}), 400
+        
+        # Проверяем существование задания
+        if current_user.role == 'admin':
+            assignment = work_plan_model.get_assignment_by_id(assignment_id)
+        else:
+            assignment = work_plan_model.get_assignment_by_id(assignment_id, current_user.id)
+        
+        if not assignment:
+            return jsonify({'success': False, 'message': 'Задание не найдено'}), 404
+        
+        # Обновляем задание
+        result = work_plan_model.update_assignment_note_and_status(assignment_id, status, note)
+        
+        if result['success']:
+            return jsonify({
+                'success': True,
+                'message': 'Задание обновлено',
+                'status': result['status'],
+                'note': result['note']
+            })
+        else:
+            return jsonify({'success': False, 'message': result.get('error', 'Ошибка при обновлении')}), 500
+            
+    except Exception as e:
+        logger.error(f'❌ Ошибка при обновлении задания: {str(e)}')
+        return jsonify({'success': False, 'message': str(e)}), 500
+
+
+@work_plan_bp.route('/delete_assignment/<int:assignment_id>', methods=['POST'])
+@login_required
+def delete_assignment(assignment_id):
+    """Удалить задание"""
+    try:
+        from flask_wtf.csrf import validate_csrf
+        validate_csrf(request.form.get('csrf_token'))
+        
+        # Проверяем права
+        if current_user.role != 'admin':
+            flash('Недостаточно прав для удаления заданий', 'danger')
+            return redirect(url_for('work_plan.planned'))
+        
+        # Удаляем задание
+        if work_plan_model.delete_assignment(assignment_id):
+            flash('Задание успешно удалено', 'success')
+        else:
+            flash('Ошибка при удалении задания', 'danger')
+        
+        return redirect(url_for('work_plan.planned'))
+        
+    except Exception as e:
+        logger.error(f'❌ Ошибка при удалении задания: {str(e)}')
+        flash('Ошибка при удалении задания', 'danger')
+        return redirect(url_for('work_plan.planned'))
 
 
 @work_plan_bp.route('/save_operations', methods=['POST'])
@@ -172,53 +288,6 @@ def add_single_assignment():
     except Exception as e:
         logger.error(f'❌ Ошибка при добавлении назначения: {str(e)}')
         return jsonify({'success': False, 'message': str(e)}), 500
-
-
-# Остальные маршруты остаются без изменений...
-@work_plan_bp.route('/planned', methods=['GET'])
-@login_required
-def planned():
-    # Получаем параметры фильтрации
-    start_date_str = request.args.get('start_date')
-    end_date_str = request.args.get('end_date')
-    page = request.args.get('page', 1, type=int)
-    
-    # Конвертируем даты
-    start_date = None
-    end_date = None
-    
-    if start_date_str:
-        try:
-            start_date = datetime.fromisoformat(start_date_str.replace('Z', '+00:00'))
-        except ValueError:
-            try:
-                start_date = datetime.strptime(start_date_str, '%Y-%m-%dT%H:%M')
-            except ValueError:
-                try:
-                    start_date = datetime.strptime(start_date_str, '%Y-%m-%d %H:%M:%S')
-                except ValueError:
-                    flash('Неверный формат даты начала', 'warning')
-    
-    if end_date_str:
-        try:
-            end_date = datetime.fromisoformat(end_date_str.replace('Z', '+00:00'))
-        except ValueError:
-            try:
-                end_date = datetime.strptime(end_date_str, '%Y-%m-%dT%H:%M')
-            except ValueError:
-                try:
-                    end_date = datetime.strptime(end_date_str, '%Y-%m-%d %H:%M:%S')
-                except ValueError:
-                    flash('Неверный формат даты окончания', 'warning')
-    
-    # Получаем данные
-    data = work_plan_model.get_planned_assignments(start_date, end_date, page)
-    
-    return render_template('work_plan/planned.html', 
-                         assignments=data['items'],
-                         pagination=data,
-                         start_date=start_date_str,
-                         end_date=end_date_str)
 
 
 @work_plan_bp.route('/clear_session_dates', methods=['POST'])

@@ -13,8 +13,3 @@ class WorkPlanQueryForm(FlaskForm):
                                    format='%Y-%m-%dT%H:%M',
                                    default=lambda: (datetime.now() + timedelta(days=1)).replace(hour=20, minute=00, second=00))
     submit = SubmitField('Обновить списки разработчиков и заданий')
-
-class DeveloperTaskForm(FlaskForm):
-    developer_id = SelectField('Разработчик', coerce=int, validators=[DataRequired()])
-    task_id = SelectField('Задание', coerce=int, validators=[DataRequired()])
-    submit = SubmitField('Сохранить распределение')

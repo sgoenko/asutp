@@ -68,7 +68,6 @@ def planned():
     # Получаем параметры фильтрации
     start_date_str = request.args.get('start_date')
     end_date_str = request.args.get('end_date')
-    page = request.args.get('page', 1, type=int)
     
     # Конвертируем даты
     start_date = None
@@ -89,8 +88,7 @@ def planned():
     data = work_plan_model.get_assignments_for_developer(
         current_user.id, 
         start_date, 
-        end_date, 
-        page
+        end_date
     )
     
     # Сегодняшняя дата для ссылки "задания на сегодня"
@@ -98,7 +96,6 @@ def planned():
     
     return render_template('work_plan/planned.html', 
                          assignments=data['items'],
-                         pagination=data,
                          start_date=start_date_str,
                          end_date=end_date_str,
                          today=today)

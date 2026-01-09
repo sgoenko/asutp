@@ -22,7 +22,7 @@ class WorkPlan:
         return self.__dict__
 
 
-def get_assignments_for_developer(developer_id, start_date=None, end_date=None, page=1, per_page=50):
+def get_assignments_for_developer(developer_id, start_date=None, end_date=None):
     """Получить задания конкретного разработчика"""
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
@@ -48,144 +48,36 @@ def get_assignments_for_developer(developer_id, start_date=None, end_date=None, 
                 WHERE wp.developer_id = %s
             """
             
-            count_query = """
-                SELECT COUNT(*) as total
-                FROM work_plan wp
-                WHERE wp.developer_id = %s
-            """
-            
             params = [developer_id]
-            count_params = [developer_id]
             
             # Добавляем фильтрацию по дате
             if start_date:
                 query += " AND DATE(wp.begin) >= %s"
                 count_query += " AND DATE(wp.begin) >= %s"
                 params.append(start_date)
-                count_params.append(start_date)
                 
             if end_date:
                 query += " AND DATE(wp.end) <= %s"
                 count_query += " AND DATE(wp.end) <= %s"
                 params.append(end_date)
-                count_params.append(end_date)
             
-            # Добавляем сортировку и пагинацию
             query += " ORDER BY wp.begin DESC, wp.status"
-            offset = (page - 1) * per_page
-            query += " LIMIT %s OFFSET %s"
-            params.extend([per_page, offset])
             
-            # Выполняем запрос для данных
             cursor.execute(query, params)
             items = cursor.fetchall()
-            
-            # Выполняем запрос для подсчета
-            cursor.execute(count_query, count_params)
-            total = cursor.fetchone()['total']
             
             work_plans = []
             for item in items:
                 work_plans.append(WorkPlan(item))
             
             return {
-                'items': work_plans,
-                'total': total,
-                'page': page,
-                'per_page': per_page,
-                'pages': (total + per_page - 1) // per_page
+                'items': work_plans
             }
             
         except Exception as e:
             logger.error(f'❌ work_plan.get_assignments_for_developer: {e}')
             return {
-                'items': [],
-                'total': 0,
-                'page': page,
-                'per_page': per_page,
-                'pages': 0
-            }
-        finally:
-            cursor.close()
-
-
-def get_all_assignments(start_date=None, end_date=None, page=1, per_page=50):
-    """Получить все задания (для администратора)"""
-    connection = db_connect.get_connection()
-    with connection.cursor() as cursor:
-        try:
-            query = """
-                SELECT 
-                    wp.id,
-                    wp.begin,
-                    wp.end,
-                    wp.task_id,
-                    wp.developer_id,
-                    wp.status,
-                    wp.note,
-                    wp.created_at,
-                    wp.updated_at,
-                    d.name as developer_name,
-                    t.description as task_description,
-                    t.text as task_text
-                FROM work_plan wp
-                JOIN developer d ON wp.developer_id = d.id
-                JOIN task t ON wp.task_id = t.id
-                WHERE 1=1
-            """
-            
-            count_query = """
-                SELECT COUNT(*) as total
-                FROM work_plan wp
-                WHERE 1=1
-            """
-            
-            params = []
-            count_params = []
-            
-            if start_date:
-                query += " AND DATE(wp.begin) >= %s"
-                count_query += " AND DATE(wp.begin) >= %s"
-                params.append(start_date)
-                count_params.append(start_date)
-                
-            if end_date:
-                query += " AND DATE(wp.end) <= %s"
-                count_query += " AND DATE(wp.end) <= %s"
-                params.append(end_date)
-                count_params.append(end_date)
-            
-            query += " ORDER BY wp.begin DESC, d.name"
-            offset = (page - 1) * per_page
-            query += " LIMIT %s OFFSET %s"
-            params.extend([per_page, offset])
-            
-            cursor.execute(query, params)
-            items = cursor.fetchall()
-            
-            cursor.execute(count_query, count_params)
-            total = cursor.fetchone()['total']
-            
-            work_plans = []
-            for item in items:
-                work_plans.append(WorkPlan(item))
-            
-            return {
-                'items': work_plans,
-                'total': total,
-                'page': page,
-                'per_page': per_page,
-                'pages': (total + per_page - 1) // per_page
-            }
-            
-        except Exception as e:
-            logger.error(f'❌ work_plan.get_all_assignments: {e}')
-            return {
-                'items': [],
-                'total': 0,
-                'page': page,
-                'per_page': per_page,
-                'pages': 0
+                'items': []
             }
         finally:
             cursor.close()

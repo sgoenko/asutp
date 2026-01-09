@@ -52,12 +52,7 @@
         .column-actions {
             width: 10%;
         }
-        /* Для текстовых полей внутри ячеек */
-        .table textarea,
-        .table .task-description {
-            font-family: inherit;
-            line-height: 1.5;
-        }
+        
     </style>
 </head>
 
@@ -111,7 +106,7 @@
                 </div>
             </div>
 
-            <!-- Список назначений -->
+            <!-- Список заданий -->
             <div class="card">
                 <div class="card-body">
                     {% if assignments %}
@@ -131,8 +126,8 @@
                                 <tr class="assignment-row" data-assignment-id="{{ assignment.id }}">
                                     <td class="column-period align-top">
                                         <div class="small">
-                                            <strong>С:</strong> {{ assignment.begin.strftime('%d.%m.%Y %H:%M') }}<br>
-                                            <strong>По:</strong> {{ assignment.end.strftime('%d.%m.%Y %H:%M') }}
+                                            <strong>с </strong> {{ assignment.begin.strftime('%d.%m.%Y %H:%M') }}<br>
+                                            <strong>по </strong> {{ assignment.end.strftime('%d.%m.%Y %H:%M') }}
                                         </div>
                                     </td>
                                     <td class="column-task align-top">
@@ -172,43 +167,6 @@
                         </table>
                     </div>
 
-                    <!-- Пагинация -->
-                    {% if pagination.pages > 1 %}
-                    <nav aria-label="Page navigation" class="mt-4">
-                        <ul class="pagination justify-content-center">
-                            {% if pagination.page > 1 %}
-                            <li class="page-item">
-                                <a class="page-link" href="{{ url_for('work_plan.planned', page=pagination.page-1, start_date=start_date, end_date=end_date) }}">
-                                    <i class="bi bi-chevron-left"></i>
-                                </a>
-                            </li>
-                            {% endif %}
-                            
-                            {% for page_num in range(1, pagination.pages + 1) %}
-                                {% if page_num >= pagination.page - 2 and page_num <= pagination.page + 2 %}
-                                <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
-                                    <a class="page-link" href="{{ url_for('work_plan.planned', page=page_num, start_date=start_date, end_date=end_date) }}">
-                                        {{ page_num }}
-                                    </a>
-                                </li>
-                                {% endif %}
-                            {% endfor %}
-                            
-                            {% if pagination.page < pagination.pages %}
-                            <li class="page-item">
-                                <a class="page-link" href="{{ url_for('work_plan.planned', page=pagination.page+1, start_date=start_date, end_date=end_date) }}">
-                                    <i class="bi bi-chevron-right"></i>
-                                </a>
-                            </li>
-                            {% endif %}
-                        </ul>
-                    </nav>
-                    
-                    <div class="text-center text-muted small">
-                        Показано {{ assignments|length }} из {{ pagination.total }} записей
-                    </div>
-                    {% endif %}
-                    
                     {% else %}
                     <div class="text-center py-5">
                         <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>

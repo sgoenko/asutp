@@ -24,13 +24,39 @@
             overflow-y: auto;
             font-size: 0.9em;
             color: #6c757d;
+            white-space: pre-wrap; /* Сохраняем переносы строк */
+            word-wrap: break-word; /* Перенос длинных слов */
         }
         .note-textarea {
             resize: vertical;
             min-height: 60px;
+            white-space: pre-wrap; /* Сохраняем переносы строк */
+            word-wrap: break-word; /* Перенос длинных слов */
         }
         .btn-save {
             min-width: 100px;
+        }
+        /* Стили для колонок */
+        .column-period {
+            width: 10%;
+        }
+        .column-task {
+            width: 45%; 
+        }
+        .column-status {
+            width: 10%; 
+        }
+        .column-note {
+            width: 25%; 
+        }
+        .column-actions {
+            width: 10%;
+        }
+        /* Для текстовых полей внутри ячеек */
+        .table textarea,
+        .table .task-description {
+            font-family: inherit;
+            line-height: 1.5;
         }
     </style>
 </head>
@@ -93,31 +119,31 @@
                         <table class="table table-hover">
                             <thead>
                                 <tr>
-                                    <th>Период</th>
-                                    <th>Задание</th>
-                                    <th>Статус</th>
-                                    <th>Примечание</th>
-                                    <th>Действия</th>
+                                    <th class="column-period">Период</th>
+                                    <th class="column-task">Задание</th>
+                                    <th class="column-status">Статус</th>
+                                    <th class="column-note">Примечание</th>
+                                    <th class="column-actions">Действия</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for assignment in assignments %}
                                 <tr class="assignment-row" data-assignment-id="{{ assignment.id }}">
-                                    <td class="align-middle">
+                                    <td class="column-period align-top">
                                         <div class="small">
                                             <strong>С:</strong> {{ assignment.begin.strftime('%d.%m.%Y %H:%M') }}<br>
                                             <strong>По:</strong> {{ assignment.end.strftime('%d.%m.%Y %H:%M') }}
                                         </div>
                                     </td>
-                                    <td class="align-middle">
+                                    <td class="column-task align-top">
                                         <strong>{{ assignment.task_description }}</strong>
                                         {% if assignment.task_text %}
-                                        <div class="task-description mt-1 p-2 border rounded">
+                                        <div class="task-description">
                                             {{ assignment.task_text }}
                                         </div>
                                         {% endif %}
                                     </td>
-                                    <td class="align-middle">
+                                    <td class="column-status align-top">
                                         <select class="form-select form-select-sm status-select" 
                                                 data-assignment-id="{{ assignment.id }}"
                                                 {% if assignment.status == 'completed' or assignment.status == 'cancelled' %}disabled{% endif %}>
@@ -127,13 +153,13 @@
                                             <option value="cancelled" {% if assignment.status == 'cancelled' %}selected{% endif %}>Отменено</option>
                                         </select>
                                     </td>
-                                    <td class="align-middle">
+                                    <td class="column-note align-top">
                                         <textarea class="form-control form-control-sm note-textarea" 
                                                   data-assignment-id="{{ assignment.id }}"
-                                                  rows="2"
+                                                  rows="3"
                                                   {% if assignment.status == 'completed' or assignment.status == 'cancelled' %}readonly{% endif %}>{{ assignment.note or '' }}</textarea>
                                     </td>
-                                    <td class="align-middle">
+                                    <td class="column-actions align-top">
                                         <button class="btn btn-sm btn-primary btn-save save-assignment" 
                                                 data-assignment-id="{{ assignment.id }}"
                                                 {% if assignment.status == 'completed' or assignment.status == 'cancelled' %}disabled{% endif %}>
@@ -205,68 +231,18 @@
     </div>
 </div>
 
-<!-- Модальное окно подтверждения удаления -->
-<div class="modal fade" id="deleteConfirmModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Подтверждение удаления</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <p>Вы уверены, что хотите удалить это задание?</p>
-                <p class="small text-muted">Это действие нельзя отменить.</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
-                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Удалить</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Модальное окно успеха -->
-<div class="modal fade" id="successModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header bg-success text-white">
-                <h5 class="modal-title">Успешно</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <p id="successMessage"></p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-success" data-bs-dismiss="modal">OK</button>
-            </div>
-        </div>
-    </div>
-</div>
+<!-- Модальные окна (удалены, так как не используются в этой версии) -->
 </body>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const csrfToken = document.getElementById('csrf_token').value;
-    const deleteConfirmModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
-    const successModal = new bootstrap.Modal(document.getElementById('successModal'));
-    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
-    const successMessage = document.getElementById('successMessage');
-    
-    let assignmentToDelete = null;
     
     // Обработчик сохранения задания
     document.querySelectorAll('.save-assignment').forEach(btn => {
         btn.addEventListener('click', function() {
             const assignmentId = this.dataset.assignmentId;
             saveAssignment(assignmentId);
-        });
-    });
-    
-    // Обработчик удаления задания (только для админов)
-    document.querySelectorAll('.delete-assignment').forEach(btn => {
-        btn.addEventListener('click', function() {
-            assignmentToDelete = this.dataset.assignmentId;
-            deleteConfirmModal.show();
         });
     });
     
@@ -345,12 +321,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     saveBtn.innerHTML = '<i class="bi bi-lock"></i> Завершено';
                 }
                 
-                // Показываем сообщение об успехе
-                successMessage.textContent = data.message;
-                setTimeout(() => {
-                    successModal.show();
-                }, 300);
-                
                 // Через 2 секунды возвращаем обычный вид кнопки
                 setTimeout(() => {
                     if (data.status !== 'completed' && data.status !== 'cancelled') {
@@ -371,46 +341,6 @@ document.addEventListener('DOMContentLoaded', function() {
             saveBtn.disabled = false;
         });
     }
-    
-    // Подтверждение удаления
-    confirmDeleteBtn.addEventListener('click', function() {
-        if (assignmentToDelete) {
-            fetch(`/work_plan/delete_assignment/${assignmentToDelete}`, {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': csrfToken
-                }
-            })
-            .then(response => {
-                if (response.ok) {
-                    // Удаляем строку из таблицы
-                    const row = document.querySelector(`tr[data-assignment-id="${assignmentToDelete}"]`);
-                    if (row) {
-                        row.remove();
-                    }
-                    deleteConfirmModal.hide();
-                    
-                    // Показываем сообщение об успехе
-                    successMessage.textContent = 'Задание успешно удалено';
-                    successModal.show();
-                    
-                    // Проверяем, остались ли задания
-                    setTimeout(() => {
-                        const remainingRows = document.querySelectorAll('.assignment-row');
-                        if (remainingRows.length === 0) {
-                            location.reload();
-                        }
-                    }, 1000);
-                } else {
-                    alert('Ошибка при удалении задания');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Ошибка при удалении: ' + error.message);
-            });
-        }
-    });
     
     // Обработка нажатия Enter в примечании (сохраняет)
     document.querySelectorAll('.note-textarea').forEach(textarea => {

@@ -13,7 +13,7 @@
                     <h5 class="mb-0">Изменить данные пользователя</h5>
                 </div>
                 <div class="card-body">
-                    <form method="POST" action="{{ url_for('user.manage_users') }}">
+                    <form method="POST" action="{{ url_for('user.manage_users') }}" id="userForm">
                         {{ form.hidden_tag() }}
                         
                         <div class="row g-3">
@@ -41,7 +41,7 @@
                             </div>
                             <div class="col-md-4" style="width: 280px;">
                                 {{ form.schedule_id.label(class="form-label") }}
-                                {{ form.schedule_id(class="form-select") }}
+                                {{ form.schedule_id(class="form-control", placeholder="...") }}
                                 {% if form.schedule_id.errors %}
                                     <div class="invalid-feedback d-block">
                                         {% for error in form.schedule_id.errors %}
@@ -52,7 +52,7 @@
                             </div>
                             <div class="col-md-4" style="width: 280px;">
                                 {{ form.shift_id.label(class="form-label") }}
-                                {{ form.shift_id(class="form-select") }}
+                                {{ form.shift_id(class="form-control", placeholder="...") }}
                                 {% if form.shift_id.errors %}
                                     <div class="invalid-feedback d-block">
                                         {% for error in form.shift_id.errors %}
@@ -76,7 +76,7 @@
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
-                        <table class="table table-hover">
+                        <table class="table table-hover" id="usersTable">
                             <thead>
                                 <tr>
                                     <th>ID</th>
@@ -90,7 +90,11 @@
                             </thead>
                             <tbody>
                                 {% for user in users %}
-                                <tr>
+                                <tr data-user-id="{{ user.id }}" 
+                                    data-role="{{ user.role }}"
+                                    data-schedule-id="{{ user.schedule_id if user.schedule_id else '' }}"
+                                    data-shift-id="{{ user.shift_id if user.shift_id else '' }}"
+                                    style="cursor: pointer;">
                                     <td>{{ user.id }}</td>
                                     <td>{{ user.name }}</td>
                                     <td>{{ user.login }}</td>
@@ -103,7 +107,7 @@
                                         </span>
                                     </td>
                                     <td>{% if user.schedule_id %} {{ user.schedule_id }} {% endif %}</td>
-                                    <td>{% if user.schedule_id %} {{ user.shift_id }} {% endif %}</td>
+                                    <td>{% if user.shift_id %} {{ user.shift_id }} {% endif %}</td>
                                     <td>
                                         {% if user.id == current_user_id %}
                                         <i class="bi bi-person-check-fill text-success"></i>
@@ -119,4 +123,66 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const usersTable = document.getElementById('usersTable');
+    const userForm = document.getElementById('userForm');
+    const userIdSelect = document.getElementById('user_id');
+    const roleSelect = document.getElementById('role');
+    const scheduleIdInput = document.getElementById('schedule_id');
+    const shiftIdInput = document.getElementById('shift_id');
+    
+    // Функция для выделения строки
+    function highlightRow(row) {
+        // Убираем выделение со всех строк
+        document.querySelectorAll('#usersTable tbody tr').forEach(tr => {
+            tr.classList.remove('table-active');
+        });
+        // Добавляем выделение выбранной строке
+        row.classList.add('table-active');
+    }
+    
+    // Функция для заполнения формы данными пользователя
+    function fillFormWithUserData(row) {
+        const userId = row.getAttribute('data-user-id');
+        const role = row.getAttribute('data-role');
+        const scheduleId = row.getAttribute('data-schedule-id');
+        const shiftId = row.getAttribute('data-shift-id');
+        
+        // Заполняем поля формы
+        if (userIdSelect) {
+            userIdSelect.value = userId;
+        }
+        if (roleSelect) {
+            roleSelect.value = role;
+        }
+        if (scheduleIdInput) {
+            scheduleIdInput.value = scheduleId || '';
+        }
+        if (shiftIdInput) {
+            shiftIdInput.value = shiftId || '';
+        }
+    }
+    
+    // Обработчик клика по строке таблицы
+    if (usersTable) {
+        usersTable.addEventListener('click', function(e) {
+            // Находим ближайший элемент tr (строку)
+            const row = e.target.closest('tr');
+            if (row && row.tagName === 'TR' && row.parentElement.tagName === 'TBODY') {
+                highlightRow(row);
+                fillFormWithUserData(row);
+            }
+        });
+    }
+    
+    // При загрузке страницы выделяем первую строку
+    const firstRow = document.querySelector('#usersTable tbody tr');
+    if (firstRow) {
+        highlightRow(firstRow);
+    }
+});
+</script>
+
 </body>

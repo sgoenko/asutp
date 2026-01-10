@@ -91,6 +91,9 @@ def manage_users():
     all_users = developer.get_all()
     form.user_id.choices = [(user['id'], f"{user['name']} ({user['login']})") for user in all_users]
     
+    if request.method == 'GET' and all_users:
+        form.populate_from_user(all_users[0])
+
     if form.validate_on_submit():
         user_id = form.user_id.data
         role = form.role.data
@@ -98,9 +101,9 @@ def manage_users():
         shift_id = form.shift_id.data
         
         if developer.update(user_id, role, schedule_id, shift_id):
-            flash(f'Роль пользователя успешно изменена на "{role}"', 'success')
+            flash(f'Данные  пользователя успешно изменены', 'success')
         else:
-            flash('Ошибка при изменении роли', 'danger')
+            flash('Ошибка при изменении данных', 'danger')
         
         return redirect(url_for('user.manage_users'))
     

@@ -4,6 +4,7 @@ from wtforms.validators import DataRequired, Optional, Length, EqualTo, Validati
 
 from ..models.user import get_by_login
 
+
 class LoginForm(FlaskForm):
     login = StringField('Логин', validators=[DataRequired(), Length(min=6, max=16)], render_kw={
         'class':'form-control',
@@ -21,6 +22,7 @@ class LoginForm(FlaskForm):
     submit = SubmitField('Войти', render_kw={
         'class':'btn btn-outline-warning'
     })
+
 
 class RegistrationForm(FlaskForm):
     login = StringField('Логин', validators=[DataRequired(), Length(min=6, max=12)], render_kw={
@@ -47,6 +49,7 @@ class RegistrationForm(FlaskForm):
         else:
             raise ValidationError('Пользователь не имеет прав на регистрацию. Выберите другое имя входа.')   
 
+
 class ProfileForm(FlaskForm):
     per_page = IntegerField('Записей на странице', validators=[DataRequired(), NumberRange(min=20, max=200, message=None)])
     submit = SubmitField('Изменить', render_kw={
@@ -55,6 +58,7 @@ class ProfileForm(FlaskForm):
 
     def populate_from_record(self, record):
         self.per_page.data = record.per_page
+
 
 class UserManagementForm(FlaskForm):
     user_id = SelectField('Пользователь', coerce=int, validators=[DataRequired()])
@@ -68,3 +72,9 @@ class UserManagementForm(FlaskForm):
     submit = SubmitField('Изменить данные', render_kw={
         'class': 'btn btn-primary'
     })
+    
+    def populate_from_user(self, user):
+        self.user_id.data = user['id']
+        self.role.data = user['role']
+        self.schedule_id.data = user['schedule_id'] if user['schedule_id'] else None
+        self.shift_id.data = user['shift_id'] if user['shift_id'] else None

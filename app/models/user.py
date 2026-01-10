@@ -68,27 +68,33 @@ def get_all():
             return []
         finally:
             cursor.close()
+            connection.close()
 
 
 def update(user_id, role, schedule_id, shift_id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
+            # Преобразуем пустые значения в NULL для базы данных
+            schedule = schedule_id if schedule_id is not None and schedule_id != '' else None
+            shift = shift_id if schedule is not None and shift_id is not None and shift_id != '' else None
+            
             cursor.execute("""
                 UPDATE developer SET
                     role = %s,
                     schedule_id = %s,
                     shift_id = %s
                 WHERE id = %s
-            """, (role, schedule_id, shift_id, user_id))
+            """, (role, schedule, shift, user_id))
             connection.commit()
             return cursor.rowcount > 0
         except Exception as e:
             connection.rollback()
-            logger.error(f'❌ User.update_role: {e}')
+            logger.error(f'❌ User.update: {e}')
             return False
         finally:
             cursor.close()
+            connection.close()
 
 
 def set_password(id, password):
@@ -100,15 +106,14 @@ def set_password(id, password):
             params.append(password)
             params.append(id)
             cursor.execute(query, params)
-            cursor.close()
             connection.commit()
-            connection.close()
             return 1
         except Exception as e:
             logger.error(f'❌ User.set_password: {e}')
             return 0
         finally:
             cursor.close()
+            connection.close()
 
 
 def update_profile(id, form):
@@ -129,3 +134,4 @@ def update_profile(id, form):
             return 0
         finally:
             cursor.close()
+            connection.close()

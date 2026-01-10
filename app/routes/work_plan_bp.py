@@ -5,7 +5,7 @@ from datetime import datetime, date
 from ..utils.extensions import logger
 from ..forms.work_plan_form import WorkPlanQueryForm
 import app.models.work_plan as work_plan_model
-from ..utils.decorators import admin_required
+from ..utils.decorators import admin_required, dev_required
 
 work_plan_bp = Blueprint('work_plan', __name__)
 
@@ -64,6 +64,7 @@ def schedule():
 
 @work_plan_bp.route('/planned', methods=['GET'])
 @login_required
+@dev_required
 def planned():
     # Получаем параметры фильтрации
     start_date_str = request.args.get('start_date')
@@ -103,6 +104,7 @@ def planned():
 
 @work_plan_bp.route('/update_assignment/<int:assignment_id>', methods=['POST'])
 @login_required
+@dev_required
 def update_assignment(assignment_id):
     try:
         # Проверяем CSRF токен
@@ -145,6 +147,7 @@ def update_assignment(assignment_id):
 
 @work_plan_bp.route('/delete_assignment/<int:assignment_id>', methods=['POST'])
 @login_required
+@admin_required
 def delete_assignment(assignment_id):
     try:
         from flask_wtf.csrf import validate_csrf

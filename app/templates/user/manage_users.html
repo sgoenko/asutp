@@ -10,14 +10,14 @@
             <!-- Форма изменения ролей -->
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">Изменить роль пользователя</h5>
+                    <h5 class="mb-0">Изменить данные пользователя</h5>
                 </div>
                 <div class="card-body">
                     <form method="POST" action="{{ url_for('user.manage_users') }}">
                         {{ form.hidden_tag() }}
                         
                         <div class="row g-3">
-                            <div class="col-md-4">
+                            <div class="col-md-4" style="width: 320px;">
                                 {{ form.user_id.label(class="form-label") }}
                                 {{ form.user_id(class="form-select") }}
                                 {% if form.user_id.errors %}
@@ -28,12 +28,34 @@
                                     </div>
                                 {% endif %}
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-4" style="width: 280px;">
                                 {{ form.role.label(class="form-label") }}
                                 {{ form.role(class="form-select") }}
                                 {% if form.role.errors %}
                                     <div class="invalid-feedback d-block">
                                         {% for error in form.role.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4" style="width: 280px;">
+                                {{ form.schedule_id.label(class="form-label") }}
+                                {{ form.schedule_id(class="form-select") }}
+                                {% if form.schedule_id.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.schedule_id.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4" style="width: 280px;">
+                                {{ form.shift_id.label(class="form-label") }}
+                                {{ form.shift_id(class="form-select") }}
+                                {% if form.shift_id.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.shift_id.errors %}
                                             {{ error }}
                                         {% endfor %}
                                     </div>
@@ -61,12 +83,14 @@
                                     <th>Имя</th>
                                     <th>Логин</th>
                                     <th>Роль</th>
+                                    <th>График</th>
+                                    <th>Смена</th>
                                     <th>Текущий</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for user in users %}
-                                <tr {% if user.id == current_user_id %}class="table-info"{% endif %}>
+                                <tr>
                                     <td>{{ user.id }}</td>
                                     <td>{{ user.name }}</td>
                                     <td>{{ user.login }}</td>
@@ -74,9 +98,12 @@
                                         <span class="badge {% if user.role == 'admin' %}bg-primary{% else %}bg-secondary{% endif %}">
                                             {% if user.role == 'admin' %}Администратор
                                             {% elif user.role == 'dev' %}Разработчик
+                                            {% elif user.role == 'user' %}Пользователь
                                             {% else %}{{ user.role }}{% endif %}
                                         </span>
                                     </td>
+                                    <td>{% if user.schedule_id %} {{ user.schedule_id }} {% endif %}</td>
+                                    <td>{% if user.schedule_id %} {{ user.shift_id }} {% endif %}</td>
                                     <td>
                                         {% if user.id == current_user_id %}
                                         <i class="bi bi-person-check-fill text-success"></i>

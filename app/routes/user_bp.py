@@ -94,8 +94,10 @@ def manage_users():
     if form.validate_on_submit():
         user_id = form.user_id.data
         role = form.role.data
+        schedule_id = form.schedule_id.data
+        shift_id = form.shift_id.data
         
-        if developer.update_role(user_id, role):
+        if developer.update(user_id, role, schedule_id, shift_id):
             flash(f'Роль пользователя успешно изменена на "{role}"', 'success')
         else:
             flash('Ошибка при изменении роли', 'danger')

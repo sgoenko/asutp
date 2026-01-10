@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, IntegerField, PasswordField, StringField, SubmitField, SelectField
-from wtforms.validators import DataRequired, Length, EqualTo, ValidationError, NumberRange
+from wtforms.validators import DataRequired, Optional, Length, EqualTo, ValidationError, NumberRange, AnyOf
 
 from ..models.user import get_by_login
 
@@ -60,8 +60,11 @@ class UserManagementForm(FlaskForm):
     user_id = SelectField('Пользователь', coerce=int, validators=[DataRequired()])
     role = SelectField('Роль', choices=[
         ('admin', 'Администратор'),
-        ('dev', 'Разработчик')
+        ('dev', 'Разработчик'),
+        ('user', 'Пользователь')
     ], validators=[DataRequired()])
-    submit = SubmitField('Изменить роль', render_kw={
+    schedule_id = IntegerField('График', validators=[Optional(), AnyOf([1, 30], message="1 или 30")])
+    shift_id = IntegerField('Смена', validators=[Optional(), AnyOf([0, 1, 2, 3, 4], message="0 - 4")])
+    submit = SubmitField('Изменить данные', render_kw={
         'class': 'btn btn-primary'
     })

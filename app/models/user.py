@@ -60,7 +60,7 @@ def get_all():
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
-            cursor.execute("SELECT id, name, login, role FROM developer WHERE login IS NOT NULL ORDER BY name")
+            cursor.execute("SELECT id, name, login, role, schedule_id, shift_id FROM developer WHERE login IS NOT NULL ORDER BY name")
             users = cursor.fetchall()
             return [dict(user) for user in users]
         except Exception as e:
@@ -70,14 +70,17 @@ def get_all():
             cursor.close()
 
 
-def update_role(user_id, role):
+def update(user_id, role, schedule_id, shift_id):
     connection = db_connect.get_connection()
     with connection.cursor() as cursor:
         try:
             cursor.execute("""
-                UPDATE developer SET role = %s
+                UPDATE developer SET
+                    role = %s,
+                    schedule_id = %s,
+                    shift_id = %s
                 WHERE id = %s
-            """, (role, user_id))
+            """, (role, schedule_id, shift_id, user_id))
             connection.commit()
             return cursor.rowcount > 0
         except Exception as e:

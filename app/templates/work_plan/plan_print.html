@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>План работ с {{ start_date }} по {{ end_date }}</title>
+    <link href="{{ url_for('static',filename='css/bootstrap.min.css') }}" rel="stylesheet">
+
+    <style>
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                padding: 20px;
+                font-size: 12pt;
+            }
+            .developer-section {
+                page-break-inside: avoid;
+                margin-bottom: 30px;
+            }
+            .task-text {
+                white-space: pre-line;
+                font-family: 'Courier New', monospace;
+                background-color: #f8f9fa;
+                padding: 10px;
+                border-radius: 4px;
+                border-left: 4px solid #007bff;
+            }
+        }
+                
+        body {
+            padding: 10px;
+            background-color: #f8f9fa;
+        }
+        
+        .header-section {
+            padding: 10px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .developer-section {
+            padding: 10px;
+        }
+        
+        .developer-header {
+            padding-bottom: 10px;
+            margin-bottom: 5px;
+        }
+        
+        .task-item {
+            margin-bottom: 5px;
+            padding: 5px;
+        }
+        
+        .task-header {
+            background-color: #f8f9fa;
+            padding: 10px;
+            margin-bottom: 1px;
+        }
+        
+        .task-text {
+            white-space: pre-line;
+            font-family: 'Courier New', monospace;
+            padding: 15px;
+            margin-top: 1px;
+            font-size: 0.95em;
+        }
+        
+        .btn-print {
+            margin-right: 10px;
+        }
+        
+        .date-badge {
+            font-size: 1em;
+            padding: 8px 16px;
+        }
+        
+        .shift-info {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Шапка с кнопками управления -->
+        <div class="row mb-4 no-print">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <button onclick="window.print()" class="btn btn-primary btn-print">
+                            <i class="bi bi-printer"></i> Печать
+                        </button>
+                        <button onclick="window.close()" class="btn btn-secondary">
+                            <i class="bi bi-x-lg"></i> Закрыть
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="header">
+            Распоряжение начальника цеха 021<br>
+            №144 от 02.05.2024<br>
+            "Об организации работ в секторе<br>
+            РВиЭЗАСУТП"<br>
+        </div>
+
+        <!-- Заголовок с периодом -->
+        <div class="header-section">
+            <h3>План работ сектора РВиЭЗАСУТП с {{ start_date }} по {{ end_date }}</h1>
+        </div>
+        
+        <!-- Список разработчиков -->
+        {% if developers %}
+            {% for developer in developers %}
+            <div class="developer-section">
+                <div class="developer-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="h4 mb-1">
+                                <i class="bi"></i> {{ developer.name }}
+                            </h3>
+                            <div class="shift-info">
+                                с {{ developer.work_time_start[:19].replace('T', ' ') }} 
+                                по {{ developer.work_time_end[:19].replace('T', ' ') }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if developer.assignments %}
+                    {% for assignment in developer.assignments %}
+                    <div class="task-item">
+                        <div class="task-header">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="h6 mb-1">
+                                        {{ assignment.task_description }}
+                                    </h5>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if assignment.task_text %}
+                        <div class="task-text">
+                            {{ assignment.task_text|safe }}
+                        </div>
+                        {% endif %}
+                        
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-tasks">
+                        <i class="bi bi-inbox display-6 d-block mb-3"></i>
+                        <h4 class="h5">Нет назначенных заданий</h4>
+                        <p class="mb-0">В выбранный период разработчику не назначены задания</p>
+                    </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-warning text-center py-5">
+                <i class="bi bi-exclamation-triangle display-1 d-block mb-4"></i>
+                <h3>Нет данных для отображения</h3>
+                <p class="lead">В выбранный период нет разработчиков с назначенными заданиями</p>
+            </div>
+        {% endif %}
+        
+        <!-- Подвал -->
+        <div class="mt-4 pt-4 border-top text-center text-muted small no-print">
+            <p>Документ сформирован автоматически.</p>
+        </div>
+    </div>
+    
+    
+</body>
+</html>

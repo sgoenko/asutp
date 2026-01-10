@@ -62,6 +62,45 @@ def schedule():
                          tasks=tasks)
 
 
+@work_plan_bp.route('/generate_plan', methods=['GET'])
+@login_required
+@admin_required
+def generate_plan():
+    """Генерация печатной версии плана работ"""
+    # Получаем даты из параметров запроса
+    start_date_str = request.args.get('start_date')
+    end_date_str = request.args.get('end_date')
+    
+    if not start_date_str or not end_date_str:
+        flash('Не указаны даты периода', 'warning')
+        return redirect(url_for('work_plan.schedule'))
+    
+    try:
+        start_date = datetime.fromisoformat(start_date_str)
+        end_date = datetime.fromisoformat(end_date_str)
+    except ValueError:
+        flash('Неверный формат даты', 'danger')
+        return redirect(url_for('work_plan.schedule'))
+    
+    # Получаем разработчиков с заданиями для отчета
+    developers = work_plan_model.get_developers_with_shifts_and_assignments(start_date, end_date)
+    
+    # Форматируем даты для заголовка
+    start_date_formatted = start_date.strftime('%d.%m.%Y')
+    end_date_formatted = end_date.strftime('%d.%m.%Y')
+    
+    # Текущая дата для отображения в отчете
+    now = datetime.now()
+
+    return render_template('work_plan/plan_print.html',
+                         developers=developers,
+                         start_date=start_date_formatted,
+                         end_date=end_date_formatted,
+                         raw_start_date=start_date_str,
+                         raw_end_date=end_date_str,
+                         now=now)
+
+
 @work_plan_bp.route('/planned', methods=['GET'])
 @login_required
 @dev_required
